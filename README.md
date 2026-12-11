@@ -39,6 +39,7 @@ The CSS works on its own too. Every component is a thin typed wrapper over `amo-
 | `<Theme theme="dark">` | Forces a scheme on a subtree |
 | `<Theme inverse>` | A dark panel inside a light page |
 | `<Theme accent="acid" \| "signal" \| "cobalt">` | Swaps the accent for a subtree |
+| `<Theme accent="#ff2f8e">` / `accentStyle("#ff2f8e")` | Any hex color; text and focus shades are derived to pass AA |
 
 Every theme color is a `light-dark()` pair, so scopes nest without duplicate rules.
 

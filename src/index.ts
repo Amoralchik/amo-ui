@@ -5,7 +5,9 @@ export { cx } from "./utils";
 export type { ClassValue, Space, SpaceKey, Length } from "./utils";
 
 export { Theme, useRootTheme, ACCENTS } from "./components/Theme";
-export type { Accent, ThemeMode, ThemeProps } from "./components/Theme";
+export { accentStyle, accentTokens, contrast } from "./accent";
+export type { AccentTokens } from "./accent";
+export type { Accent, AccentValue, ThemeMode, ThemeProps } from "./components/Theme";
 
 export {
   Container, Grid, GridSpan, AutoGrid, Stack, Cluster, Split,

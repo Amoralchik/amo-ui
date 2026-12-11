@@ -1,16 +1,21 @@
 import { createElement, useEffect, type ComponentPropsWithRef } from "react";
 import { cx, type BlockTag } from "../utils";
+import { accentStyle } from "../accent";
 
 export type Accent = "acid" | "signal" | "cobalt";
 export type ThemeMode = "auto" | "light" | "dark";
 
 export const ACCENTS: readonly Accent[] = ["acid", "signal", "cobalt"];
 
+/** A preset name, or any hex color (tokens are derived with accentTokens()). */
+export type AccentValue = Accent | `#${string}`;
+const isCustom = (a: AccentValue | undefined): a is `#${string}` => typeof a === "string" && a.startsWith("#");
+
 export interface ThemeProps extends ComponentPropsWithRef<"div"> {
   /** Force light or dark for this subtree. `auto` (default) inherits. */
   theme?: ThemeMode;
-  /** Accent preset for this subtree. */
-  accent?: Accent;
+  /** Accent preset, or any hex color, for this subtree. */
+  accent?: AccentValue;
   /** Dark panel styling (paper-2 background, dark scheme) regardless of the page theme. */
   inverse?: boolean;
   as?: BlockTag;
@@ -25,11 +30,12 @@ export interface ThemeProps extends ComponentPropsWithRef<"div"> {
  * <Theme inverse>Dark panel inside a light page</Theme>
  * ```
  */
-export function Theme({ theme, accent, inverse, as = "div", className, ...rest }: ThemeProps) {
+export function Theme({ theme, accent, inverse, as = "div", className, style, ...rest }: ThemeProps) {
   return createElement(as, {
     "data-theme": theme && theme !== "auto" ? theme : undefined,
-    "data-accent": accent,
+    "data-accent": isCustom(accent) ? "custom" : accent,
     className: cx(inverse && "amo-inverse", className),
+    style: isCustom(accent) ? { ...accentStyle(accent), ...style } : style,
     ...rest,
   });
 }
@@ -38,7 +44,7 @@ export function Theme({ theme, accent, inverse, as = "div", className, ...rest }
  * Applies theme and accent to `<html>`, for app-wide settings.
  * `auto` removes the override so the OS preference wins.
  */
-export function useRootTheme(theme: ThemeMode = "auto", accent?: Accent) {
+export function useRootTheme(theme: ThemeMode = "auto", accent?: AccentValue) {
   useEffect(() => {
     const el = document.documentElement;
     if (theme === "auto") delete el.dataset.theme;
@@ -46,7 +52,11 @@ export function useRootTheme(theme: ThemeMode = "auto", accent?: Accent) {
   }, [theme]);
   useEffect(() => {
     const el = document.documentElement;
-    if (accent) el.dataset.accent = accent;
-    else delete el.dataset.accent;
+    if (!accent) { delete el.dataset.accent; return; }
+    if (!isCustom(accent)) { el.dataset.accent = accent; return; }
+    el.dataset.accent = "custom";
+    const vars = Object.entries(accentStyle(accent)) as [string, string][];
+    for (const [k, v] of vars) el.style.setProperty(k, v);
+    return () => { for (const [k] of vars) el.style.removeProperty(k); };
   }, [accent]);
 }

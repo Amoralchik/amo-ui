@@ -33,7 +33,8 @@
     "build:docs": "node scripts/build-css.mjs && vite build",
     "typecheck": "tsc -p tsconfig.json",
     "contrast": "node scripts/contrast.mjs",
-    "check": "npm run typecheck && npm run contrast && npm run build"
+    "check": "npm run typecheck && npm run contrast && npm run build",
+    "prepare": "npm run build"
   },
   "peerDependencies": {
     "react": ">=19",

@@ -2,6 +2,11 @@
 
 ## 0.1.0 — unreleased
 
+### Custom accents (found while moving amochi.dev)
+- `<Theme accent="#7d97ff">` and `useRootTheme(theme, "#7d97ff")` take any hex color besides the three presets.
+- `accentTokens(hex)` derives the full token set: deep shade, ink or white on-accent (whichever contrasts more), and text and focus colors nudged until they pass WCAG AA on both paper levels in each theme. `accentStyle(hex)` returns them as inline CSS variables, for SSR and plain HTML. `contrast(a, b)` is exported.
+- `prepare` script builds `dist/`, so the package installs straight from git.
+
 ### Poster
 - Docs page 07 / Poster: one full-bleed composition that uses every group (proof-frame hero with rail and pattern column, accent marquee band, a live boot sequence driving Alert / Progress / ArcGauge / Stat / toast, an inverse event log with Topo, Terminal and Table, and a closing type block). Switch theme and accent in the header to check all combinations on one page.
 
