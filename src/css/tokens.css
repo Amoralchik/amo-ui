@@ -1,0 +1,125 @@
+/* ============================================================
+   AMO/UI tokens — GENERATED from tokens/tokens.json.
+   Do not edit by hand: run `npm run build`.
+   Theme colors use light-dark(): they follow the nearest
+   color-scheme, so [data-theme] and .amo-inverse work on any subtree.
+   ============================================================ */
+:root {
+  /* color */
+  --amo-paper: light-dark(#ffffff, #0d0d10);
+  --amo-paper-2: light-dark(#efefec, #16161a);
+  --amo-paper-3: light-dark(#e3e3df, #202025);
+  --amo-ink: light-dark(#0c0c0e, #f0f0ea);
+  --amo-ink-2: light-dark(#3a3a40, #b9b9c0);
+  --amo-ink-3: light-dark(#66666e, #85858e);
+  --amo-line: light-dark(#d9d9d4, #2a2a31);
+  --amo-line-strong: light-dark(#0c0c0e, #f0f0ea);
+  --amo-fault: light-dark(#c4281c, #ff6b5e);
+  --amo-ok: light-dark(#1f7a3a, #5fd38a);
+  --amo-code-bg: light-dark(rgba(12,12,14,.07), rgba(240,240,234,.1));
+  --amo-scrim: light-dark(rgba(255,255,255,.92), rgba(13,13,16,.88));
+  /* accent: acid (default) */
+  --amo-accent: #c8ec2c;
+  --amo-accent-deep: #a9cc12;
+  --amo-on-accent: #0c0c0e;
+  --amo-accent-text: light-dark(#566b00, #c8ec2c);
+  --amo-focus: light-dark(#0c0c0e, #c8ec2c);
+  /* font */
+  --amo-font-display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --amo-font-body: "Archivo", system-ui, sans-serif;
+  --amo-font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, monospace;
+  /* fs */
+  --amo-fs-micro: 11px;
+  --amo-fs-label: 12px;
+  --amo-fs-sm: 14px;
+  --amo-fs-body: 16px;
+  --amo-fs-lead: clamp(17px, 1.2vw + 12px, 20px);
+  --amo-fs-h4: clamp(20px, 1.4vw + 14px, 26px);
+  --amo-fs-h3: clamp(26px, 2.2vw + 16px, 40px);
+  --amo-fs-h2: clamp(36px, 4vw + 16px, 72px);
+  --amo-fs-h1: clamp(46px, 7.4vw, 124px);
+  --amo-fs-display: clamp(58px, 10.4vw, 182px);
+  /* lh */
+  --amo-lh-display: 0.8;
+  --amo-lh-tight: 0.9;
+  --amo-lh-snug: 1.05;
+  --amo-lh-body: 1.45;
+  --amo-lh-mono: 1.35;
+  /* tracking */
+  --amo-tracking-display: -0.045em;
+  --amo-tracking-heading: -0.02em;
+  --amo-tracking-body: 0;
+  --amo-tracking-label: 0.06em;
+  /* wdth */
+  --amo-wdth-condensed: 88;
+  --amo-wdth-display: 96;
+  --amo-wdth-normal: 100;
+  --amo-wdth-wide: 112;
+  /* space */
+  --amo-space-0: 0;
+  --amo-space-1: 4px;
+  --amo-space-2: 8px;
+  --amo-space-3: 12px;
+  --amo-space-4: 16px;
+  --amo-space-5: 20px;
+  --amo-space-6: 24px;
+  --amo-space-8: 32px;
+  --amo-space-10: 40px;
+  --amo-space-12: 48px;
+  --amo-space-16: 64px;
+  --amo-space-20: 80px;
+  --amo-space-24: 96px;
+  --amo-space-32: 128px;
+  /* layout */
+  --amo-gutter: clamp(16px, 3vw, 40px);
+  --amo-rail: clamp(150px, 14vw, 210px);
+  --amo-measure: 62ch;
+  --amo-max: 1440px;
+  --amo-header-h: 64px;
+  /* border */
+  --amo-border-hair: 1px;
+  --amo-border-rule: 2px;
+  --amo-border-heavy: 3px;
+  /* shadow */
+  --amo-shadow-offset: 3px;
+  --amo-shadow-hard: 3px 3px 0 var(--amo-ink);
+  --amo-shadow-hard-lg: 6px 6px 0 var(--amo-ink);
+  --amo-shadow-shot: 0 30px 60px -30px rgba(0,0,0,.45);
+  /* motion */
+  --amo-motion-fast: 90ms;
+  --amo-motion-base: 140ms;
+  --amo-motion-slow: 240ms;
+  --amo-motion-ease: cubic-bezier(.2, 0, 0, 1);
+  --amo-motion-step: steps(4, end);
+  --amo-motion-linear: linear;
+  /* z */
+  --amo-z-base: 0;
+  --amo-z-raised: 10;
+  --amo-z-sticky: 100;
+  --amo-z-overlay: 1000;
+  --amo-z-toast: 1100;
+}
+
+[data-accent="acid"] {
+  --amo-accent: #c8ec2c;
+  --amo-accent-deep: #a9cc12;
+  --amo-on-accent: #0c0c0e;
+  --amo-accent-text: light-dark(#566b00, #c8ec2c);
+  --amo-focus: light-dark(#0c0c0e, #c8ec2c);
+}
+
+[data-accent="signal"] {
+  --amo-accent: #ff5a1f;
+  --amo-accent-deep: #e0440c;
+  --amo-on-accent: #0c0c0e;
+  --amo-accent-text: light-dark(#b83a0a, #ff5a1f);
+  --amo-focus: light-dark(#0c0c0e, #ff5a1f);
+}
+
+[data-accent="cobalt"] {
+  --amo-accent: #1a3cff;
+  --amo-accent-deep: #0d2ad6;
+  --amo-on-accent: #ffffff;
+  --amo-accent-text: light-dark(#1a3cff, #7d93ff);
+  --amo-focus: light-dark(#1a3cff, #7d93ff);
+}

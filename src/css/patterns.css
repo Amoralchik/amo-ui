@@ -1,0 +1,74 @@
+/* ============================================================
+   patterns.css — pure-CSS decorative fills.
+   Size them like any block (height/width or aspect-ratio).
+   Knobs: --pattern-color, --pattern-size, --pattern-weight.
+   All are decorative: add aria-hidden="true" in markup.
+   ============================================================ */
+
+.amo-checker, .amo-stripes, .amo-dots, .amo-grid-paper, .amo-hatch {
+  --_c: var(--pattern-color, var(--amo-ink));
+  display: block;
+}
+
+/* Checkerboard in the accent */
+.amo-checker {
+  --_c: var(--pattern-color, var(--amo-accent));
+  --_s: var(--pattern-size, 16px);
+  background:
+    conic-gradient(var(--_c) 25%, transparent 0 50%, var(--_c) 0 75%, transparent 0)
+    0 0 / calc(var(--_s) * 2) calc(var(--_s) * 2);
+}
+
+/* 45° hazard stripes */
+.amo-stripes {
+  --_s: var(--pattern-size, 12px);
+  background: repeating-linear-gradient(-45deg, var(--_c) 0 var(--_s), transparent var(--_s) calc(var(--_s) * 2));
+}
+.amo-stripes--reverse {
+  background: repeating-linear-gradient(45deg, var(--_c) 0 var(--_s), transparent var(--_s) calc(var(--_s) * 2));
+}
+
+/* Fine hatch: thinner diagonal lines, for "disabled" or "pending" fills */
+.amo-hatch {
+  --_c: var(--pattern-color, var(--amo-line));
+  --_s: var(--pattern-size, 6px);
+  background: repeating-linear-gradient(-45deg, var(--_c) 0 1px, transparent 1px var(--_s));
+}
+
+/* Dot matrix */
+.amo-dots {
+  --_s: var(--pattern-size, 26px);
+  --_r: var(--pattern-weight, 2.4px);
+  background: radial-gradient(circle, var(--_c) var(--_r), transparent calc(var(--_r) + 0.4px)) 0 0 / var(--_s) var(--_s);
+}
+
+/* Construction grid: hairlines every N px */
+.amo-grid-paper {
+  --_c: var(--pattern-color, var(--amo-line));
+  --_s: var(--pattern-size, 32px);
+  background:
+    linear-gradient(var(--_c) 1px, transparent 1px) 0 0 / var(--_s) var(--_s),
+    linear-gradient(90deg, var(--_c) 1px, transparent 1px) 0 0 / var(--_s) var(--_s);
+}
+
+/* Quarter mark: the two-quarter-circle brand glyph.
+   <span class="amo-quarter-mark" aria-hidden="true"><i></i><i></i></span> */
+.amo-quarter-mark {
+  position: relative;
+  display: inline-block;
+  width: var(--size, 64px);
+  aspect-ratio: 1;
+  flex: none;
+}
+.amo-quarter-mark > i { position: absolute; width: 50%; height: 50%; background: var(--pattern-color, currentColor); }
+.amo-quarter-mark > i:first-child { left: 0; top: 0; border-radius: 100% 0 0 0; }
+.amo-quarter-mark > i:last-child { right: 0; bottom: 0; border-radius: 0 0 100% 0; }
+
+/* Square block: the little accent squares that punctuate the grid */
+.amo-block {
+  display: inline-block;
+  width: var(--size, 36px);
+  aspect-ratio: 1;
+  background: var(--pattern-color, var(--amo-accent));
+  flex: none;
+}

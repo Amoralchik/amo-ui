@@ -1,0 +1,15 @@
+/* ============================================================
+   AMO/UI — development entry (no build step needed).
+   Link this file directly while developing, or use dist/amo-ui.css,
+   which is the same files concatenated in this order.
+   Fonts are separate: link fonts.css yourself, or self-host.
+   ============================================================ */
+@import url("./tokens.css");
+@import url("./reset.css");
+@import url("./type.css");
+@import url("./layout.css");
+@import url("./patterns.css");
+@import url("./components/button.css");
+@import url("./components/primitives.css");
+@import url("./components/form.css");
+@import url("./utilities.css");

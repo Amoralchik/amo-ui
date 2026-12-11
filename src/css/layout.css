@@ -1,0 +1,121 @@
+/* ============================================================
+   layout.css — editorial grid primitives.
+   Few classes, driven by custom properties instead of a utility zoo:
+     <div class="amo-grid" style="--cols: 12">
+       <div class="amo-span" style="--span: 4">…</div>
+   ============================================================ */
+
+.amo-container {
+  width: 100%;
+  max-width: var(--amo-max);
+  margin-inline: auto;
+  padding-inline: var(--amo-gutter);
+}
+
+/* ---- grid ---- */
+.amo-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 12), minmax(0, 1fr));
+  gap: var(--gap, var(--amo-gutter));
+}
+.amo-span { grid-column: span min(var(--span, 1), var(--cols, 12)); }
+.amo-span-full { grid-column: 1 / -1; }
+/* Small screens: collapse to --cols-sm columns (default 1); spans go full
+   width unless --span-sm is set. */
+@media (max-width: 760px) {
+  .amo-grid { grid-template-columns: repeat(var(--cols-sm, 1), minmax(0, 1fr)); }
+  .amo-span { grid-column: span min(var(--span-sm, var(--cols-sm, 1)), var(--cols-sm, 1)); }
+}
+
+/* Auto-fit grid: cards fill the row, min width per item */
+.amo-auto-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--min, 240px), 100%), 1fr));
+  gap: var(--gap, var(--amo-space-6));
+}
+
+/* Hairline grid: cells separated by 1px rules, like a spec table.
+   Each cell draws its own outline into the 1px gap, so a short last
+   row leaves clean empty space instead of a filled block. */
+.amo-rule-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--min, 220px), 100%), 1fr));
+  gap: var(--amo-border-hair);
+  padding: var(--amo-border-hair);
+}
+.amo-rule-grid > * { outline: var(--amo-border-hair) solid var(--amo-line); background: var(--amo-paper); }
+
+/* ---- flow ---- */
+.amo-stack { display: flex; flex-direction: column; gap: var(--gap, var(--amo-space-4)); }
+.amo-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap, var(--amo-space-3)); }
+.amo-split { display: flex; flex-wrap: wrap; align-items: var(--align, baseline); justify-content: space-between; gap: var(--gap, var(--amo-space-4)); }
+.amo-push { margin-left: auto; }
+
+/* ---- rail layout: meta rail on the left, content on the right ---- */
+.amo-rail-layout {
+  display: grid;
+  grid-template-columns: var(--amo-rail) minmax(0, 1fr);
+  min-height: 100%;
+}
+.amo-rail {
+  position: relative;
+  border-right: var(--amo-border-hair) solid var(--amo-line);
+  padding: var(--amo-space-10) var(--amo-space-4) var(--amo-space-10) var(--amo-gutter);
+}
+.amo-rail-sticky { position: sticky; top: var(--rail-top, 0); }
+@media (max-width: 760px) {
+  .amo-rail-layout { grid-template-columns: minmax(0, 1fr); }
+  .amo-rail { border-right: 0; border-bottom: var(--amo-border-hair) solid var(--amo-line); padding-block: var(--amo-space-4); }
+}
+
+/* ---- sections: "01 / TITLE" + giant heading + lede ---- */
+.amo-section { padding-block: var(--amo-space-24); }
+.amo-section + .amo-section { border-top: var(--amo-border-hair) solid var(--amo-line); }
+
+.amo-sec-head { display: grid; gap: var(--amo-space-5); max-width: 1100px; margin-bottom: var(--amo-space-12); }
+.amo-sec-head--split {
+  max-width: none;
+  grid-template-columns: 1.1fr 1fr;
+  gap: var(--amo-space-10);
+  align-items: end;
+}
+@media (max-width: 860px) { .amo-sec-head--split { grid-template-columns: 1fr; } }
+
+.amo-sec-num {
+  font-family: var(--amo-font-mono);
+  font-size: var(--amo-fs-label);
+  letter-spacing: var(--amo-tracking-label);
+  text-transform: uppercase;
+  color: var(--amo-ink-2);
+}
+.amo-sec-title {
+  font-family: var(--amo-font-display);
+  font-size: var(--amo-fs-h1);
+  font-weight: 900;
+  line-height: 0.84;
+  letter-spacing: var(--amo-tracking-display);
+  font-variation-settings: "wdth" var(--amo-wdth-display);
+  text-transform: uppercase;
+}
+.amo-sec-lede { font-size: var(--amo-fs-lead); line-height: 1.4; color: var(--amo-ink-2); max-width: 560px; }
+.amo-sec-lede :where(b, strong) { color: var(--amo-ink); }
+
+/* ---- surfaces ---- */
+/* Inverse block: a dark subtree. Because tokens are light-dark(),
+   everything inside (ink, lines, accent-text) flips automatically. */
+.amo-inverse {
+  color-scheme: dark;
+  background: var(--amo-paper-2);
+  color: var(--amo-ink);
+}
+.amo-surface   { background: var(--amo-paper); }
+.amo-surface-2 { background: var(--amo-paper-2); }
+.amo-surface-3 { background: var(--amo-paper-3); }
+.amo-accent-block { background: var(--amo-accent); color: var(--amo-on-accent); }
+
+/* Bleed: let a child escape the container to the viewport edge */
+.amo-bleed { width: 100vw; margin-inline: calc(50% - 50vw); }
+
+/* Vertical rail text, reading bottom-to-top like poster side labels */
+.amo-vertical { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
+.amo-vertical--down { writing-mode: vertical-rl; transform: none; }

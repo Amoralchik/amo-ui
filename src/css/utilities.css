@@ -1,0 +1,33 @@
+/* ============================================================
+   utilities.css — a deliberately short list.
+   ============================================================ */
+.amo-sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.amo-ink   { color: var(--amo-ink); }
+.amo-ink-2 { color: var(--amo-ink-2); }
+.amo-muted { color: var(--amo-ink-3); }
+
+.amo-rule        { border: var(--amo-border-hair) solid var(--amo-line); }
+.amo-rule-strong { border: var(--amo-border-rule) solid var(--amo-line-strong); }
+.amo-rule-top    { border-top: var(--amo-border-hair) solid var(--amo-line); }
+.amo-rule-bottom { border-bottom: var(--amo-border-hair) solid var(--amo-line); }
+
+.amo-shadow      { box-shadow: var(--amo-shadow-hard); }
+.amo-shadow-lg   { box-shadow: var(--amo-shadow-hard-lg); }
+
+/* Lift on hover — the signature interaction */
+.amo-lift { transition: transform var(--amo-motion-fast) var(--amo-motion-ease), box-shadow var(--amo-motion-fast) var(--amo-motion-ease); }
+.amo-lift:hover { transform: translate(calc(var(--amo-shadow-offset) * -1), calc(var(--amo-shadow-offset) * -1)); box-shadow: var(--amo-shadow-hard); }
+.amo-lift:active { transform: none; box-shadow: none; }
+
+.amo-full { width: 100%; }
+.amo-relative { position: relative; }
+.amo-overflow-hidden { overflow: hidden; }

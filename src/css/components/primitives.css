@@ -1,0 +1,154 @@
+/* ============================================================
+   primitives.css — link, tag, meta line, kbd, divider, status dot.
+   ============================================================ */
+
+/* ---- Link ----
+   .amo-link            underlined, thickens on hover
+   .amo-link--arrow     trailing → that nudges right (internal)
+   .amo-link--ext       trailing ↗ (external; add rel="noopener")
+   .amo-link--quiet     no underline until hover                 */
+.amo-link {
+  color: var(--amo-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition: text-decoration-thickness var(--amo-motion-fast) linear;
+}
+.amo-link:hover { text-decoration-thickness: 2px; }
+.amo-link--quiet { text-decoration-color: transparent; }
+.amo-link--quiet:hover { text-decoration-color: currentColor; }
+.amo-link--arrow::after,
+.amo-link--ext::after {
+  display: inline-block;
+  margin-left: 0.3em;
+  text-decoration: none;
+  transition: transform var(--amo-motion-fast) var(--amo-motion-ease);
+}
+.amo-link--arrow::after { content: "→"; }
+.amo-link--ext::after { content: "↗"; }
+.amo-link--arrow:hover::after { transform: translateX(3px); }
+.amo-link--ext:hover::after { transform: translate(2px, -2px); }
+.amo-link--accent { color: var(--amo-accent-text); }
+
+/* ---- Tag ----
+   Small mono label in a hairline box.
+   --accent fill, --ink fill, --outline-strong, --fault, --ok          */
+.amo-tag {
+  --_bg: transparent;
+  --_fg: var(--amo-ink-2);
+  --_bd: var(--amo-line-strong);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 3px 7px;
+  border: var(--amo-border-hair) solid var(--_bd);
+  background: var(--_bg);
+  color: var(--_fg);
+  font-family: var(--amo-font-mono);
+  font-size: var(--amo-fs-micro);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: var(--amo-tracking-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.amo-tag--accent { --_bg: var(--amo-accent); --_fg: var(--amo-on-accent); --_bd: var(--amo-accent); }
+.amo-tag--ink    { --_bg: var(--amo-ink); --_fg: var(--amo-paper); --_bd: var(--amo-ink); }
+.amo-tag--fault  { --_fg: var(--amo-fault); --_bd: currentColor; }
+.amo-tag--ok     { --_fg: var(--amo-ok); --_bd: currentColor; }
+.amo-tag--lg     { padding: 5px 10px; font-size: var(--amo-fs-label); }
+
+/* Status dot: square "LED" in front of a label */
+.amo-dot {
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  background: var(--_dot, currentColor);
+  flex: none;
+}
+.amo-dot--accent { --_dot: var(--amo-accent); outline: 1px solid var(--amo-line-strong); outline-offset: -1px; }
+.amo-dot--ok     { --_dot: var(--amo-ok); }
+.amo-dot--fault  { --_dot: var(--amo-fault); }
+.amo-dot--live   { animation: amo-blink 1.2s steps(1, end) infinite; }
+
+/* ---- Meta line: "DISCORD BOT · TYPESCRIPT · POSTGRESQL" ----
+   <p class="amo-meta"><span>Discord bot</span><span>TypeScript</span></p> */
+.amo-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2em 0;
+  margin: 0;
+  font-family: var(--amo-font-mono);
+  font-size: var(--amo-fs-micro);
+  letter-spacing: var(--amo-tracking-label);
+  text-transform: uppercase;
+  color: var(--amo-ink-2);
+}
+.amo-meta > * + *::before { content: var(--sep, "·"); margin-inline: 0.7em; color: var(--amo-ink-3); }
+.amo-meta--slash { --sep: "/"; }
+.amo-meta--rule  { --sep: "//"; }
+
+/* ---- Key/value spec lines: "> CORE: TYPESCRIPT" ---- */
+.amo-kv {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+  margin: 0;
+  font-family: var(--amo-font-mono);
+  font-size: var(--amo-fs-label);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.amo-kv dt { color: var(--amo-ink-3); }
+.amo-kv dd { margin: 0; color: var(--amo-ink); }
+.amo-kv--prompt dt::before { content: "> "; color: var(--amo-accent-text); }
+.amo-kv--stack { grid-template-columns: 1fr; gap: 0; }
+.amo-kv--stack dd + dt { margin-top: 10px; }
+
+/* ---- Kbd ---- */
+.amo-kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0.1em 0.45em;
+  font-family: var(--amo-font-mono);
+  font-size: 0.78em;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: center;
+  border: 1.5px solid currentColor;
+  border-bottom-width: 3px;
+  vertical-align: 0.08em;
+}
+
+/* ---- Divider ----
+   <hr class="amo-divider">                       hairline
+   <hr class="amo-divider amo-divider--strong">   2px ink
+   <div class="amo-divider amo-divider--label" role="separator"><span>SEC. 04</span></div>
+   <div class="amo-divider amo-divider--stripes" role="separator"></div>   */
+.amo-divider {
+  border: 0;
+  border-top: var(--amo-border-hair) solid var(--amo-line);
+  margin: var(--space, var(--amo-space-8)) 0;
+}
+.amo-divider--strong { border-top: var(--amo-border-rule) solid var(--amo-line-strong); }
+.amo-divider--label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 0;
+  font-family: var(--amo-font-mono);
+  font-size: var(--amo-fs-micro);
+  letter-spacing: var(--amo-tracking-label);
+  text-transform: uppercase;
+  color: var(--amo-ink-3);
+}
+.amo-divider--label::before,
+.amo-divider--label::after { content: ""; flex: 1; border-top: var(--amo-border-hair) solid var(--amo-line); }
+.amo-divider--label.amo-divider--start::before { flex: 0 0 24px; }
+.amo-divider--stripes {
+  height: 10px;
+  border: 0;
+  background: repeating-linear-gradient(-45deg, var(--amo-ink) 0 5px, transparent 5px 10px);
+}

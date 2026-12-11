@@ -1,0 +1,40 @@
+{
+  "name": "amo-ui",
+  "version": "0.1.0",
+  "description": "A technical-editorial UI system: huge condensed type, tiny mono metadata, one loud accent. Plain CSS, zero dependencies.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Vitalii Piven (https://amochi.dev)",
+  "homepage": "https://amochi.dev",
+  "style": "dist/amo-ui.css",
+  "main": "dist/amo-ui.css",
+  "exports": {
+    ".": "./dist/amo-ui.css",
+    "./fonts.css": "./dist/fonts.css",
+    "./tokens.json": "./tokens/tokens.json",
+    "./src/*": "./src/*",
+    "./amo-ui.js": "./dist/amo-ui.js"
+  },
+  "files": [
+    "dist",
+    "src",
+    "tokens"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "contrast": "node scripts/contrast.mjs",
+    "check": "node scripts/build.mjs && node scripts/contrast.mjs",
+    "dev": "npx -y http-server@14.1.1 . -p 5318 -c-1 --silent"
+  },
+  "keywords": [
+    "css",
+    "design-system",
+    "ui",
+    "tokens",
+    "swiss",
+    "brutalist"
+  ]
+}

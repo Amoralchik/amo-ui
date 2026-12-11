@@ -1,0 +1,111 @@
+/* ============================================================
+   type.css — two voices.
+   LOUD: Archivo 800–900, slightly condensed, tight, uppercase.
+   QUIET: JetBrains Mono labels, 11–12px, uppercase, tracked.
+   Headings get the scale by default; the classes let any element
+   borrow a step (e.g. <p class="amo-h2">).
+   ============================================================ */
+
+/* ---- display & headings ---- */
+:where(h1, h2, h3, h4),
+.amo-display, .amo-h1, .amo-h2, .amo-h3, .amo-h4 {
+  font-family: var(--amo-font-display);
+  font-weight: 800;
+  line-height: var(--amo-lh-snug);
+  letter-spacing: var(--amo-tracking-heading);
+  font-variation-settings: "wdth" var(--amo-wdth-display);
+  text-wrap: balance;
+}
+
+.amo-display {
+  font-size: var(--amo-fs-display);
+  font-weight: 900;
+  line-height: var(--amo-lh-display);
+  letter-spacing: var(--amo-tracking-display);
+  text-transform: uppercase;
+}
+:where(h1), .amo-h1 {
+  font-size: var(--amo-fs-h1);
+  font-weight: 900;
+  line-height: 0.84;
+  letter-spacing: var(--amo-tracking-display);
+}
+:where(h2), .amo-h2 {
+  font-size: var(--amo-fs-h2);
+  font-weight: 900;
+  line-height: var(--amo-lh-tight);
+  letter-spacing: -0.035em;
+}
+:where(h3), .amo-h3 { font-size: var(--amo-fs-h3); line-height: 0.95; }
+:where(h4), .amo-h4 { font-size: var(--amo-fs-h4); line-height: 1; }
+
+/* Uppercase sub-headline, medium weight, condensed: "ZERO LATENCY BETWEEN INTENT AND EXECUTION" */
+.amo-sub {
+  font-family: var(--amo-font-display);
+  font-size: clamp(22px, 2.6vw, 38px);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  font-variation-settings: "wdth" 92;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+/* ---- running text ---- */
+.amo-lead { font-size: var(--amo-fs-lead); line-height: 1.4; color: var(--amo-ink-2); max-width: var(--amo-measure); }
+.amo-body { font-size: var(--amo-fs-body); line-height: var(--amo-lh-body); color: var(--amo-ink-2); max-width: var(--amo-measure); }
+.amo-small { font-size: var(--amo-fs-sm); }
+:is(.amo-lead, .amo-body) :where(b, strong) { color: var(--amo-ink); font-weight: 700; }
+
+/* ---- mono voice ---- */
+.amo-mono { font-family: var(--amo-font-mono); letter-spacing: 0.02em; }
+.amo-label, .amo-micro {
+  font-family: var(--amo-font-mono);
+  font-size: var(--amo-fs-label);
+  font-weight: 500;
+  line-height: var(--amo-lh-mono);
+  letter-spacing: var(--amo-tracking-label);
+  text-transform: uppercase;
+}
+.amo-micro { font-size: var(--amo-fs-micro); font-weight: 400; }
+
+/* Index labels: "01 / SELECTED ENTRIES", "ENTRY 054" */
+.amo-index {
+  font-family: var(--amo-font-mono);
+  font-size: var(--amo-fs-label);
+  letter-spacing: var(--amo-tracking-label);
+  text-transform: uppercase;
+  color: var(--amo-ink-2);
+}
+
+/* Terminal-ish key lines: "> STATUS: STABLE" */
+.amo-prompt::before { content: "> "; color: var(--amo-accent-text); }
+
+/* ---- emphasis ---- */
+/* Accent-filled word inside a display headline. Light: the raw accent
+   with an ink stroke (keeps lime legible on white). Dark: accent-text,
+   so dark-on-dark accents like cobalt switch to their lighter tint. */
+.amo-hl {
+  color: light-dark(var(--amo-accent), var(--amo-accent-text));
+  -webkit-text-stroke: var(--amo-border-heavy) light-dark(var(--amo-on-accent), transparent);
+  paint-order: stroke fill;
+}
+.amo-accent-text { color: var(--amo-accent-text); }
+
+/* Marker: accent block behind text, like a highlighted spec value */
+.amo-mark {
+  background: var(--amo-accent);
+  color: var(--amo-on-accent);
+  padding: 0 0.2em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* ---- width axis helpers ---- */
+.amo-condensed { font-variation-settings: "wdth" var(--amo-wdth-condensed); }
+.amo-wide { font-variation-settings: "wdth" var(--amo-wdth-wide); }
+
+.amo-upper { text-transform: uppercase; }
+.amo-tabular { font-variant-numeric: tabular-nums; }
+.amo-balance { text-wrap: balance; }
+.amo-pretty { text-wrap: pretty; }

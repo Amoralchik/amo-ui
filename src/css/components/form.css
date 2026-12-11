@@ -1,0 +1,311 @@
+/* ============================================================
+   form.css — fields and controls. Native elements only, no JS.
+
+   Field wrapper
+     <div class="amo-field">
+       <label class="amo-field__label" for="id">Call sign</label>
+       <input class="amo-input" id="id" aria-describedby="id-hint">
+       <p class="amo-field__hint" id="id-hint">3–12 characters</p>
+     </div>
+   Error: aria-invalid="true" on the control + .amo-field__error text.
+
+   Controls  .amo-input  .amo-textarea  .amo-select (wrap a <select>)
+             .amo-check (checkbox)  .amo-radio  .amo-switch
+             .amo-range  .amo-segmented
+   ============================================================ */
+
+/* ---- field ---- */
+.amo-field { display: grid; gap: 8px; min-width: 0; }
+.amo-field__label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--amo-font-mono);
+  font-size: var(--amo-fs-label);
+  font-weight: 500;
+  letter-spacing: var(--amo-tracking-label);
+  text-transform: uppercase;
+  color: var(--amo-ink);
+}
+.amo-field__label small { font-size: inherit; font-weight: 400; color: var(--amo-ink-3); }
+.amo-field__hint,
+.amo-field__error {
+  margin: 0;
+  font-family: var(--amo-font-mono);
+  font-size: var(--amo-fs-micro);
+  letter-spacing: 0.02em;
+  color: var(--amo-ink-3);
+}
+.amo-field__error { color: var(--amo-fault); }
+.amo-field__error::before { content: "✕ "; }
+
+.amo-fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 12px; min-width: 0; }
+.amo-fieldset > legend { padding: 0; margin-bottom: 4px; }
+
+/* ---- text inputs ---- */
+.amo-input,
+.amo-textarea,
+.amo-select > select {
+  --_bd: var(--amo-line-strong);
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: var(--amo-border-hair) solid var(--_bd);
+  border-radius: 0;
+  background: var(--amo-paper);
+  color: var(--amo-ink);
+  font-family: var(--amo-font-body);
+  font-size: var(--amo-fs-body);
+  line-height: 1.3;
+  box-shadow: inset 0 0 0 0 var(--_bd);
+  transition: box-shadow var(--amo-motion-fast) linear;
+  appearance: none;
+}
+.amo-input::placeholder,
+.amo-textarea::placeholder { color: var(--amo-ink-3); opacity: 1; }
+.amo-input:hover,
+.amo-textarea:hover,
+.amo-select > select:hover { box-shadow: inset 0 0 0 1px var(--_bd); }
+.amo-input:focus-visible,
+.amo-textarea:focus-visible,
+.amo-select > select:focus-visible {
+  outline: var(--amo-border-rule) solid var(--amo-focus);
+  outline-offset: 2px;
+  box-shadow: inset 0 0 0 1px var(--_bd);
+}
+.amo-input[aria-invalid="true"],
+.amo-textarea[aria-invalid="true"],
+.amo-select > select[aria-invalid="true"] { --_bd: var(--amo-fault); box-shadow: inset 0 0 0 1px var(--_bd); }
+
+.amo-input:disabled,
+.amo-textarea:disabled,
+.amo-select > select:disabled {
+  --_bd: var(--amo-line);
+  color: var(--amo-ink-3);
+  background: repeating-linear-gradient(-45deg, var(--amo-line) 0 1px, transparent 1px 6px);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.amo-input[readonly] { background: var(--amo-paper-2); }
+
+.amo-input--mono { font-family: var(--amo-font-mono); font-size: var(--amo-fs-sm); letter-spacing: 0.02em; }
+.amo-input--sm { min-height: 36px; padding: 6px 10px; font-size: var(--amo-fs-sm); }
+
+.amo-textarea { min-height: 120px; resize: vertical; line-height: var(--amo-lh-body); }
+
+/* Input with a prefix/suffix cell: "$ ", "https://", "MS" */
+.amo-input-group { display: flex; min-width: 0; }
+.amo-input-group > .amo-input { flex: 1; min-width: 0; }
+.amo-input-group > .amo-input:not(:first-child) { border-left: 0; }
+.amo-input-group > .amo-input:not(:last-child) { border-right: 0; }
+.amo-input-group__addon {
+  display: grid;
+  place-items: center;
+  padding: 0 12px;
+  border: var(--amo-border-hair) solid var(--amo-line-strong);
+  background: var(--amo-paper-2);
+  font-family: var(--amo-font-mono);
+  font-size: var(--amo-fs-label);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--amo-ink-2);
+  white-space: nowrap;
+}
+.amo-input-group > .amo-btn { min-height: auto; margin-left: -1px; border-width: var(--amo-border-hair); }
+.amo-input-group > .amo-btn:hover { transform: none; box-shadow: none; filter: brightness(0.95); }
+
+/* ---- select: wrapper draws the chevron ---- */
+.amo-select { position: relative; display: block; min-width: 0; }
+.amo-select > select { padding-right: 44px; cursor: pointer; }
+.amo-select::after {
+  content: "";
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--amo-ink);
+  border-bottom: 2px solid var(--amo-ink);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+.amo-select > select option { background: var(--amo-paper); color: var(--amo-ink); }
+
+/* ---- checkbox & radio ----
+   <label class="amo-check"><input type="checkbox"><span>Label</span></label>  */
+.amo-check,
+.amo-radio {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  font-size: var(--amo-fs-body);
+  line-height: 1.35;
+}
+.amo-check > input,
+.amo-radio > input {
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-content: center;
+  width: 20px;
+  height: 20px;
+  margin: 0.05em 0 0;
+  border: var(--amo-border-rule) solid var(--amo-line-strong);
+  background: var(--amo-paper);
+  cursor: pointer;
+}
+.amo-radio > input { border-radius: 50%; }
+.amo-check > input::before,
+.amo-radio > input::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  background: var(--amo-on-accent);
+  transform: scale(0);
+  transition: transform var(--amo-motion-fast) var(--amo-motion-step);
+}
+.amo-check > input::before {
+  /* square check mark drawn as a notch */
+  width: 11px;
+  height: 11px;
+  clip-path: polygon(14% 44%, 0 59%, 40% 100%, 100% 22%, 86% 8%, 40% 70%);
+}
+.amo-radio > input::before { border-radius: 50%; }
+.amo-check > input:checked,
+.amo-radio > input:checked { background: var(--amo-accent); }
+.amo-check > input:checked::before,
+.amo-radio > input:checked::before { transform: scale(1); }
+.amo-check > input:indeterminate { background: var(--amo-accent); }
+.amo-check > input:indeterminate::before { clip-path: none; height: 2px; transform: scale(1); }
+.amo-check > input:hover:not(:disabled),
+.amo-radio > input:hover:not(:disabled) { box-shadow: 2px 2px 0 var(--amo-ink); }
+.amo-check > input[aria-invalid="true"],
+.amo-radio > input[aria-invalid="true"] { border-color: var(--amo-fault); }
+:is(.amo-check, .amo-radio):has(> input:disabled) { color: var(--amo-ink-3); cursor: not-allowed; }
+:is(.amo-check, .amo-radio) > input:disabled {
+  border-color: var(--amo-line);
+  background: repeating-linear-gradient(-45deg, var(--amo-line) 0 1px, transparent 1px 4px);
+  cursor: not-allowed;
+}
+
+/* ---- switch ----
+   <label class="amo-switch"><input type="checkbox" role="switch"><span>Label</span></label>
+   Square track, square thumb, ON/OFF readout in mono.            */
+.amo-switch { display: inline-flex; align-items: center; gap: 12px; cursor: pointer; }
+.amo-switch > input {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 52px;
+  height: 28px;
+  margin: 0;
+  border: var(--amo-border-rule) solid var(--amo-line-strong);
+  background: var(--amo-paper);
+  cursor: pointer;
+  transition: background-color var(--amo-motion-base) var(--amo-motion-ease);
+}
+.amo-switch > input::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  background: var(--amo-ink);
+  transition: transform var(--amo-motion-base) var(--amo-motion-ease);
+}
+.amo-switch > input:checked { background: var(--amo-accent); }
+.amo-switch > input:checked::before { transform: translateX(24px); background: var(--amo-on-accent); }
+.amo-switch__state {
+  font-family: var(--amo-font-mono);
+  font-size: var(--amo-fs-micro);
+  letter-spacing: var(--amo-tracking-label);
+  color: var(--amo-ink-3);
+  min-width: 3ch;
+}
+.amo-switch__state::before { content: "OFF"; }
+.amo-switch:has(> input:checked) .amo-switch__state { color: var(--amo-ink); }
+.amo-switch:has(> input:checked) .amo-switch__state::before { content: "ON"; }
+.amo-switch:has(> input:disabled) { color: var(--amo-ink-3); cursor: not-allowed; }
+.amo-switch > input:disabled { border-color: var(--amo-line); cursor: not-allowed; }
+.amo-switch > input:disabled::before { background: var(--amo-line); }
+
+/* ---- range ----
+   <input type="range" class="amo-range">  thin ink track, square thumb,
+   accent fill up to the value via --_pct (set by amo-ui.js, optional). */
+.amo-range {
+  --_pct: 50%;
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.amo-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border: var(--amo-border-hair) solid var(--amo-line-strong);
+  background: linear-gradient(90deg, var(--amo-accent) var(--_pct), var(--amo-paper) var(--_pct));
+}
+.amo-range::-moz-range-track {
+  height: 4px;
+  border: var(--amo-border-hair) solid var(--amo-line-strong);
+  background: var(--amo-paper);
+}
+.amo-range::-moz-range-progress { height: 4px; background: var(--amo-accent); }
+.amo-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 22px;
+  margin-top: -9px;
+  border: var(--amo-border-rule) solid var(--amo-line-strong);
+  background: var(--amo-paper);
+  border-radius: 0;
+}
+.amo-range::-moz-range-thumb {
+  width: 14px;
+  height: 18px;
+  border: var(--amo-border-rule) solid var(--amo-line-strong);
+  background: var(--amo-paper);
+  border-radius: 0;
+}
+.amo-range:hover::-webkit-slider-thumb { box-shadow: 2px 2px 0 var(--amo-ink); }
+.amo-range:hover::-moz-range-thumb { box-shadow: 2px 2px 0 var(--amo-ink); }
+.amo-range:active::-webkit-slider-thumb { background: var(--amo-ink); }
+.amo-range:active::-moz-range-thumb { background: var(--amo-ink); }
+.amo-range:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ---- segmented control ----
+   Native radios, no JS:
+   <div class="amo-segmented" role="radiogroup" aria-label="Theme">
+     <label><input type="radio" name="theme" value="auto" checked><span>Auto</span></label>
+     …
+   </div>                                                         */
+.amo-segmented {
+  display: inline-flex;
+  border: var(--amo-border-hair) solid var(--amo-line-strong);
+  background: var(--amo-paper);
+}
+.amo-segmented > label { position: relative; display: flex; }
+.amo-segmented > label + label { border-left: var(--amo-border-hair) solid var(--amo-line-strong); }
+.amo-segmented input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.amo-segmented span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  font-family: var(--amo-font-mono);
+  font-size: var(--amo-fs-micro);
+  letter-spacing: var(--amo-tracking-label);
+  text-transform: uppercase;
+  color: var(--amo-ink-2);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.amo-segmented > label:hover span { background: var(--amo-paper-2); color: var(--amo-ink); }
+.amo-segmented input:checked + span { background: var(--amo-ink); color: var(--amo-paper); font-weight: 700; }
+.amo-segmented input:focus-visible + span { outline: var(--amo-border-rule) solid var(--amo-focus); outline-offset: 2px; position: relative; z-index: 1; }
+.amo-segmented input:disabled + span { color: var(--amo-ink-3); }
+.amo-segmented--lg span { padding: 11px 16px; font-size: var(--amo-fs-label); }
