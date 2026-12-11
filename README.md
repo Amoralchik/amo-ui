@@ -3,7 +3,7 @@
 A technical-editorial **React UI library**. Huge type. Tiny metadata. One loud accent.
 It's written in TypeScript with zero runtime dependencies (React is a peer). It supports light and dark and ships three accents.
 
-> Status: **0.1 — foundations, primitives, forms, containers, navigation, feedback and data.** Next: moving amochi.dev onto the library (see [PROMPT.md](PROMPT.md)).
+> Status: **0.1 — foundations, primitives, forms, containers, navigation, feedback and data.** amochi.dev now runs on it; the gaps that move turned up are in [ROADMAP.md](ROADMAP.md).
 
 ## Install & use
 
