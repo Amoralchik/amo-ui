@@ -17,7 +17,7 @@ Slices, in build order. Each ships with docs, examples and a contrast check.
    Hover Card, Select (custom listbox), Combobox, Sheet / Drawer, Alert Dialog.
 2. ✓ **Display and disclosure.** Accordion, Collapsible, Avatar (+ group), Badge, Skeleton, Empty,
    Item, Aspect Ratio, Scroll Area, Toggle, Toggle Group.
-3. **App shell.** Sidebar (sections, collapse to a rail, sheet on mobile), Page Header, Resizable,
+3. ✓ **App shell.** Sidebar (sections, collapse to a rail, sheet on mobile), Page Header, Resizable,
    Navigation Menu, Menubar. The Rem rail is the reference.
 4. **Charts, no chart library.** SVG Line / Area, Bar, Horizontal Bars, Sparkline, Donut, Heatmap
    (weekday × hour), Histogram, with a shared axis, legend and tooltip. Stat gains a sparkline and

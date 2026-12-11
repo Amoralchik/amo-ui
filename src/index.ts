@@ -75,6 +75,13 @@ export type {
   ItemProps, ItemGroupProps, AspectRatioProps, ScrollAreaProps, ToggleProps, ToggleGroupItem, ToggleGroupProps,
   ToggleGroupSingleProps, ToggleGroupMultipleProps,
 } from "./components/Display";
+export {
+  AppShell, SidebarTrigger, Sidebar, useSidebar, SHELL_MOBILE_QUERY, PageHeader, ResizableGroup, ResizablePanel, NavigationMenu, Menubar,
+} from "./components/Shell";
+export type {
+  AppShellProps, SidebarState, SidebarTriggerProps, SidebarLink, SidebarGroup, SidebarProps, PageHeaderProps, ResizableGroupProps,
+  ResizablePanelProps, NavMenuLink, NavMenuItem, NavigationMenuProps, MenubarMenu, MenubarProps,
+} from "./components/Shell";
 export { place } from "./position";
 export type { PlaceOptions, AnchorRect } from "./position";
 

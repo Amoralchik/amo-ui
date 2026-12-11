@@ -2,6 +2,12 @@
 
 ## 0.1.0 — unreleased
 
+### App shell (slice 3)
+- `AppShell`: sticky sidebar and header; the rail folds to icons (Ctrl/⌘+B, remembered in localStorage) and becomes a left drawer below 900px. `useSidebar()` exposes the state; `SidebarTrigger` toggles it.
+- `Sidebar`: data-driven groups (foldable), icons or monograms, counts, one level of sub-links, `currentHref` and `renderLink`. Folded, labels show as tooltips in the top layer.
+- `PageHeader` (tool-sized title row: eyebrow, actions, meta, `documentTitle`), `ResizableGroup` / `ResizablePanel` (drag or keyboard, nested, min/max, remembered), `NavigationMenu` (drop panels as disclosures, hover with delay) and `Menubar` (File/Edit/View; same item data as DropdownMenu).
+- Docs page 08 / Shell (Data and Poster are now 09 and 10). The docs nav moves to its own row below 1680px so ten pages fit.
+
 ### Display and disclosure (slice 2)
 - `Accordion` (native `<details>`; `type="single"` uses `<details name>`; numbered; works with no JS) and `Collapsible`.
 - `Avatar` (square or round, initials fallback with a colour picked from the name, status corner) and `AvatarGroup` (+N).

@@ -54,13 +54,14 @@ function withTrigger(trigger: ReactElement, ref: RefObject<HTMLElement | null>, 
   return cloneElement(trigger as ReactElement<AnyProps>, merged);
 }
 
-const rectOf = (el: Element | null | undefined): AnchorRect | null => {
+/** @internal */
+export const rectOf = (el: Element | null | undefined): AnchorRect | null => {
   if (!el) return null;
   const r = el.getBoundingClientRect();
   return { left: r.left, top: r.top, width: r.width, height: r.height };
 };
 
-interface LayerOptions extends PlaceOptions {
+export interface LayerOptions extends PlaceOptions {
   open: boolean;
   floating: RefObject<HTMLElement | null>;
   /** The box to place against. Read on every reposition. */
@@ -74,7 +75,8 @@ interface LayerOptions extends PlaceOptions {
  * Show a floating element in the top layer (Popover API, when available),
  * keep it placed while scrolling and resizing, and report outside clicks and Esc.
  */
-function useLayer({ open, floating, anchor, inside, onDismiss, side, align, offset, padding, matchWidth }: LayerOptions) {
+/** @internal Shared by the shell parts (menubar, navigation menu, sidebar tips). */
+export function useLayer({ open, floating, anchor, inside, onDismiss, side, align, offset, padding, matchWidth }: LayerOptions) {
   const dismiss = useRef(onDismiss);
   dismiss.current = onDismiss;
 
@@ -290,7 +292,7 @@ export type MenuEntry = MenuActionItem | MenuCheckboxItem | MenuRadioItem | Menu
 type Interactive = Exclude<MenuEntry, MenuSeparator | MenuLabel>;
 const textOf = (e: Interactive) => (e.textValue ?? (typeof e.label === "string" ? e.label : "")).toLowerCase();
 
-interface MenuListProps {
+export interface MenuListProps {
   id: string;
   items: readonly MenuEntry[];
   label?: string;
@@ -298,9 +300,12 @@ interface MenuListProps {
   /** Which item gets focus when the menu opens. */
   focus: "first" | "last";
   onClose: (reason: "select" | "escape" | "tab") => void;
+  /** Menubar: ArrowLeft / ArrowRight move to the neighbouring menu. */
+  onNav?: (dir: -1 | 1) => void;
 }
 
-function MenuList({ id, items, label, labelledBy, focus, onClose }: MenuListProps) {
+/** @internal */
+export function MenuList({ id, items, label, labelledBy, focus, onClose, onNav }: MenuListProps) {
   const listRef = useRef<HTMLUListElement>(null);
   const typed = useRef({ text: "", at: 0 });
 
@@ -317,6 +322,9 @@ function MenuList({ id, items, label, labelledBy, focus, onClose }: MenuListProp
     switch (e.key) {
       case "ArrowDown": return go(i + 1);
       case "ArrowUp": return go(i < 0 ? els.length - 1 : i - 1);
+      case "ArrowLeft": case "ArrowRight":
+        if (onNav) { e.preventDefault(); onNav(e.key === "ArrowLeft" ? -1 : 1); }
+        return;
       case "Home": return go(0);
       case "End": return go(els.length - 1);
       case "Tab": onClose("tab"); return;

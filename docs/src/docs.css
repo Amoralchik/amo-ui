@@ -30,8 +30,8 @@
 .d-nav a { white-space: nowrap; }
 .d-search { gap: 10px; }
 .d-search .amo-kbd { font-size: 10px; }
-/* Narrow: the page nav drops to its own scrollable row instead of disappearing */
-@media (max-width: 1180px) {
+/* Narrower than the full nav (10 pages): it drops to its own scrollable row instead of overflowing */
+@media (max-width: 1680px) {
   .d-top { flex-wrap: wrap; row-gap: 8px; }
   .d-nav { order: 3; width: 100%; overflow-x: auto; scrollbar-width: none; padding-block: 4px; }
 }
@@ -313,3 +313,11 @@ main:has(.p-poster) + .d-foot { margin-top: 0; }
   color: var(--amo-ink-2);
 }
 .d-context-target:focus-visible { outline: var(--amo-border-rule) solid var(--amo-focus); outline-offset: 2px; }
+
+/* App shell demo: a framed, short shell that scrolls inside its box. */
+.d-shell-frame {
+  height: 520px;
+  overflow: auto;
+  border: var(--amo-border-hair) solid var(--amo-line-strong);
+}
+.d-shell-frame .amo-shell { --shell-h: 518px; }
