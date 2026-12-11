@@ -72,6 +72,7 @@ Accent tokens:
 | **Forms** | `Field` `Fieldset` `Input` `InputGroup` `InputAddon` `Textarea` `Select` `Checkbox` `Radio` `Switch` `Range` `Segmented` |
 | **Containers** | `Card` `SpecCard` `Panel` `Stat` `Terminal` `TerminalComment` `TerminalGlyph` `CodeBlock` `Barcode` |
 | **Navigation** | `TopBar` `Tabs` `Breadcrumb` `Pagination` `CommandPalette` + `useCommandPalette()` `SiteFooter` |
+| **Overlays** | `Popover` `HoverCard` `DropdownMenu` `ContextMenu` `SelectMenu` `Combobox` `Sheet` `Drawer` `AlertDialog` + `place()` |
 | **Feedback** | `Alert` `Progress` `Spinner` `SpinnerText` `Tooltip` `Dialog` `ToastProvider` + `useToast()` |
 | **Data & ornament** | `Table` `ArcGauge` `Marquee` `Topo` `CircleIcon` `CornerMeta` `IndexList` `IndexRow` |
 

@@ -299,3 +299,17 @@
 /* the poster runs straight into the footer */
 main:has(.p-poster) + .d-foot { margin-top: 0; }
 .p-poster { border-bottom: 0; }
+
+/* overlays page */
+.d-context-target {
+  display: grid;
+  place-items: center;
+  min-height: 160px;
+  border: var(--amo-border-hair) dashed var(--amo-ink-3);
+  font-family: var(--amo-font-mono);
+  font-size: var(--amo-fs-label);
+  letter-spacing: var(--amo-tracking-label);
+  text-transform: uppercase;
+  color: var(--amo-ink-2);
+}
+.d-context-target:focus-visible { outline: var(--amo-border-rule) solid var(--amo-focus); outline-offset: 2px; }

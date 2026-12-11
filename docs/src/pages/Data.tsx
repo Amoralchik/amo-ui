@@ -7,7 +7,7 @@ export function Data() {
     <Container>
       <PageHero
         page="data"
-        index="ENTRY 006"
+        index="ENTRY 007"
         title={<>Read<Hl>out</Hl></>}
         lede="Numbers and ornament: a sortable table, gauges, and the poster details that give the system its texture: tickers, topo lines, circled glyphs and print marks."
         toc={[["table", "A / Table"], ["gauge", "B / Arc gauge"], ["marquee", "C / Marquee"], ["topo", "D / Topo"], ["circle", "E / Circle icon"], ["corners", "F / Corner meta"], ["index", "G / Index list"]]}

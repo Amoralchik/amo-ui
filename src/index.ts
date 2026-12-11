@@ -59,6 +59,17 @@ export type {
   FeedbackTone, AlertProps, ProgressProps, SpinnerProps, TooltipProps, DialogProps, ToastOptions, ToastProviderProps,
 } from "./components/Feedback";
 
+export {
+  Popover, HoverCard, DropdownMenu, ContextMenu, SelectMenu, Combobox, Sheet, Drawer, AlertDialog,
+} from "./components/Overlay";
+export type {
+  PopoverProps, HoverCardProps, DropdownMenuProps, ContextMenuProps, MenuEntry, MenuActionItem, MenuCheckboxItem,
+  MenuRadioItem, MenuSeparator, MenuLabel, ListOption, SelectMenuProps, ComboboxProps, SheetProps, AlertDialogProps,
+  Side, Align,
+} from "./components/Overlay";
+export { place } from "./position";
+export type { PlaceOptions, AnchorRect } from "./position";
+
 export { Table, Marquee, Topo, CircleIcon, ArcGauge, CornerMeta, IndexList, IndexRow } from "./components/Data";
 export type {
   TableProps, TableColumn, SortState, SortDirection, MarqueeProps, TopoProps, CircleIconProps, ArcGaugeProps, CornerMetaProps,

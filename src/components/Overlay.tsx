@@ -1,0 +1,963 @@
+import {
+  cloneElement, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState,
+  type ComponentPropsWithRef, type CSSProperties, type KeyboardEvent, type MouseEvent as ReactMouseEvent,
+  type ReactElement, type ReactNode, type Ref, type RefObject,
+} from "react";
+import { cx } from "../utils";
+import { place, type Align, type AnchorRect, type PlaceOptions, type Side } from "../position";
+import { Button } from "./Button";
+import { Dialog } from "./Feedback";
+import { useFieldProps } from "./Form";
+
+export type { Side, Align } from "../position";
+
+/* ============================================================
+   Shared plumbing
+   ============================================================ */
+
+/** Controlled-or-uncontrolled open state. */
+function useOpenState(open: boolean | undefined, defaultOpen: boolean | undefined, onOpenChange?: (open: boolean) => void) {
+  const [inner, setInner] = useState(defaultOpen ?? false);
+  const value = open ?? inner;
+  const set = useCallback((next: boolean) => {
+    if (open === undefined) setInner(next);
+    onOpenChange?.(next);
+  }, [open, onOpenChange]);
+  return [value, set] as const;
+}
+
+function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
+  if (typeof ref === "function") ref(value);
+  else if (ref) (ref as { current: T | null }).current = value;
+}
+
+type AnyProps = Record<string, unknown>;
+type Handler = (e: { defaultPrevented: boolean }) => void;
+
+/** Clone the trigger element, composing our handlers after its own and merging refs. */
+function withTrigger(trigger: ReactElement, ref: RefObject<HTMLElement | null>, props: AnyProps) {
+  const own = trigger.props as AnyProps;
+  const merged: AnyProps = { ...props };
+  for (const [k, v] of Object.entries(props)) {
+    if (k.startsWith("on") && typeof v === "function" && typeof own[k] === "function") {
+      merged[k] = (e: { defaultPrevented: boolean }) => {
+        (own[k] as Handler)(e);
+        if (!e.defaultPrevented) (v as Handler)(e);
+      };
+    }
+  }
+  const ownRef = own.ref as Ref<HTMLElement> | undefined;
+  merged.ref = (node: HTMLElement | null) => {
+    ref.current = node;
+    assignRef(ownRef, node);
+  };
+  return cloneElement(trigger as ReactElement<AnyProps>, merged);
+}
+
+const rectOf = (el: Element | null | undefined): AnchorRect | null => {
+  if (!el) return null;
+  const r = el.getBoundingClientRect();
+  return { left: r.left, top: r.top, width: r.width, height: r.height };
+};
+
+interface LayerOptions extends PlaceOptions {
+  open: boolean;
+  floating: RefObject<HTMLElement | null>;
+  /** The box to place against. Read on every reposition. */
+  anchor: () => AnchorRect | null;
+  /** Clicks inside these do not count as "outside". */
+  inside?: () => Array<Element | null>;
+  onDismiss: (reason: "outside" | "escape") => void;
+}
+
+/**
+ * Show a floating element in the top layer (Popover API, when available),
+ * keep it placed while scrolling and resizing, and report outside clicks and Esc.
+ */
+function useLayer({ open, floating, anchor, inside, onDismiss, side, align, offset, padding, matchWidth }: LayerOptions) {
+  const dismiss = useRef(onDismiss);
+  dismiss.current = onDismiss;
+
+  useLayoutEffect(() => {
+    const el = floating.current;
+    if (!open || !el) return;
+    try { el.showPopover?.(); } catch { /* already open or unsupported */ }
+    const update = () => {
+      const a = anchor();
+      if (a) place(a, el, { side, align, offset, padding, matchWidth });
+    };
+    update();
+    let frame = 0;
+    const schedule = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(update); };
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(schedule) : null;
+    ro?.observe(el);
+    window.addEventListener("scroll", schedule, true);
+    window.addEventListener("resize", schedule);
+
+    const onPointer = (e: PointerEvent) => {
+      const t = e.target as Node;
+      if (el.contains(t)) return;
+      if (inside?.().some((n) => n?.contains(t))) return;
+      dismiss.current("outside");
+    };
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Escape") { e.stopPropagation(); dismiss.current("escape"); }
+    };
+    document.addEventListener("pointerdown", onPointer, true);
+    document.addEventListener("keydown", onKey, true);
+    return () => {
+      cancelAnimationFrame(frame);
+      ro?.disconnect();
+      window.removeEventListener("scroll", schedule, true);
+      window.removeEventListener("resize", schedule);
+      document.removeEventListener("pointerdown", onPointer, true);
+      document.removeEventListener("keydown", onKey, true);
+      try { el.hidePopover?.(); } catch { /* not shown */ }
+    };
+    // anchor / inside are read through closures on purpose: they are fresh per call.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, side, align, offset, padding, matchWidth]);
+}
+
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/* ============================================================
+   Popover
+   ============================================================ */
+export interface PopoverProps extends Omit<ComponentPropsWithRef<"div">, "children" | "title"> {
+  /** The element that opens it, usually a Button. It gets aria-expanded and the click handler. */
+  trigger: ReactElement;
+  children: ReactNode;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  side?: Side;
+  align?: Align;
+  offset?: number;
+  /** Accessible name of the panel. Default: none (give it a heading inside instead). */
+  label?: string;
+  /** Mono header bar above the content: "FILTERS". */
+  title?: ReactNode;
+  /** Drop the panel padding, for lists and menus you build yourself. */
+  flush?: boolean;
+}
+/** A non-modal panel anchored to its trigger. Outside click and Esc close it. */
+export function Popover({
+  trigger, children, open: openProp, defaultOpen, onOpenChange, side = "bottom", align = "start", offset,
+  label, title, flush, className, ...rest
+}: PopoverProps) {
+  const [open, setOpen] = useOpenState(openProp, defaultOpen, onOpenChange);
+  const anchorRef = useRef<HTMLElement | null>(null);
+  const floating = useRef<HTMLDivElement>(null);
+  const id = useId();
+  const titleId = useId();
+
+  useLayer({
+    open, floating, side, align, offset,
+    anchor: () => rectOf(anchorRef.current),
+    inside: () => [anchorRef.current],
+    onDismiss: (reason) => {
+      setOpen(false);
+      if (reason === "escape") anchorRef.current?.focus();
+    },
+  });
+  useEffect(() => {
+    if (!open) return;
+    const el = floating.current;
+    (el?.querySelector<HTMLElement>(FOCUSABLE) ?? el)?.focus({ preventScroll: true });
+  }, [open]);
+
+  return (
+    <>
+      {withTrigger(trigger, anchorRef, {
+        "aria-expanded": open,
+        "aria-haspopup": "dialog",
+        "aria-controls": open ? id : undefined,
+        onClick: () => setOpen(!open),
+      })}
+      {open && (
+        <div
+          ref={floating}
+          id={id}
+          popover="manual"
+          role="dialog"
+          aria-label={label}
+          aria-labelledby={label ? undefined : title != null ? titleId : undefined}
+          tabIndex={-1}
+          className={cx("amo-pop", !flush && "amo-pop--panel", className)}
+          {...rest}
+        >
+          {title != null && <div id={titleId} className="amo-pop__title">{title}</div>}
+          {children}
+        </div>
+      )}
+    </>
+  );
+}
+
+/* ============================================================
+   Hover card
+   ============================================================ */
+export interface HoverCardProps extends Omit<ComponentPropsWithRef<"div">, "children"> {
+  trigger: ReactElement;
+  children: ReactNode;
+  side?: Side;
+  align?: Align;
+  /** ms before opening. Default 450. */
+  openDelay?: number;
+  /** ms before closing once the pointer leaves. Default 200. */
+  closeDelay?: number;
+}
+/** A preview card on hover or keyboard focus, for sighted mouse users; keep the same info reachable elsewhere. */
+export function HoverCard({
+  trigger, children, side = "bottom", align = "start", openDelay = 450, closeDelay = 200, className, ...rest
+}: HoverCardProps) {
+  const [open, setOpen] = useState(false);
+  const anchorRef = useRef<HTMLElement | null>(null);
+  const floating = useRef<HTMLDivElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const id = useId();
+  const later = (next: boolean, ms: number) => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setOpen(next), ms);
+  };
+  useEffect(() => () => clearTimeout(timer.current), []);
+  useLayer({
+    open, floating, side, align,
+    anchor: () => rectOf(anchorRef.current),
+    inside: () => [anchorRef.current],
+    onDismiss: () => setOpen(false),
+  });
+  return (
+    <>
+      {withTrigger(trigger, anchorRef, {
+        "aria-describedby": open ? id : undefined,
+        onPointerEnter: () => later(true, openDelay),
+        onPointerLeave: () => later(false, closeDelay),
+        onFocus: () => later(true, 0),
+        onBlur: () => later(false, 0),
+      })}
+      {open && (
+        <div
+          ref={floating}
+          id={id}
+          popover="manual"
+          className={cx("amo-pop amo-pop--panel amo-hovercard", className)}
+          onPointerEnter={() => clearTimeout(timer.current)}
+          onPointerLeave={() => later(false, closeDelay)}
+          {...rest}
+        >
+          {children}
+        </div>
+      )}
+    </>
+  );
+}
+
+/* ============================================================
+   Menus: dropdown and context
+   ============================================================ */
+interface MenuBase {
+  key?: string;
+  label: ReactNode;
+  /** Text for typeahead when label is not a string. */
+  textValue?: string;
+  disabled?: boolean;
+  shortcut?: ReactNode;
+}
+export interface MenuActionItem extends MenuBase {
+  type?: "item";
+  icon?: ReactNode;
+  onSelect?: () => void;
+  /** Renders a link instead of a button. */
+  href?: string;
+  tone?: "default" | "danger";
+}
+export interface MenuCheckboxItem extends MenuBase {
+  type: "checkbox";
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
+}
+export interface MenuRadioItem extends MenuBase {
+  type: "radio";
+  checked: boolean;
+  onSelect: () => void;
+}
+export interface MenuSeparator { type: "separator"; key?: string }
+export interface MenuLabel { type: "label"; key?: string; label: ReactNode }
+export type MenuEntry = MenuActionItem | MenuCheckboxItem | MenuRadioItem | MenuSeparator | MenuLabel;
+
+type Interactive = Exclude<MenuEntry, MenuSeparator | MenuLabel>;
+const textOf = (e: Interactive) => (e.textValue ?? (typeof e.label === "string" ? e.label : "")).toLowerCase();
+
+interface MenuListProps {
+  id: string;
+  items: readonly MenuEntry[];
+  label?: string;
+  labelledBy?: string;
+  /** Which item gets focus when the menu opens. */
+  focus: "first" | "last";
+  onClose: (reason: "select" | "escape" | "tab") => void;
+}
+
+function MenuList({ id, items, label, labelledBy, focus, onClose }: MenuListProps) {
+  const listRef = useRef<HTMLUListElement>(null);
+  const typed = useRef({ text: "", at: 0 });
+
+  const enabled = () => [...(listRef.current?.querySelectorAll<HTMLElement>('[data-menu-item]:not([aria-disabled="true"])') ?? [])];
+  useEffect(() => {
+    const els = enabled();
+    (focus === "last" ? els.at(-1) : els[0])?.focus({ preventScroll: true });
+  }, [focus]);
+
+  const onKeyDown = (e: KeyboardEvent<HTMLUListElement>) => {
+    const els = enabled();
+    const i = els.indexOf(document.activeElement as HTMLElement);
+    const go = (n: number) => { e.preventDefault(); els[(n + els.length) % els.length]?.focus(); };
+    switch (e.key) {
+      case "ArrowDown": return go(i + 1);
+      case "ArrowUp": return go(i < 0 ? els.length - 1 : i - 1);
+      case "Home": return go(0);
+      case "End": return go(els.length - 1);
+      case "Tab": onClose("tab"); return;
+      case " ":
+        if (document.activeElement instanceof HTMLAnchorElement) { e.preventDefault(); document.activeElement.click(); }
+        return;
+    }
+    if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const now = Date.now();
+      typed.current.text = (now - typed.current.at < 600 ? typed.current.text : "") + e.key.toLowerCase();
+      typed.current.at = now;
+      const match = els.find((el, n) => n > i - (typed.current.text.length > 1 ? 1 : 0) && (el.dataset.text ?? "").startsWith(typed.current.text))
+        ?? els.find((el) => (el.dataset.text ?? "").startsWith(typed.current.text));
+      match?.focus();
+    }
+  };
+
+  return (
+    <ul ref={listRef} id={id} role="menu" aria-label={label} aria-labelledby={labelledBy} className="amo-menu" onKeyDown={onKeyDown}>
+      {items.map((item, n) => {
+        const key = item.key ?? n;
+        if (item.type === "separator") return <li key={key} role="separator" className="amo-menu__sep" />;
+        if (item.type === "label") return <li key={key} role="presentation" className="amo-menu__label">{item.label}</li>;
+        const common = {
+          "data-menu-item": "",
+          "data-text": textOf(item),
+          tabIndex: -1,
+          "aria-disabled": item.disabled || undefined,
+        };
+        const activate = (e: ReactMouseEvent) => {
+          if (item.disabled) { e.preventDefault(); return; }
+          if (item.type === "checkbox") { item.onCheckedChange(!item.checked); return; }
+          item.onSelect?.();
+          onClose("select");
+        };
+        const shortcut = item.shortcut != null && <span className="amo-menu__shortcut">{item.shortcut}</span>;
+        if (item.type === "checkbox" || item.type === "radio") {
+          return (
+            <li key={key} role="none">
+              <button
+                type="button"
+                role={item.type === "checkbox" ? "menuitemcheckbox" : "menuitemradio"}
+                aria-checked={item.checked}
+                className="amo-menu__item"
+                onClick={activate}
+                {...common}
+              >
+                <span className="amo-menu__check" aria-hidden="true">{item.checked ? (item.type === "radio" ? "●" : "✓") : ""}</span>
+                <span className="amo-menu__text">{item.label}</span>
+                {shortcut}
+              </button>
+            </li>
+          );
+        }
+        const cls = cx("amo-menu__item", item.tone === "danger" && "amo-menu__item--danger");
+        const inner = (
+          <>
+            {item.icon != null && <span className="amo-menu__icon" aria-hidden="true">{item.icon}</span>}
+            <span className="amo-menu__text">{item.label}</span>
+            {shortcut}
+          </>
+        );
+        return (
+          <li key={key} role="none">
+            {item.href !== undefined && !item.disabled ? (
+              <a role="menuitem" href={item.href} className={cls} onClick={activate} {...common}>{inner}</a>
+            ) : (
+              <button type="button" role="menuitem" className={cls} onClick={activate} {...common}>{inner}</button>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+export interface DropdownMenuProps {
+  /** The button that opens it. */
+  trigger: ReactElement;
+  items: readonly MenuEntry[];
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  side?: Side;
+  align?: Align;
+  /** Accessible name of the menu. Default: labelled by the trigger. */
+  label?: string;
+  className?: string;
+  style?: CSSProperties;
+}
+/** Action menu from a button: arrow keys, Home/End, typeahead, Esc. Data-driven items. */
+export function DropdownMenu({
+  trigger, items, open: openProp, defaultOpen, onOpenChange, side = "bottom", align = "start", label, className, style,
+}: DropdownMenuProps) {
+  const [open, setOpen] = useOpenState(openProp, defaultOpen, onOpenChange);
+  const [focus, setFocus] = useState<"first" | "last">("first");
+  const anchorRef = useRef<HTMLElement | null>(null);
+  const floating = useRef<HTMLDivElement>(null);
+  const menuId = useId();
+  const triggerId = useId();
+  const close = (reason: "select" | "escape" | "tab" | "outside") => {
+    setOpen(false);
+    if (reason !== "outside" && reason !== "tab") anchorRef.current?.focus();
+  };
+  useLayer({
+    open, floating, side, align,
+    anchor: () => rectOf(anchorRef.current),
+    inside: () => [anchorRef.current],
+    onDismiss: close,
+  });
+  const ownId = (trigger.props as AnyProps).id as string | undefined;
+  return (
+    <>
+      {withTrigger(trigger, anchorRef, {
+        id: ownId ?? triggerId,
+        "aria-haspopup": "menu",
+        "aria-expanded": open,
+        "aria-controls": open ? menuId : undefined,
+        onClick: () => { setFocus("first"); setOpen(!open); },
+        onKeyDown: (e: KeyboardEvent) => {
+          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault();
+            setFocus(e.key === "ArrowUp" ? "last" : "first");
+            setOpen(true);
+          }
+        },
+      })}
+      {open && (
+        <div ref={floating} popover="manual" className={cx("amo-pop", className)} style={style}>
+          <MenuList
+            id={menuId}
+            items={items}
+            label={label}
+            labelledBy={label ? undefined : ownId ?? triggerId}
+            focus={focus}
+            onClose={close}
+          />
+        </div>
+      )}
+    </>
+  );
+}
+
+export interface ContextMenuProps extends ComponentPropsWithRef<"div"> {
+  items: readonly MenuEntry[];
+  /** Accessible name of the menu. Default "Context menu". */
+  label?: string;
+  disabled?: boolean;
+}
+/** Right-click menu for an area. Keyboard: Shift+F10 or the Menu key on anything focused inside. */
+export function ContextMenu({ items, label = "Context menu", disabled, className, children, onContextMenu, onKeyDown, ...rest }: ContextMenuProps) {
+  const [point, setPoint] = useState<AnchorRect | null>(null);
+  const floating = useRef<HTMLDivElement>(null);
+  const restore = useRef<HTMLElement | null>(null);
+  const menuId = useId();
+  const open = point !== null;
+  const close = (reason: string) => {
+    setPoint(null);
+    if (reason !== "outside" && reason !== "tab") restore.current?.focus();
+  };
+  useLayer({
+    open, floating, side: "right", align: "start", offset: 2,
+    anchor: () => point,
+    onDismiss: close,
+  });
+  const show = (rect: AnchorRect) => {
+    restore.current = document.activeElement as HTMLElement | null;
+    setPoint(rect);
+  };
+  return (
+    <div
+      className={cx("amo-context-area", className)}
+      onContextMenu={(e) => {
+        onContextMenu?.(e);
+        if (disabled || e.defaultPrevented) return;
+        e.preventDefault();
+        show({ left: e.clientX, top: e.clientY, width: 0, height: 0 });
+      }}
+      onKeyDown={(e) => {
+        onKeyDown?.(e);
+        if (disabled || e.defaultPrevented) return;
+        if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) {
+          e.preventDefault();
+          const r = rectOf(e.target as Element);
+          if (r) show({ left: r.left + 8, top: r.top + r.height, width: 0, height: 0 });
+        }
+      }}
+      {...rest}
+    >
+      {children}
+      {open && (
+        <div ref={floating} popover="manual" className="amo-pop">
+          <MenuList id={menuId} items={items} label={label} focus="first" onClose={close} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ============================================================
+   Listbox: shared by Select and Combobox
+   ============================================================ */
+export interface ListOption<T extends string = string> {
+  value: T;
+  label: ReactNode;
+  /** Text for typeahead and filtering when label is not a string. */
+  textValue?: string;
+  /** Second mono line under the label. */
+  description?: ReactNode;
+  disabled?: boolean;
+}
+const optionText = (o: ListOption<string>) => (o.textValue ?? (typeof o.label === "string" ? o.label : String(o.value))).toLowerCase();
+
+function nextEnabled<T extends string>(options: readonly ListOption<T>[], from: number, step: 1 | -1): number {
+  const n = options.length;
+  for (let k = 1; k <= n; k++) {
+    const i = (from + step * k + n * 2) % n;
+    if (!options[i]?.disabled) return i;
+  }
+  return from;
+}
+
+interface ListboxProps<T extends string> {
+  id: string;
+  options: readonly ListOption<T>[];
+  value: T | undefined;
+  active: number;
+  setActive: (i: number) => void;
+  onPick: (value: T) => void;
+  label?: string;
+  labelledBy?: string;
+  empty?: ReactNode;
+}
+function Listbox<T extends string>({ id, options, value, active, setActive, onPick, label, labelledBy, empty }: ListboxProps<T>) {
+  const ref = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    // Scroll only the panel, never the page (scrollIntoView would move the document too).
+    const opt = ref.current?.querySelector<HTMLElement>(`[data-index="${active}"]`);
+    const box = ref.current?.parentElement;
+    if (!opt || !box) return;
+    const top = opt.offsetTop;
+    const bottom = top + opt.offsetHeight;
+    if (top < box.scrollTop) box.scrollTop = top;
+    else if (bottom > box.scrollTop + box.clientHeight) box.scrollTop = bottom - box.clientHeight;
+  }, [active]);
+  return (
+    <ul
+      ref={ref}
+      id={id}
+      role="listbox"
+      aria-label={label}
+      aria-labelledby={labelledBy}
+      className="amo-listbox"
+      // Keep focus on the trigger or input: clicking an option must not blur it.
+      onMouseDown={(e) => e.preventDefault()}
+    >
+      {options.length === 0 && <li className="amo-listbox__empty" role="presentation">{empty ?? "No options"}</li>}
+      {options.map((o, i) => (
+        <li
+          key={o.value}
+          id={`${id}-${i}`}
+          role="option"
+          data-index={i}
+          aria-selected={o.value === value}
+          aria-disabled={o.disabled || undefined}
+          data-active={i === active || undefined}
+          className="amo-listbox__option"
+          onPointerMove={() => { if (!o.disabled && i !== active) setActive(i); }}
+          onClick={() => { if (!o.disabled) onPick(o.value); }}
+        >
+          <span className="amo-listbox__check" aria-hidden="true">{o.value === value ? "✓" : ""}</span>
+          <span className="amo-listbox__text">
+            {o.label}
+            {o.description != null && <span className="amo-listbox__desc">{o.description}</span>}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/* ============================================================
+   Select (custom listbox)
+   ============================================================ */
+export interface SelectMenuProps<T extends string = string>
+  extends Omit<ComponentPropsWithRef<"button">, "value" | "defaultValue" | "onChange" | "children"> {
+  options: readonly ListOption<T>[];
+  value?: T;
+  defaultValue?: T;
+  onValueChange?: (value: T) => void;
+  placeholder?: ReactNode;
+  /** Form field name: renders a hidden input with the value. */
+  name?: string;
+  required?: boolean;
+  size?: "sm" | "md";
+}
+/**
+ * A styled select with a custom listbox, for options with descriptions or rich labels.
+ * Keyboard matches the native one: arrows, Home/End, typeahead, Enter, Esc.
+ * For plain text options the native <Select> is simpler and works without JS.
+ */
+export function SelectMenu<T extends string = string>(props: SelectMenuProps<T>) {
+  const {
+    options, value: valueProp, defaultValue, onValueChange, placeholder = "Select…", name, required, size = "md",
+    disabled, className, style, onKeyDown, onClick, ...rest
+  } = useFieldProps(props);
+  const [inner, setInner] = useState<T | undefined>(defaultValue);
+  const value = valueProp ?? inner;
+  const [open, setOpen] = useState(false);
+  const selectedIndex = options.findIndex((o) => o.value === value);
+  const [active, setActive] = useState(0);
+  const anchorRef = useRef<HTMLButtonElement | null>(null);
+  const floating = useRef<HTMLDivElement>(null);
+  const listId = useId();
+  const typed = useRef({ text: "", at: 0 });
+
+  const pick = (v: T) => {
+    if (valueProp === undefined) setInner(v);
+    onValueChange?.(v);
+    setOpen(false);
+  };
+  const openAt = (i: number) => {
+    setActive(i < 0 || options[i]?.disabled ? nextEnabled(options, -1, 1) : i);
+    setOpen(true);
+  };
+  useLayer({
+    open, floating, side: "bottom", align: "start", matchWidth: true, offset: 4,
+    anchor: () => rectOf(anchorRef.current),
+    inside: () => [anchorRef.current],
+    onDismiss: () => setOpen(false),
+  });
+
+  const typeahead = (key: string) => {
+    const now = Date.now();
+    typed.current.text = (now - typed.current.at < 600 ? typed.current.text : "") + key.toLowerCase();
+    typed.current.at = now;
+    const from = open ? active : selectedIndex;
+    const order = options.map((_, k) => (from + 1 + k) % options.length);
+    const hit = order.find((i) => !options[i]!.disabled && optionText(options[i]!).startsWith(typed.current.text));
+    if (hit === undefined) return;
+    if (open) setActive(hit);
+    else pick(options[hit]!.value);
+  };
+
+  const selected = options[selectedIndex];
+  return (
+    <>
+      <button
+        ref={anchorRef}
+        type="button"
+        role="combobox"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={open ? listId : undefined}
+        aria-activedescendant={open ? `${listId}-${active}` : undefined}
+        aria-required={required || undefined}
+        disabled={disabled}
+        className={cx("amo-select-trigger", size === "sm" && "amo-select-trigger--sm", className)}
+        style={style}
+        onClick={(e) => { onClick?.(e); if (!e.defaultPrevented) (open ? setOpen(false) : openAt(selectedIndex)); }}
+        onKeyDown={(e) => {
+          onKeyDown?.(e);
+          if (e.defaultPrevented) return;
+          if (!open) {
+            if (["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) { e.preventDefault(); openAt(selectedIndex); return; }
+          } else {
+            const move = (i: number) => { e.preventDefault(); setActive(i); };
+            if (e.key === "ArrowDown") return move(nextEnabled(options, active, 1));
+            if (e.key === "ArrowUp") return move(nextEnabled(options, active, -1));
+            if (e.key === "Home") return move(nextEnabled(options, -1, 1));
+            if (e.key === "End") return move(nextEnabled(options, options.length, -1));
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); const o = options[active]; if (o && !o.disabled) pick(o.value); return; }
+            if (e.key === "Tab") { setOpen(false); return; }
+          }
+          if (e.key.length === 1 && e.key !== " " && !e.ctrlKey && !e.metaKey && !e.altKey) typeahead(e.key);
+        }}
+        {...rest}
+      >
+        <span className={cx("amo-select-trigger__value", !selected && "amo-select-trigger__placeholder")}>
+          {selected ? selected.label : placeholder}
+        </span>
+        <span className="amo-select-trigger__chev" aria-hidden="true">▾</span>
+      </button>
+      {name !== undefined && <input type="hidden" name={name} value={value ?? ""} />}
+      {open && (
+        <div ref={floating} popover="manual" className="amo-pop">
+          <Listbox
+            id={listId}
+            options={options}
+            value={value}
+            active={active}
+            setActive={setActive}
+            onPick={pick}
+            labelledBy={props.id ?? undefined}
+            label={props["aria-label"]}
+          />
+        </div>
+      )}
+    </>
+  );
+}
+
+/* ============================================================
+   Combobox: filter-as-you-type
+   ============================================================ */
+export interface ComboboxProps<T extends string = string>
+  extends Omit<ComponentPropsWithRef<"input">, "value" | "defaultValue" | "onChange" | "size"> {
+  options: readonly ListOption<T>[];
+  value?: T;
+  defaultValue?: T;
+  onValueChange?: (value: T) => void;
+  /** Shown when nothing matches. */
+  empty?: ReactNode;
+  /** Custom matching. Default: the option text contains the query, case-insensitive. */
+  filter?: (option: ListOption<T>, query: string) => boolean;
+  name?: string;
+}
+/** A text input that filters a listbox. Enter picks; Esc closes, then clears. */
+export function Combobox<T extends string = string>(props: ComboboxProps<T>) {
+  const {
+    options, value: valueProp, defaultValue, onValueChange, empty = "No matches", filter, name,
+    className, style, placeholder = "Search…", onKeyDown, onBlur, ...rest
+  } = useFieldProps(props);
+  const [inner, setInner] = useState<T | undefined>(defaultValue);
+  const value = valueProp ?? inner;
+  const labelFor = (v: T | undefined) => {
+    const o = options.find((x) => x.value === v);
+    return o ? (o.textValue ?? (typeof o.label === "string" ? o.label : String(o.value))) : "";
+  };
+  const [query, setQuery] = useState(() => labelFor(value));
+  const [typing, setTyping] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const floating = useRef<HTMLDivElement>(null);
+  const listId = useId();
+
+  useEffect(() => { if (!typing) setQuery(labelFor(value)); }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const shown = useMemo(() => {
+    if (!typing || !query.trim()) return options;
+    const q = query.trim().toLowerCase();
+    return options.filter((o) => (filter ? filter(o, query) : optionText(o).includes(q)));
+  }, [options, query, typing, filter]);
+
+  const pick = (v: T) => {
+    if (valueProp === undefined) setInner(v);
+    onValueChange?.(v);
+    setTyping(false);
+    setQuery(labelFor(v));
+    setOpen(false);
+  };
+  const reset = () => { setTyping(false); setQuery(labelFor(value)); setOpen(false); };
+  /** Open showing every option, with the current choice highlighted. */
+  const openAll = () => {
+    setTyping(false);
+    setActive(Math.max(0, options.findIndex((o) => o.value === value)));
+    setOpen(true);
+  };
+
+  useLayer({
+    open, floating, side: "bottom", align: "start", matchWidth: true, offset: 4,
+    anchor: () => rectOf(wrapRef.current),
+    inside: () => [wrapRef.current],
+    onDismiss: reset,
+  });
+  useEffect(() => { if (active >= shown.length) setActive(Math.max(0, shown.length - 1)); }, [shown, active]);
+
+  return (
+    <div ref={wrapRef} className={cx("amo-combobox", className)} style={style}>
+      <input
+        ref={inputRef}
+        type="text"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={open}
+        aria-controls={open ? listId : undefined}
+        aria-activedescendant={open && shown.length ? `${listId}-${active}` : undefined}
+        autoComplete="off"
+        className="amo-input"
+        placeholder={placeholder}
+        value={query}
+        onChange={(e) => { setQuery(e.target.value); setTyping(true); setActive(0); setOpen(true); }}
+        onKeyDown={(e) => {
+          onKeyDown?.(e);
+          if (e.defaultPrevented) return;
+          const move = (i: number) => { e.preventDefault(); if (!open) setOpen(true); setActive(i); };
+          if (!open && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); openAll(); return; }
+          if (e.key === "ArrowDown") return move(nextEnabled(shown, active, 1));
+          if (e.key === "ArrowUp") return move(nextEnabled(shown, active, -1));
+          if (e.key === "Enter" && open) { e.preventDefault(); const o = shown[active]; if (o && !o.disabled) pick(o.value); return; }
+          if (e.key === "Escape") {
+            if (open) { e.preventDefault(); reset(); }
+            else if (query) { e.preventDefault(); setQuery(""); setTyping(true); }
+          }
+        }}
+        onBlur={(e) => { onBlur?.(e); if (!wrapRef.current?.contains(e.relatedTarget as Node)) reset(); }}
+        {...rest}
+      />
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-label="Show options"
+        className="amo-combobox__toggle"
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => { if (open) reset(); else { openAll(); inputRef.current?.focus(); } }}
+      >
+        <span aria-hidden="true">▾</span>
+      </button>
+      {name !== undefined && <input type="hidden" name={name} value={value ?? ""} />}
+      {open && (
+        <div ref={floating} popover="manual" className="amo-pop">
+          <Listbox id={listId} options={shown} value={value} active={active} setActive={setActive} onPick={pick} empty={empty} label={props["aria-label"]} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ============================================================
+   Sheet and Drawer (modal side panels on <dialog>)
+   ============================================================ */
+export interface SheetProps extends Omit<ComponentPropsWithRef<"dialog">, "open" | "title"> {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** Edge it slides from. Default "right". */
+  side?: "right" | "left" | "top" | "bottom";
+  title: ReactNode;
+  /** Mono label in the header bar. Default "Panel". */
+  label?: ReactNode;
+  description?: ReactNode;
+  footer?: ReactNode;
+  /** Width (left/right) or height (top/bottom). Default 420px. */
+  size?: string | number;
+  /** Esc, backdrop click and ✕ close it. Default true. */
+  dismissible?: boolean;
+}
+/** A modal panel that slides in from an edge: filters, details, mobile navigation. */
+export function Sheet({
+  open, onOpenChange, side = "right", title, label = "Panel", description, footer, size, dismissible = true,
+  className, style, children, ...rest
+}: SheetProps) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const descId = useId();
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    else if (!open && d.open) d.close();
+  }, [open]);
+  const sizeVar = typeof size === "number" ? `${size}px` : size;
+  return (
+    <dialog
+      ref={ref}
+      className={cx("amo-sheet", `amo-sheet--${side}`, className)}
+      style={sizeVar ? ({ "--sheet-size": sizeVar, ...style } as CSSProperties) : style}
+      aria-labelledby={titleId}
+      aria-describedby={description != null ? descId : undefined}
+      onCancel={(e) => { if (!dismissible) e.preventDefault(); }}
+      onClose={() => { if (open) onOpenChange(false); }}
+      onClick={(e) => { if (dismissible && e.target === e.currentTarget) onOpenChange(false); }}
+      {...rest}
+    >
+      {open && (
+        <>
+          {side === "bottom" && <span className="amo-sheet__handle" aria-hidden="true" />}
+          <div className="amo-dialog__head">
+            <span>{label}</span>
+            {dismissible && (
+              <button type="button" className="amo-icon-btn amo-btn--sm" aria-label="Close" onClick={() => onOpenChange(false)}>
+                <span aria-hidden="true">✕</span>
+              </button>
+            )}
+          </div>
+          <div className="amo-sheet__body">
+            <h2 id={titleId} className="amo-sheet__title">{title}</h2>
+            {description != null && <p id={descId} className="amo-dialog__desc">{description}</p>}
+            {children}
+          </div>
+          {footer != null && <div className="amo-dialog__foot amo-sheet__foot">{footer}</div>}
+        </>
+      )}
+    </dialog>
+  );
+}
+
+/** A bottom sheet with a grab handle: the mobile-friendly modal. */
+export function Drawer(props: Omit<SheetProps, "side">) {
+  return <Sheet side="bottom" {...props} />;
+}
+
+/* ============================================================
+   Alert dialog: a confirmation that must be answered
+   ============================================================ */
+export interface AlertDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: ReactNode;
+  description?: ReactNode;
+  children?: ReactNode;
+  confirmLabel?: ReactNode;
+  cancelLabel?: ReactNode;
+  onConfirm: () => void;
+  /** "fault" for destructive actions (default), "accent" for important but safe ones. */
+  tone?: "fault" | "accent" | "default";
+  label?: ReactNode;
+  /** Shows a busy confirm button and blocks closing, while the action runs. */
+  busy?: boolean;
+}
+/**
+ * role="alertdialog": no ✕ and no backdrop close, so the user picks an answer.
+ * Esc still means Cancel, and Cancel has focus first, so the safe choice is the default.
+ */
+export function AlertDialog({
+  open, onOpenChange, title, description, children, confirmLabel = "Confirm", cancelLabel = "Cancel",
+  onConfirm, tone = "fault", label, busy,
+}: AlertDialogProps) {
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      role="alertdialog"
+      size="sm"
+      tone={tone}
+      title={title}
+      description={description}
+      label={label ?? (tone === "fault" ? "[ Confirm ] Cannot be undone" : "[ Confirm ]")}
+      dismissible={false}
+      onCancel={(e) => { if (busy) e.preventDefault(); }}
+      footer={
+        <>
+          <Button autoFocus disabled={busy} onClick={() => onOpenChange(false)}>{cancelLabel}</Button>
+          <Button variant={tone === "fault" ? "danger" : tone === "accent" ? "accent" : "ink"} busy={busy} onClick={onConfirm}>
+            {confirmLabel}
+          </Button>
+        </>
+      }
+    >
+      {children}
+    </Dialog>
+  );
+}

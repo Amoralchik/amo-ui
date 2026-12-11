@@ -2,6 +2,13 @@
 
 ## 0.1.0 — unreleased
 
+### Overlays (slice 1 of the shadcn coverage plan)
+- `place()`: dependency-free floating placement with flip and viewport clamping. Floating parts use the native Popover API (top layer), with their own outside-click and Esc handling.
+- `Popover` (title bar, focus moves in and back), `HoverCard` (opens on hover or focus), `DropdownMenu` and `ContextMenu` (data-driven items: actions, links, checkbox, radio, labels, separators; arrow keys, Home/End, typeahead; Shift+F10 opens the context menu).
+- `SelectMenu<T>` (custom listbox with descriptions; keyboard like a native select; works in `Field`, `name` for forms) and `Combobox<T>` (filter as you type).
+- `Sheet` (slides from any edge, on `<dialog>`), `Drawer` (bottom sheet with a handle), `AlertDialog` (`role="alertdialog"`, Cancel focused first, Esc cancels, no backdrop close, `busy`).
+- Docs page 06 / Overlays.
+
 ### Roadmap: what amochi.dev needed
 - `amo-ui/enhance`: a dependency-free script (about 2 KB; exported with `import` and `default` conditions, so `require.resolve` finds it too) that makes the TopBar menu work on prerendered pages with no client React. It toggles the menu, closes it on a link click or Esc, and leaves hydrated bars to React (they mark themselves `data-amo-live`).
 - `TopBar navAlign="end"` pushes the links right, next to the actions.

@@ -71,7 +71,7 @@ export function Field({ label, note, hint, error, required, id, className, child
 }
 
 /** Props a control takes from the surrounding Field unless set explicitly. */
-function useFieldProps<P extends { id?: string; "aria-describedby"?: string; "aria-invalid"?: unknown; required?: boolean }>(props: P) {
+export function useFieldProps<P extends { id?: string; "aria-describedby"?: string; "aria-invalid"?: unknown; required?: boolean }>(props: P) {
   const f = useField();
   if (!f) return props;
   return {

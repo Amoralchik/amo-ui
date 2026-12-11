@@ -1,6 +1,35 @@
 # Roadmap
 
-## Gaps found by moving amochi.dev onto AMO/UI
+## Next: full coverage, shaped by the Rem dashboard
+
+Goal: every component people reach for in shadcn/ui, in the AMO/UI voice, still with zero runtime
+dependencies. The Rem dashboard (rem.amochi.dev) is the test case: a dense analytics workspace
+with a sidebar rail, filters, menus, sheets, tables and many small charts.
+
+Already covered: Alert, Breadcrumb, Button, Button Group, Card, Checkbox, Code Block, Command,
+Dialog, Field, Input, Input Group, Kbd, Native Select, Pagination, Progress, Radio Group, Slider
+(Range), Spinner, Switch, Table, Tabs, Textarea, Toast, Tooltip, Typography, Separator (Divider).
+
+Slices, in build order. Each ships with docs, examples and a contrast check.
+
+1. ✓ **Overlays.** One positioning helper on the native Popover API (top layer, light dismiss, Esc),
+   then: Popover, Dropdown Menu (keyboard roving, checkbox and radio items), Context Menu,
+   Hover Card, Select (custom listbox), Combobox, Sheet / Drawer, Alert Dialog.
+2. **Display and disclosure.** Accordion, Collapsible, Avatar (+ group), Badge, Skeleton, Empty,
+   Item, Aspect Ratio, Scroll Area, Toggle, Toggle Group.
+3. **App shell.** Sidebar (sections, collapse to a rail, sheet on mobile), Page Header, Resizable,
+   Navigation Menu, Menubar. The Rem rail is the reference.
+4. **Charts, no chart library.** SVG Line / Area, Bar, Horizontal Bars, Sparkline, Donut, Heatmap
+   (weekday × hour), Histogram, with a shared axis, legend and tooltip. Stat gains a sparkline and
+   a period delta. Rem's trend, share and heatmap cards are the reference.
+5. **Dates and codes.** Calendar, Date Picker, Range Picker (7d / 30d / custom), Input OTP.
+6. **Data table.** Table with a column visibility menu, row selection, filter, CSV export hook and
+   pagination; Carousel.
+7. **Conversation.** Message, Bubble, Message Scroller, Attachment, Trace, Questionnaire, for the
+   Rem Ask panel.
+8. **Direction.** An RTL pass over every component.
+
+## Done: gaps found by moving amochi.dev onto AMO/UI
 
 amochi.dev is 8 prerendered pages (TSX → static HTML, no client React). Everything below is
 something the site had to build in its own CSS or script. Each one is a candidate for the library.
