@@ -11,7 +11,7 @@ export function Primitives() {
         title={<>Primi&shy;<Hl>tives</Hl></>}
         lede="The small parts everything else is built from. Mono, uppercase, square, with a hard shadow on hover."
         toc={[["button", "A / Button"], ["icon-button", "B / Icon button"], ["link", "C / Link"], ["tag", "D / Tag & status"],
-          ["meta", "E / Meta & spec"], ["kbd", "F / Kbd"], ["divider", "G / Divider"]]}
+          ["meta", "E / Meta & spec"], ["kbd", "F / Kbd"], ["divider", "G / Divider"], ["steps", "H / Steps"]]}
       />
 
       <DocBlock id="button" num="A / Button" title="Button"
@@ -59,6 +59,11 @@ export function Primitives() {
       <DocBlock id="divider" num="G / Divider" title="Divider"
         intro={<>There's a hairline, a 2px ink rule, a labelled section break and a hazard strip. <code>space</code> sets the vertical margin.</>}>
         <Demo name="primitives/Dividers" layout="block" />
+      </DocBlock>
+
+      <DocBlock id="steps" num="H / Steps" title="Steps"
+        intro={<>Numbered instructions with two-digit mono counters and a rule under each step. Each item can hold several paragraphs. <code>start</code> continues the count.</>}>
+        <Demo name="primitives/StepsDemo" layout="block" />
       </DocBlock>
     </Container>
   );

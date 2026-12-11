@@ -5,12 +5,22 @@
 amochi.dev is 8 prerendered pages (TSX → static HTML, no client React). Everything below is
 something the site had to build in its own CSS or script. Each one is a candidate for the library.
 
-Fixed already:
+Done:
 
-- **Custom accents.** The site uses six project colours. `<Theme accent="#hex">` and
-  `accentStyle(hex)` now derive the full, AA-checked token set from any colour.
+- **Custom accents.** `<Theme accent="#hex">` and `accentStyle(hex)` derive the full, AA-checked
+  token set from any colour.
+- **TopBar without hydration** → `amo-ui/enhance`. **Nav alignment** → `navAlign="end"`.
+- **Index row** → `IndexList` / `IndexRow`. **Strong rule grid** → `ruled="strong"`.
+- **SpecCard caption** → `barcodeCaption`. **Terminal spans** → `TerminalComment`, `TerminalGlyph`.
+- **Numbered steps** → `Steps`. **Poster footer** → `SiteFooter`. **Large card** → `Card size="lg"`.
+- **Inline code** turned out to be styled already (the reset covers `<code>`); the site rule was redundant.
 
-Open, roughly by how much site code they would remove:
+Still open:
+
+- **Hero composition.** Rail + giant title + spec card + framed shot is site CSS. Probably stays
+  site-specific, but a documented recipe on the Poster page would help the next site.
+
+The original list, for reference:
 
 1. **TopBar without hydration.** The menu toggle is React state, so a prerendered page gets a dead
    button. The site wires it up in a 15-line script. Options: ship that script as

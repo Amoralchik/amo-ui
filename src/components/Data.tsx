@@ -3,6 +3,7 @@ import {
   type ComponentPropsWithRef, type CSSProperties, type Key, type ReactNode,
 } from "react";
 import { cx, px, seededRandom, vars, type Length } from "../utils";
+import { accentTokens } from "../accent";
 
 /* ============================================================
    Table
@@ -488,5 +489,68 @@ export function CornerMeta({
       {corners.map(([c, v]) => v != null && <span key={`l${c}`} className="amo-corners__label" data-c={c}>{v}</span>)}
       {children}
     </div>
+  );
+}
+
+/* ============================================================
+   Index list: one big row per entry (portfolio, changelog, catalogue)
+   ============================================================ */
+export interface IndexListProps extends ComponentPropsWithRef<"ul"> {}
+/** Ruled list of IndexRows. Rows fill with their accent on hover. */
+export function IndexList({ className, ...rest }: IndexListProps) {
+  return <ul role="list" className={cx("amo-index", className)} {...rest} />;
+}
+
+export interface IndexRowProps extends Omit<ComponentPropsWithRef<"li">, "title"> {
+  /** Entry number: "001". Printed as "ENTRY 001" unless `label` is set. */
+  no?: ReactNode;
+  /** Label before the number. Default "ENTRY". */
+  label?: ReactNode;
+  title: ReactNode;
+  text?: ReactNode;
+  /** Mono line under the text: tags, stack, date. */
+  meta?: ReactNode;
+  /** Thumbnail on the right (hidden below 1180px). */
+  media?: ReactNode;
+  /** Makes the whole row a link. */
+  href?: string;
+  target?: string;
+  rel?: string;
+  /** Row colour for the marker and the hover fill. Any hex; default the page accent. */
+  accent?: string;
+  /** Glyph on the right. Links default to ↗ (http/https) or →; rows without href show none. false hides it. */
+  arrow?: ReactNode | false;
+}
+/** One entry: number with an accent marker, giant title, text, thumbnail, arrow. */
+export function IndexRow({
+  no, label = "ENTRY", title, text, meta, media, href, target, rel, accent, arrow, className, style, ...rest
+}: IndexRowProps) {
+  const external = href !== undefined && /^https?:/.test(href);
+  const glyph = arrow === false ? null : arrow ?? (href === undefined ? null : external ? "↗" : "→");
+  const tokens = accent ? accentTokens(accent) : undefined;
+  const inner = (
+    <>
+      <span className="amo-index__no">{no != null && <>{label} {no}</>}</span>
+      <span className="amo-index__title">{title}</span>
+      <span className="amo-index__text">
+        {text}
+        {meta != null && <span className="amo-index__meta">{meta}</span>}
+      </span>
+      {media != null && <span className="amo-index__media">{media}</span>}
+      {glyph != null && <span className="amo-index__arrow" aria-hidden="true">{glyph}</span>}
+    </>
+  );
+  return (
+    <li
+      className={cx("amo-index__item", className)}
+      style={vars(style, { "--_row": tokens?.accent, "--_on-row": tokens?.onAccent })}
+      {...rest}
+    >
+      {href !== undefined ? (
+        <a className="amo-index__row" href={href} target={target} rel={rel ?? (external ? "noopener" : undefined)}>{inner}</a>
+      ) : (
+        <div className="amo-index__row">{inner}</div>
+      )}
+    </li>
   );
 }

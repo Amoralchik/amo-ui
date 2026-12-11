@@ -39,6 +39,8 @@
 .amo-topbar__nav { display: flex; align-items: center; gap: 2px; min-width: 0; }
 .amo-topbar__nav ul { display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .amo-topbar__actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.amo-topbar--nav-end .amo-topbar__nav { margin-left: auto; }
+.amo-topbar--nav-end .amo-topbar__nav + .amo-topbar__toggle + .amo-topbar__actions { margin-left: 0; }
 .amo-navlink {
   position: relative;
   display: inline-flex;
@@ -300,3 +302,50 @@
   color: var(--amo-ink-3);
 }
 .amo-palette__foot span { display: inline-flex; align-items: center; gap: 6px; }
+
+/* ============================================================
+   Site footer
+   ============================================================ */
+.amo-sitefoot { container-type: inline-size; overflow: hidden; background: var(--amo-paper); color: var(--amo-ink); }
+.amo-sitefoot__wordmark {
+  padding: 50px 0 0 calc(var(--amo-gutter) - 0.04em);
+  font-family: var(--amo-font-display);
+  font-weight: 900;
+  font-size: 17vw;
+  font-size: var(--wordmark-size, 17cqi);
+  line-height: 0.8;
+  letter-spacing: -0.055em;
+  font-variation-settings: "wdth" 80;
+  white-space: nowrap;
+  color: var(--amo-accent);
+}
+.amo-sitefoot__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 14px 36px;
+  padding: 36px var(--amo-gutter);
+  font-family: var(--amo-font-mono);
+  font-size: var(--amo-fs-label);
+  letter-spacing: var(--amo-tracking-label);
+  text-transform: uppercase;
+  color: var(--amo-ink-2);
+}
+.amo-sitefoot__row a { color: var(--amo-ink); text-decoration: none; }
+.amo-sitefoot__row a:hover { color: var(--amo-accent); }
+.amo-sitefoot__ticker {
+  display: flex;
+  justify-content: space-between;
+  gap: 40px;
+  overflow: hidden;
+  padding: 14px var(--amo-gutter);
+  border-top: var(--amo-border-hair) solid var(--amo-line);
+  font-family: var(--amo-font-mono);
+  font-size: var(--amo-fs-label);
+  letter-spacing: var(--amo-tracking-label);
+  white-space: nowrap;
+  color: var(--amo-ink-3);
+}
+/* On a dark page the footer would merge into it: rule it off. */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .amo-sitefoot { border-top: var(--amo-border-rule) solid var(--amo-line); } }
+[data-theme="dark"] .amo-sitefoot { border-top: var(--amo-border-rule) solid var(--amo-line); }

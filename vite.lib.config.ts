@@ -1,4 +1,5 @@
-// Library build: src/index.ts -> dist/index.js (ESM). React stays external.
+// Library build: src/index.ts -> dist/index.js and src/enhance.ts -> dist/enhance.js (ESM).
+// React stays external; enhance.js imports nothing.
 // CSS is built separately by scripts/build-css.mjs into dist/styles.css.
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
@@ -11,9 +12,9 @@ export default defineConfig({
     sourcemap: true,
     minify: false,
     lib: {
-      entry: "src/index.ts",
+      entry: { index: "src/index.ts", enhance: "src/enhance.ts" },
       formats: ["es"],
-      fileName: () => "index.js",
+      fileName: (_format, name) => `${name}.js`,
     },
     rollupOptions: {
       external: ["react", "react-dom", "react/jsx-runtime"],

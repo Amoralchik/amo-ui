@@ -14,6 +14,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./enhance": {
+      "types": "./dist/enhance.d.ts",
+      "import": "./dist/enhance.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./fonts.css": "./dist/fonts.css",
     "./tokens.json": "./tokens/tokens.json",

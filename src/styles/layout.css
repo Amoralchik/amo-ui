@@ -38,12 +38,18 @@
    Each cell draws its own outline into the 1px gap, so a short last
    row leaves clean empty space instead of a filled block. */
 .amo-rule-grid {
+  --_rule: var(--amo-border-hair);
+  --_rule-color: var(--amo-line);
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(var(--min, 220px), 100%), 1fr));
-  gap: var(--amo-border-hair);
-  padding: var(--amo-border-hair);
+  gap: var(--_rule);
+  padding: var(--_rule);
 }
-.amo-rule-grid > * { outline: var(--amo-border-hair) solid var(--amo-line); background: var(--amo-paper); }
+.amo-rule-grid > * { outline: var(--_rule) solid var(--_rule-color); background: var(--amo-paper); }
+/* Strong: 2px ink rules, for feature grids and catalogues. */
+.amo-rule-grid--strong { --_rule: var(--amo-border-rule); --_rule-color: var(--amo-line-strong); }
+/* Cards inside a rule grid let the rules be their border. */
+.amo-rule-grid > .amo-card { border-color: transparent; }
 
 /* ---- flow ---- */
 .amo-stack { display: flex; flex-direction: column; gap: var(--gap, var(--amo-space-4)); }

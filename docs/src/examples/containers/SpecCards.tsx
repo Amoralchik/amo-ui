@@ -13,6 +13,7 @@ export default function SpecCards() {
           ["Eye wall pressure:", "0.001ms latency"],
         ]}
         barcode="TRS-933 SXG-054"
+        barcodeCaption={["TRS-933", "REV. B"]}
         footer={<IconButton label="Open spec" icon="→" round />}
       />
       <SpecCard

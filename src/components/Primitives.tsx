@@ -143,3 +143,24 @@ export function Divider({ variant = "hair", label, labelStart, space: s, classNa
     />
   );
 }
+
+/* ============================================================
+   Steps: ruled, numbered instructions (01, 02, 03…)
+   ============================================================ */
+export interface StepsProps extends Omit<ComponentPropsWithRef<"ol">, "children"> {
+  /** One node per step. Use <p>s inside for several paragraphs. */
+  items: readonly ReactNode[];
+}
+/** Numbered how-to list: two-digit mono counters, rule under each step. */
+export function Steps({ items, start, className, style, ...rest }: StepsProps) {
+  return (
+    <ol
+      className={cx("amo-steps", className)}
+      start={start}
+      style={start !== undefined ? { counterReset: `amo-step ${start - 1}`, ...style } : style}
+      {...rest}
+    >
+      {items.map((item, i) => <li key={i}><div>{item}</div></li>)}
+    </ol>
+  );
+}

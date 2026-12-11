@@ -17,6 +17,8 @@ export function Containers() {
       <DocBlock id="card" num="A / Card" title="Card"
         intro={<>Entry cards like the amochi.dev index. With <code>href</code> the whole card is one link that lifts on hover. <code>target="_blank"</code> switches the corner glyph to ↗. <code>tone</code> sets paper, accent or inverse.</>}>
         <Demo name="containers/Cards" layout="grid" />
+        <Demo name="containers/CardLarge" label="size lg" layout="block" />
+        <Demo name="containers/RuleGridStrong" label='AutoGrid ruled="strong"' layout="block" />
         <ApiTable rows={[
           { prop: "index", type: "ReactNode", note: "Mono label above the title." },
           { prop: "title / titleAs", type: 'ReactNode / "h2" | "h3" | "h4" | "p"', note: "The title. Renders as h3 by default." },
@@ -26,11 +28,12 @@ export function Containers() {
           { prop: "corner", type: "boolean | ReactNode", note: "Square glyph in the top-right corner." },
           { prop: "tone", type: '"paper" | "accent" | "inverse"', note: "Accent remaps every token inside, so nested text, tags and buttons adapt." },
           { prop: "href", type: "string", note: "Renders an <a>, and the card lifts on hover." },
+          { prop: "strong / size", type: "boolean / \"md\" | \"lg\"", note: "strong: 2px ink border. lg: a call-to-action card with a bigger title and the corner glyph on the right." },
         ]} />
       </DocBlock>
 
       <DocBlock id="spec" num="B / Spec card" title="Spec card"
-        intro={<>The datasheet block from the TRS-933 poster: a giant code, a name, prompt-style specs and a barcode footer. It's accent by default. <code>edge</code> adds the checker strip.</>}>
+        intro={<>The datasheet block from the TRS-933 poster: a giant code, a name, prompt-style specs and a barcode footer. It's accent by default. <code>edge</code> adds the checker strip. <code>barcodeCaption</code> changes the text under the barcode, or splits it across both ends.</>}>
         <Demo name="containers/SpecCards" layout="grid" />
       </DocBlock>
 
@@ -47,6 +50,7 @@ export function Containers() {
       <DocBlock id="terminal" num="E / Terminal & code" title="Terminal"
         intro={<>The terminal is always dark. Lines starting with <code>$ </code> get the accent prompt, <code># </code> lines are comments, and objects can mark a line <code>ok</code> or <code>fault</code>. <code>CodeBlock</code> is for code people copy. It has no syntax highlighting, which keeps the library at zero dependencies.</>}>
         <Demo name="containers/TerminalDemo" layout="block" />
+        <Demo name="containers/TerminalSpans" label="TerminalComment and TerminalGlyph" layout="block" />
         <Demo name="containers/Code" layout="block" />
       </DocBlock>
 

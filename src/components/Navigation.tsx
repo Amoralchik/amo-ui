@@ -39,14 +39,19 @@ export interface TopBarProps extends ComponentPropsWithRef<"header"> {
   sticky?: boolean;
   /** Accessible name for the nav. Default "Main". */
   navLabel?: string;
+  /** Where the links sit: next to the brand (default) or pushed right, next to the actions. */
+  navAlign?: "start" | "end";
   renderLink?: RenderLink;
 }
 /** Site header: brand, nav links (collapse to a menu below 760px), actions. */
 export function TopBar({
-  brand, brandHref = "/", links = [], actions, sticky, navLabel = "Main", renderLink = defaultLink, className, ...rest
+  brand, brandHref = "/", links = [], actions, sticky, navLabel = "Main", navAlign = "start", renderLink = defaultLink, className, ...rest
 }: TopBarProps) {
   const [open, setOpen] = useState(false);
   const menuId = useId();
+  // Hydrated: tell amo-ui/enhance to leave this bar to React.
+  const [live, setLive] = useState(false);
+  useEffect(() => setLive(true), []);
   const items = (onClick?: () => void) => (
     <ul>
       {links.map((l) => (
@@ -63,7 +68,11 @@ export function TopBar({
     </ul>
   );
   return (
-    <header className={cx("amo-topbar", sticky && "amo-topbar--sticky", className)} {...rest}>
+    <header
+      className={cx("amo-topbar", sticky && "amo-topbar--sticky", navAlign === "end" && "amo-topbar--nav-end", className)}
+      data-amo-live={live ? "" : undefined}
+      {...rest}
+    >
       <div className="amo-topbar__inner">
         {brand != null && renderLink({ href: brandHref, className: "amo-topbar__brand", children: brand })}
         {links.length > 0 && <nav className="amo-topbar__nav" aria-label={navLabel}>{items()}</nav>}
@@ -509,5 +518,38 @@ export function CommandPalette({
         </>
       )}
     </dialog>
+  );
+}
+
+/* ============================================================
+   Site footer: giant wordmark, mono link row, ticker strip
+   ============================================================ */
+export interface SiteFooterProps extends ComponentPropsWithRef<"footer"> {
+  /** Giant line across the top, in the accent: "AMOCHI.DEV". Decorative (aria-hidden). */
+  wordmark?: string;
+  /** The mono row: plain text and links, spread across the width. */
+  items?: readonly ReactNode[];
+  /** Label repeated along the bottom strip: "AMO SYSTEMS". */
+  ticker?: string;
+  /** Copies of the ticker label. Default 6. */
+  tickerCount?: number;
+}
+/** Always-dark poster footer. Put links in `items` as <a> elements (or your router's links). */
+export function SiteFooter({ wordmark, items = [], ticker, tickerCount = 6, className, children, ...rest }: SiteFooterProps) {
+  return (
+    <footer className={cx("amo-sitefoot amo-inverse", className)} {...rest}>
+      {wordmark && <div className="amo-sitefoot__wordmark" aria-hidden="true">{wordmark}</div>}
+      {items.length > 0 && (
+        <div className="amo-sitefoot__row">
+          {items.map((item, i) => <Fragment key={i}>{typeof item === "string" ? <span>{item}</span> : item}</Fragment>)}
+        </div>
+      )}
+      {children}
+      {ticker && (
+        <div className="amo-sitefoot__ticker" aria-hidden="true">
+          {Array.from({ length: tickerCount }, (_, i) => <span key={i}>{ticker}</span>)}
+        </div>
+      )}
+    </footer>
   );
 }

@@ -152,3 +152,28 @@
   border: 0;
   background: repeating-linear-gradient(-45deg, var(--amo-ink) 0 5px, transparent 5px 10px);
 }
+
+/* ============================================================
+   Steps
+   ============================================================ */
+.amo-steps { margin: 0; padding: 0; list-style: none; counter-reset: amo-step; border-top: var(--amo-border-rule) solid var(--amo-line-strong); }
+.amo-steps > li {
+  counter-increment: amo-step;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 16px;
+  padding: 20px 0;
+  border-bottom: var(--amo-border-hair) solid var(--amo-ink-3);
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+.amo-steps > li::before {
+  content: counter(amo-step, decimal-leading-zero);
+  padding-top: 0.25em;
+  font-family: var(--amo-font-mono);
+  font-size: 13px;
+  font-weight: 700;
+}
+.amo-steps > li p { margin: 0; }
+.amo-steps > li p + p { margin-top: 6px; }
+@media (max-width: 640px) { .amo-steps > li { grid-template-columns: 44px minmax(0, 1fr); font-size: var(--amo-fs-body); } }

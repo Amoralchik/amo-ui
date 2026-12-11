@@ -2,6 +2,17 @@
 
 ## 0.1.0 — unreleased
 
+### Roadmap: what amochi.dev needed
+- `amo-ui/enhance`: a dependency-free script (about 2 KB) that makes the TopBar menu work on prerendered pages with no client React. It toggles the menu, closes it on a link click or Esc, and leaves hydrated bars to React (they mark themselves `data-amo-live`).
+- `TopBar navAlign="end"` pushes the links right, next to the actions.
+- `IndexList` / `IndexRow`: big entry rows (number with an accent marker, giant title, text, mono meta, thumbnail, arrow). Link rows fill with their own `accent` on hover, with readable text worked out from the hex. Rows keep one grid with or without a thumbnail and stack on phones.
+- `AutoGrid ruled="strong"` / `.amo-rule-grid--strong`: 2px ink rules. Cards inside a rule grid let the rules be their border.
+- `Card size="lg"`: the big call-to-action card.
+- `SpecCard barcodeCaption` sets the text under the barcode, or a pair for both ends.
+- `TerminalComment` and `TerminalGlyph` for comments and accent glyphs inside terminal lines.
+- `Steps`: ruled, numbered instructions with two-digit counters.
+- `SiteFooter`: always-dark poster footer with a giant wordmark sized to its container, a mono link row and a ticker strip.
+
 ### Custom accents (found while moving amochi.dev)
 - `<Theme accent="#7d97ff">` and `useRootTheme(theme, "#7d97ff")` take any hex color besides the three presets.
 - `accentTokens(hex)` derives the full token set: deep shade, ink or white on-accent (whichever contrasts more), and text and focus colors nudged until they pass WCAG AA on both paper levels in each theme. `accentStyle(hex)` returns them as inline CSS variables, for SSR and plain HTML. `contrast(a, b)` is exported.

@@ -27,8 +27,8 @@ export type { PatternProps, GlyphProps } from "./components/Patterns";
 export { Button, IconButton, ButtonGroup } from "./components/Button";
 export type { ButtonProps, ButtonVariant, ButtonSize, IconButtonProps } from "./components/Button";
 
-export { Link, Tag, Dot, Status, Meta, KeyValue, Kbd, Divider } from "./components/Primitives";
-export type { LinkProps, Tone, TagProps, DotProps, StatusProps, MetaProps, KeyValueProps, DividerProps } from "./components/Primitives";
+export { Link, Tag, Dot, Status, Meta, KeyValue, Kbd, Divider, Steps } from "./components/Primitives";
+export type { LinkProps, Tone, TagProps, DotProps, StatusProps, MetaProps, KeyValueProps, DividerProps, StepsProps } from "./components/Primitives";
 
 export {
   Field, useField, Fieldset, Input, InputGroup, InputAddon, Textarea, Select,
@@ -39,17 +39,17 @@ export type {
   RangeProps, SegmentedProps, SegmentedOption,
 } from "./components/Form";
 
-export { Card, SpecCard, Panel, Stat, Terminal, CodeBlock, Barcode, barcodeBars } from "./components/Containers";
+export { Card, SpecCard, Panel, Stat, Terminal, TerminalComment, TerminalGlyph, CodeBlock, Barcode, barcodeBars } from "./components/Containers";
 export type {
   SurfaceTone, CardProps, SpecCardProps, PanelProps, StatProps, TerminalProps, TerminalLine, CodeBlockProps, BarcodeProps,
 } from "./components/Containers";
 
 export {
-  TopBar, Tabs, Breadcrumb, Pagination, pageRange, CommandPalette, useCommandPalette, filterCommands,
+  TopBar, Tabs, Breadcrumb, Pagination, pageRange, CommandPalette, useCommandPalette, filterCommands, SiteFooter,
 } from "./components/Navigation";
 export type {
   RenderLink, NavLinkRenderProps, TopBarProps, TopBarLink, TabsProps, TabItem, BreadcrumbProps, BreadcrumbItem,
-  PaginationProps, Command, CommandPaletteProps,
+  PaginationProps, Command, CommandPaletteProps, SiteFooterProps,
 } from "./components/Navigation";
 
 export {
@@ -59,8 +59,9 @@ export type {
   FeedbackTone, AlertProps, ProgressProps, SpinnerProps, TooltipProps, DialogProps, ToastOptions, ToastProviderProps,
 } from "./components/Feedback";
 
-export { Table, Marquee, Topo, CircleIcon, ArcGauge, CornerMeta } from "./components/Data";
+export { Table, Marquee, Topo, CircleIcon, ArcGauge, CornerMeta, IndexList, IndexRow } from "./components/Data";
 export type {
   TableProps, TableColumn, SortState, SortDirection, MarqueeProps, TopoProps, CircleIconProps, ArcGaugeProps, CornerMetaProps,
+  IndexListProps, IndexRowProps,
 } from "./components/Data";
 export { seededRandom } from "./utils";

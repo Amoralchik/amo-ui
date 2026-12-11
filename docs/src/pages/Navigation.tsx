@@ -1,4 +1,4 @@
-import { Container, Hl } from "amo-ui";
+import { CodeBlock, Container, Hl } from "amo-ui";
 import { DocBlock, PageHero } from "../App";
 import { ApiTable, Demo } from "../Demo";
 
@@ -10,19 +10,27 @@ export function Navigation() {
         index="ENTRY 004"
         title={<>Navi&shy;<Hl>gate</Hl></>}
         lede="Getting around: a site header, tabs, a path trail, page numbers and a keyboard-first command palette. Every link can render through your router."
-        toc={[["topbar", "A / Top bar"], ["tabs", "B / Tabs"], ["breadcrumb", "C / Breadcrumb"], ["pagination", "D / Pagination"], ["palette", "E / Command palette"]]}
+        toc={[["topbar", "A / Top bar"], ["tabs", "B / Tabs"], ["breadcrumb", "C / Breadcrumb"], ["pagination", "D / Pagination"], ["palette", "E / Command palette"], ["footer", "F / Site footer"]]}
       />
 
       <DocBlock id="topbar" num="A / Top bar" title="Top bar"
         intro={<>Brand, numbered links and actions. Below 760px the links fold into a menu button, and actions stay visible. Pass <code>sticky</code> to pin it. For Next or React Router links, pass <code>renderLink</code>.</>}>
         <Demo name="navigation/TopBarDemo" layout="block" />
+        <Demo name="navigation/TopBarEnd" label="navAlign end" layout="block" />
         <ApiTable rows={[
           { prop: "brand / brandHref", type: "ReactNode / string", note: "Left side. Links to \"/\" by default." },
           { prop: "links", type: "{ href, label, num?, current? }[]", note: "current sets aria-current=\"page\"." },
           { prop: "actions", type: "ReactNode", note: "Right side. Stays visible on mobile." },
           { prop: "sticky", type: "boolean", note: "Pins the bar to the top when scrolling." },
+          { prop: "navAlign", type: "\"start\" | \"end\"", note: "Links next to the brand (default), or pushed right next to the actions." },
           { prop: "renderLink", type: "(props) => ReactNode", note: "Your router's link component. Also on Breadcrumb and Pagination." },
         ]} />
+      </DocBlock>
+
+      <DocBlock id="static" num="A.2 / Static pages" title="Without React in the browser"
+        intro={<>If you render to static HTML and ship no React to the client, the menu button has no click handler. Load <code>amo-ui/enhance</code> once and it works anyway: it toggles the menu, closes it on a link click or Esc, and skips any bar React has hydrated. It has no dependencies and is about 1 KB.</>}>
+        <CodeBlock label="static page" code={`import { enhance } from "amo-ui/enhance";
+enhance(); // returns a cleanup function`} />
       </DocBlock>
 
       <DocBlock id="tabs" num="B / Tabs" title="Tabs"
@@ -49,6 +57,16 @@ export function Navigation() {
           { prop: "commands", type: "Command[]", note: "{ id, label, group?, keywords?, hint?, shortcut?, icon?, disabled?, onSelect? }" },
           { prop: "placeholder / empty", type: "string / ReactNode", note: "Input placeholder and the no-match text." },
           { prop: "hideFooter", type: "boolean", note: "Hides the key hints and the result count." },
+        ]} />
+      </DocBlock>
+
+      <DocBlock id="footer" num="F / Site footer" title="Site footer"
+        intro={<>The poster footer: a giant wordmark in the accent, a mono row of links spread across the width, and a ticker strip. It is always dark, and gets a rule on top when the page is dark too. The wordmark and ticker are hidden from screen readers.</>}>
+        <Demo name="navigation/SiteFooterDemo" layout="block" />
+        <ApiTable rows={[
+          { prop: "wordmark", type: "string", note: "Giant line in the accent. Decorative." },
+          { prop: "items", type: "ReactNode[]", note: "The mono row. Strings become spans; pass <a> elements for links." },
+          { prop: "ticker / tickerCount", type: "string / number", note: "Label repeated along the bottom strip, 6 times by default." },
         ]} />
       </DocBlock>
     </Container>

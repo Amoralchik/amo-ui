@@ -96,6 +96,12 @@ a.amo-card:focus-visible { outline-offset: 3px; }
 }
 a.amo-card:hover .amo-card__corner { background: var(--amo-ink); color: var(--amo-paper); }
 
+/* Large CTA card: contact links, store buttons. */
+.amo-card--lg { border-width: var(--amo-border-rule); border-color: var(--amo-line-strong); }
+.amo-card--lg .amo-card__body { gap: 4px; padding: 20px 64px 20px 22px; }
+.amo-card--lg .amo-card__title { --title-size: clamp(20px, 0.8vw + 14px, 26px); line-height: 1.1; overflow-wrap: anywhere; }
+.amo-card--lg .amo-card__corner { position: absolute; right: 18px; top: 50%; translate: 0 -50%; }
+
 /* ============================================================
    Spec card — the "TRS-933 / THE TYPHOON" datasheet block.
    ============================================================ */
@@ -292,7 +298,8 @@ a.amo-card:hover .amo-card__corner { background: var(--amo-ink); color: var(--am
 .amo-terminal__line { display: block; min-height: 1.6em; }
 .amo-terminal__line--cmd::before { content: var(--prompt, "$ "); color: var(--amo-accent-text); }
 .amo-terminal__line--out { color: var(--amo-ink-2); }
-.amo-terminal__line--comment { color: var(--amo-ink-3); }
+.amo-terminal__line--comment, .amo-terminal__comment { color: var(--amo-ink-3); }
+.amo-terminal__glyph { color: var(--amo-accent-text); }
 .amo-terminal__line--ok { color: var(--amo-ok); }
 .amo-terminal__line--fault { color: var(--amo-fault); }
 .amo-terminal__cursor {

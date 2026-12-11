@@ -30,6 +30,15 @@ export function Example() {
 
 The CSS works on its own too. Every component is a thin typed wrapper over `amo-*` classes, so plain HTML can use `amo-ui/styles.css` directly.
 
+### Static sites
+
+The components render on the server (`renderToStaticMarkup` works). If you ship no React to the browser, load the small vanilla script so the parts that need JavaScript still work (today: the TopBar menu):
+
+```js
+import { enhance } from "amo-ui/enhance"; // no dependencies, ~2 KB
+enhance();
+```
+
 ## Theming
 
 | API | Effect |
@@ -59,12 +68,12 @@ Accent tokens:
 | **Layout** | `Container` `Grid` `GridSpan` `AutoGrid` `Stack` `Cluster` `Split` `RailLayout` `Section` `SectionHead` `Surface` `VerticalText` `Theme` |
 | **Type** | `Text` (display → micro) `Heading` `Hl` `Mark` |
 | **Patterns** | `Checker` `Stripes` `Hatch` `Dots` `GridPaper` `QuarterMark` `Block` |
-| **Primitives** | `Button` `IconButton` `ButtonGroup` `Link` `Tag` `Dot` `Status` `Meta` `KeyValue` `Kbd` `Divider` |
+| **Primitives** | `Button` `IconButton` `ButtonGroup` `Link` `Tag` `Dot` `Status` `Meta` `KeyValue` `Kbd` `Divider` `Steps` |
 | **Forms** | `Field` `Fieldset` `Input` `InputGroup` `InputAddon` `Textarea` `Select` `Checkbox` `Radio` `Switch` `Range` `Segmented` |
-| **Containers** | `Card` `SpecCard` `Panel` `Stat` `Terminal` `CodeBlock` `Barcode` |
-| **Navigation** | `TopBar` `Tabs` `Breadcrumb` `Pagination` `CommandPalette` + `useCommandPalette()` |
+| **Containers** | `Card` `SpecCard` `Panel` `Stat` `Terminal` `TerminalComment` `TerminalGlyph` `CodeBlock` `Barcode` |
+| **Navigation** | `TopBar` `Tabs` `Breadcrumb` `Pagination` `CommandPalette` + `useCommandPalette()` `SiteFooter` |
 | **Feedback** | `Alert` `Progress` `Spinner` `SpinnerText` `Tooltip` `Dialog` `ToastProvider` + `useToast()` |
-| **Data & ornament** | `Table` `ArcGauge` `Marquee` `Topo` `CircleIcon` `CornerMeta` |
+| **Data & ornament** | `Table` `ArcGauge` `Marquee` `Topo` `CircleIcon` `CornerMeta` `IndexList` `IndexRow` |
 
 Links in `TopBar`, `Breadcrumb` and `Pagination` render through an optional `renderLink`, so they work with any router.
 

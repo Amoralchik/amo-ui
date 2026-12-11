@@ -10,7 +10,7 @@ export function Data() {
         index="ENTRY 006"
         title={<>Read<Hl>out</Hl></>}
         lede="Numbers and ornament: a sortable table, gauges, and the poster details that give the system its texture: tickers, topo lines, circled glyphs and print marks."
-        toc={[["table", "A / Table"], ["gauge", "B / Arc gauge"], ["marquee", "C / Marquee"], ["topo", "D / Topo"], ["circle", "E / Circle icon"], ["corners", "F / Corner meta"]]}
+        toc={[["table", "A / Table"], ["gauge", "B / Arc gauge"], ["marquee", "C / Marquee"], ["topo", "D / Topo"], ["circle", "E / Circle icon"], ["corners", "F / Corner meta"], ["index", "G / Index list"]]}
       />
 
       <DocBlock id="table" num="A / Table" title="Table"
@@ -50,6 +50,19 @@ export function Data() {
       <DocBlock id="corners" num="F / Corner meta" title="Corner meta"
         intro="Crop marks and mono labels in the four corners. Wrap a hero, a card or an image with it.">
         <Demo name="data/Corners" layout="block" />
+      </DocBlock>
+
+      <DocBlock id="index" num="G / Index list" title="Index list"
+        intro={<>One big row per entry, like a portfolio or a catalogue. With <code>href</code> the whole row is a link that fills with its accent on hover. <code>accent</code> takes any hex and works out readable text on it. The thumbnail drops out below 1180px, and the row stacks on phones.</>}>
+        <Demo name="data/IndexDemo" layout="block" />
+        <ApiTable rows={[
+          { prop: "no / label", type: "ReactNode", note: "Printed as \"ENTRY 001\". label replaces \"ENTRY\"." },
+          { prop: "title / text / meta", type: "ReactNode", note: "Giant title, a description, and a mono line under it." },
+          { prop: "media", type: "ReactNode", note: "Thumbnail on the right: an image, video or pattern." },
+          { prop: "href / target / rel", type: "string", note: "Makes the row a link. http(s) links get rel=\"noopener\" and a ↗." },
+          { prop: "accent", type: "string (hex)", note: "Marker and hover colour for this row. Default the page accent." },
+          { prop: "arrow", type: "ReactNode | false", note: "Glyph on the right. false hides it." },
+        ]} />
       </DocBlock>
     </Container>
   );

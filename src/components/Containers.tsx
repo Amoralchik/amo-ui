@@ -30,6 +30,8 @@ interface CardOwnProps {
   tone?: SurfaceTone;
   /** 2px ink border instead of a hairline. */
   strong?: boolean;
+  /** lg: a big call-to-action card: 2px border, larger title, corner glyph centred on the right. */
+  size?: "md" | "lg";
 }
 type CardAsDiv = CardOwnProps & Omit<ComponentPropsWithRef<"article">, "title" | "media"> & { href?: undefined };
 type CardAsLink = CardOwnProps & Omit<ComponentPropsWithRef<"a">, "title" | "media"> & { href: string };
@@ -43,7 +45,7 @@ export type CardProps = CardAsDiv | CardAsLink;
  * ```
  */
 export function Card(props: CardProps) {
-  const { index, title, titleAs: T = "h3", text, media, ratio, footer, corner, tone, strong, className, style, children, ...rest } = props;
+  const { index, title, titleAs: T = "h3", text, media, ratio, footer, corner, tone, strong, size, className, style, children, ...rest } = props;
   const external = "target" in rest && rest.target === "_blank";
   const glyph = corner === true ? (external ? "↗" : "→") : corner;
   const inner = (
@@ -65,7 +67,7 @@ export function Card(props: CardProps) {
       {footer != null && <div className="amo-card__footer">{footer}</div>}
     </>
   );
-  const cls = cx("amo-card", strong && "amo-card--strong", toneClass(tone), className);
+  const cls = cx("amo-card", strong && "amo-card--strong", size === "lg" && "amo-card--lg", toneClass(tone), className);
   if (rest.href !== undefined) {
     const a = rest as Omit<CardAsLink, keyof CardOwnProps>;
     return (
@@ -91,6 +93,8 @@ export interface SpecCardProps extends Omit<ComponentPropsWithRef<"article">, "t
   specs?: KeyValueProps["items"];
   /** Barcode seed (also printed under it). false hides the barcode. */
   barcode?: string | false;
+  /** Caption under the barcode. Default: the seed. A pair puts text at both ends: ["AMO-2026", "V.1"]. */
+  barcodeCaption?: BarcodeProps["caption"];
   /** Right side of the footer. */
   footer?: ReactNode;
   tone?: SurfaceTone;
@@ -100,7 +104,7 @@ export interface SpecCardProps extends Omit<ComponentPropsWithRef<"article">, "t
 }
 /** Datasheet block: giant code, name, specs, barcode footer. Accent by default. */
 export function SpecCard({
-  code, name, glyph, specs, barcode, footer, tone = "accent", edge, as = "article", className, children, ...rest
+  code, name, glyph, specs, barcode, barcodeCaption, footer, tone = "accent", edge, as = "article", className, children, ...rest
 }: SpecCardProps) {
   const seed = barcode === false ? undefined : barcode ?? (typeof code === "string" ? code : undefined);
   return createElement(
@@ -121,7 +125,7 @@ export function SpecCard({
     ),
     (seed || footer) && (
       <div className="amo-spec__foot">
-        {seed ? <Barcode value={seed} /> : <span />}
+        {seed ? <Barcode value={seed} caption={barcodeCaption} /> : <span />}
         {footer}
       </div>
     ),
@@ -239,6 +243,15 @@ export function Terminal({ title, lines, cursor, prompt, className, style, ...re
       </pre>
     </div>
   );
+}
+
+/** Trailing comment inside a terminal line: `npm run dev  <TerminalComment># :5188</TerminalComment>`. */
+export function TerminalComment({ className, ...rest }: ComponentPropsWithRef<"span">) {
+  return <span className={cx("amo-terminal__comment", className)} {...rest} />;
+}
+/** Accent glyph inside a terminal line, such as an arrow between values. Default "→". */
+export function TerminalGlyph({ className, children = "→", ...rest }: ComponentPropsWithRef<"span">) {
+  return <span className={cx("amo-terminal__glyph", className)} {...rest}>{children}</span>;
 }
 
 /* ============================================================

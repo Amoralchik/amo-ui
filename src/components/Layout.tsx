@@ -44,13 +44,13 @@ export interface AutoGridProps extends BoxProps {
   /** Minimum item width before wrapping. Default 240px. */
   min?: Length;
   gap?: Space;
-  /** Separate cells with 1px rules instead of gaps, like a spec table. */
-  ruled?: boolean;
+  /** Separate cells with rules instead of gaps, like a spec table. "strong" draws 2px ink rules. */
+  ruled?: boolean | "strong";
 }
 /** Responsive auto-fill grid. */
 export function AutoGrid({ as = "div", min, gap, ruled, className, style, ...rest }: AutoGridProps) {
   return createElement(as, {
-    className: cx(ruled ? "amo-rule-grid" : "amo-auto-grid", className),
+    className: cx(ruled ? "amo-rule-grid" : "amo-auto-grid", ruled === "strong" && "amo-rule-grid--strong", className),
     style: vars(style, { "--min": px(min), "--gap": ruled ? undefined : space(gap) }),
     ...rest,
   });
