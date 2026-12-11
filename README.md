@@ -3,7 +3,7 @@
 A technical-editorial **React UI library**. Huge type. Tiny metadata. One loud accent.
 It's written in TypeScript with zero runtime dependencies (React is a peer). It supports light and dark and ships three accents.
 
-> Status: **0.1 — foundations, primitives, forms, containers, navigation, feedback and data.** A poster page and a real-site migration come next (see [PROMPT.md](PROMPT.md)).
+> Status: **0.1 — foundations, primitives, forms, containers, navigation, feedback and data.** Next: moving amochi.dev onto the library (see [PROMPT.md](PROMPT.md)).
 
 ## Install & use
 
@@ -85,7 +85,8 @@ tokens/tokens.json      single source of truth
 src/styles/             tokens (generated), reset, type, layout, patterns, components/*.css
 src/components/         React components (.tsx)
 src/index.ts            public API
-docs/                   docs site; every demo in docs/src/examples is rendered and shown as source
+docs/                   docs site; every demo in docs/src/examples is rendered and shown as source;
+                        #/poster is a kitchen-sink page that doubles as a visual regression check
 scripts/                css build, contrast check
 ```
 

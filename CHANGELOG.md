@@ -2,6 +2,9 @@
 
 ## 0.1.0 — unreleased
 
+### Poster
+- Docs page 07 / Poster: one full-bleed composition that uses every group (proof-frame hero with rail and pattern column, accent marquee band, a live boot sequence driving Alert / Progress / ArcGauge / Stat / toast, an inverse event log with Topo, Terminal and Table, and a closing type block). Switch theme and accent in the header to check all combinations on one page.
+
 ### Data & ornament
 - `Table<T, K>`: typed columns, click-to-sort cycling ascending / descending / off with `aria-sort`, `sortValue` (nulls last), row headers, mono and aligned cells, `dense` / `striped` / `ruled` / `numbered`, selected rows, sticky header with `maxHeight`, empty state.
 - `ArcGauge`: `role="meter"`; half, three-quarter or full ring; ticks, scale labels, tones.
