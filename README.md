@@ -3,7 +3,7 @@
 A technical-editorial **React UI library**. Huge type. Tiny metadata. One loud accent.
 It's written in TypeScript with zero runtime dependencies (React is a peer). It supports light and dark and ships three accents.
 
-> Status: **0.1 — foundations, primitives, forms and containers.** Navigation, feedback and data come next (see [PROMPT.md](PROMPT.md)).
+> Status: **0.1 — foundations, primitives, forms, containers and navigation.** Feedback and data come next (see [PROMPT.md](PROMPT.md)).
 
 ## Install & use
 
@@ -61,6 +61,9 @@ Accent tokens:
 | **Primitives** | `Button` `IconButton` `ButtonGroup` `Link` `Tag` `Dot` `Status` `Meta` `KeyValue` `Kbd` `Divider` |
 | **Forms** | `Field` `Fieldset` `Input` `InputGroup` `InputAddon` `Textarea` `Select` `Checkbox` `Radio` `Switch` `Range` `Segmented` |
 | **Containers** | `Card` `SpecCard` `Panel` `Stat` `Terminal` `CodeBlock` `Barcode` |
+| **Navigation** | `TopBar` `Tabs` `Breadcrumb` `Pagination` `CommandPalette` + `useCommandPalette()` |
+
+Links in `TopBar`, `Breadcrumb` and `Pagination` render through an optional `renderLink`, so they work with any router.
 
 `Field` wires its label, hint and error to the control inside it: `id`, `aria-describedby` and `aria-invalid` are set for you.
 

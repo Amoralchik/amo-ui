@@ -47,6 +47,7 @@ export function Demo({ name, label, layout = "row", surface = "paper" }: DemoPro
 export interface ApiRow { prop: string; type?: string; note: string }
 export function ApiTable({ rows }: { rows: ApiRow[] }) {
   return (
+    <div className="d-api-wrap">
     <table className="d-api">
       <thead><tr><th>Prop</th><th>Type</th><th>Notes</th></tr></thead>
       <tbody>
@@ -55,5 +56,6 @@ export function ApiTable({ rows }: { rows: ApiRow[] }) {
         ))}
       </tbody>
     </table>
+    </div>
   );
 }

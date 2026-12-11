@@ -1,15 +1,20 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { Container, Hl, QuarterMark, Segmented, Stripes, Text, useRootTheme, type Accent, type ThemeMode } from "amo-ui";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  ACCENTS, CommandPalette, Container, Hl, Kbd, QuarterMark, Segmented, Stripes, Text, useCommandPalette, useRootTheme,
+  type Accent, type Command, type ThemeMode,
+} from "amo-ui";
 import { Foundations } from "./pages/Foundations";
 import { Primitives } from "./pages/Primitives";
 import { Forms } from "./pages/Forms";
 import { Containers } from "./pages/Containers";
+import { Navigation } from "./pages/Navigation";
 
 const PAGES = [
   { slug: "", num: "00", title: "Foundations", Page: Foundations },
   { slug: "primitives", num: "01", title: "Primitives", Page: Primitives },
   { slug: "forms", num: "02", title: "Forms", Page: Forms },
   { slug: "containers", num: "03", title: "Containers", Page: Containers },
+  { slug: "navigation", num: "04", title: "Navigation", Page: Navigation },
 ] as const;
 
 /* ---------- hash routing: #/primitives/button → page "primitives", anchor "button" ---------- */
@@ -51,6 +56,36 @@ export function App() {
   const current = PAGES.find((p) => p.slug === page) ?? PAGES[0];
   useEffect(() => { document.title = `AMO/UI — ${current.title}`; }, [current]);
 
+  /* Ctrl+K palette: every page, the sections of the current page, theme and accent. */
+  const [paletteOpen, setPaletteOpen] = useCommandPalette();
+  const [sections, setSections] = useState<{ id: string; num: string; title: string }[]>([]);
+  useEffect(() => {
+    if (!paletteOpen) return;
+    setSections([...document.querySelectorAll<HTMLElement>(".d-block[id]")].map((s) => ({
+      id: s.id,
+      num: s.querySelector(".amo-sec-num")?.textContent ?? "",
+      title: s.querySelector("h2")?.textContent ?? s.id,
+    })));
+  }, [paletteOpen, page]);
+  const commands = useMemo<Command[]>(() => [
+    ...PAGES.map((p) => ({
+      id: `page-${p.slug}`, group: "Pages", label: p.title, icon: p.num, hint: p === current ? "Current" : "Page",
+      onSelect: () => { location.hash = `#/${p.slug}`; },
+    })),
+    ...sections.map((s) => ({
+      id: `sec-${s.id}`, group: `On this page / ${current.title}`, label: s.title, icon: "#", hint: s.num,
+      keywords: [s.num], onSelect: () => { location.hash = `#/${current.slug}/${s.id}`; },
+    })),
+    ...(["light", "dark", "auto"] as const).map((theme) => ({
+      id: `theme-${theme}`, group: "Theme", label: `Theme: ${theme}`, icon: "◐", keywords: ["mode", "scheme"],
+      onSelect: () => setPrefs((p) => ({ ...p, theme })),
+    })),
+    ...ACCENTS.map((accent) => ({
+      id: `accent-${accent}`, group: "Theme", label: `Accent: ${accent}`, icon: <i className="d-swatch-dot" data-accent={accent} />,
+      keywords: ["color"], onSelect: () => setPrefs((p) => ({ ...p, accent })),
+    })),
+  ], [current, sections]);
+
   return (
     <>
       <a className="d-skip amo-label" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}>Skip to content</a>
@@ -65,6 +100,9 @@ export function App() {
           ))}
         </nav>
         <div className="d-controls">
+          <button type="button" className="amo-btn amo-btn--sm d-search" onClick={() => setPaletteOpen(true)} aria-keyshortcuts="Control+K Meta+K">
+            Search <span aria-hidden="true"><Kbd>Ctrl</Kbd> <Kbd>K</Kbd></span>
+          </button>
           <Segmented<ThemeMode>
             aria-label="Theme"
             value={prefs.theme}
@@ -82,6 +120,7 @@ export function App() {
           />
         </div>
       </header>
+      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} commands={commands} placeholder="Jump to a page or section" />
 
       <main id="main" tabIndex={-1}>
         <current.Page accent={prefs.accent} setAccent={(accent) => setPrefs((p) => ({ ...p, accent }))} />

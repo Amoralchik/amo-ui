@@ -2,6 +2,14 @@
 
 ## 0.1.0 — unreleased
 
+### Navigation
+- `TopBar`: brand, numbered links with `aria-current`, actions; links fold into a menu button below 760px. Optional `sticky`.
+- `Tabs`: ARIA tablist with arrow / Home / End keys, disabled tabs skipped, count badges, `line` and `boxed` variants, typed values, panels kept mounted by default.
+- `Breadcrumb` (optional accent prompt) and `Pagination` (buttons or links, ellipsis ranges; `pageRange()` exported).
+- `CommandPalette` on a native modal `<dialog>`: combobox + listbox with `aria-activedescendant`, ranked search with match highlight, groups, shortcuts, disabled items. Commands run after the dialog closes, so focus restore can't undo navigation. `useCommandPalette()` binds Ctrl+K / ⌘K.
+- `renderLink` on TopBar, Breadcrumb and Pagination for router links.
+- Docs: Ctrl+K site palette (pages, sections, theme, accent); the page nav wraps to its own row on narrow screens instead of hiding; API tables scroll on mobile; anchors clear the sticky header.
+
 ### Containers
 - `Card`: entry card with index, title, media, footer and corner glyph. With `href` the whole card is a link that lifts on hover.
 - `SpecCard`: datasheet block with a giant code (sized to the card via container units), specs, a barcode footer and an optional checker edge.

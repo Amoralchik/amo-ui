@@ -41,3 +41,11 @@ export { Card, SpecCard, Panel, Stat, Terminal, CodeBlock, Barcode, barcodeBars 
 export type {
   SurfaceTone, CardProps, SpecCardProps, PanelProps, StatProps, TerminalProps, TerminalLine, CodeBlockProps, BarcodeProps,
 } from "./components/Containers";
+
+export {
+  TopBar, Tabs, Breadcrumb, Pagination, pageRange, CommandPalette, useCommandPalette, filterCommands,
+} from "./components/Navigation";
+export type {
+  RenderLink, NavLinkRenderProps, TopBarProps, TopBarLink, TabsProps, TabItem, BreadcrumbProps, BreadcrumbItem,
+  PaginationProps, Command, CommandPaletteProps,
+} from "./components/Navigation";
