@@ -3,7 +3,7 @@
 ## 0.1.0 — unreleased
 
 ### Roadmap: what amochi.dev needed
-- `amo-ui/enhance`: a dependency-free script (about 2 KB) that makes the TopBar menu work on prerendered pages with no client React. It toggles the menu, closes it on a link click or Esc, and leaves hydrated bars to React (they mark themselves `data-amo-live`).
+- `amo-ui/enhance`: a dependency-free script (about 2 KB; exported with `import` and `default` conditions, so `require.resolve` finds it too) that makes the TopBar menu work on prerendered pages with no client React. It toggles the menu, closes it on a link click or Esc, and leaves hydrated bars to React (they mark themselves `data-amo-live`).
 - `TopBar navAlign="end"` pushes the links right, next to the actions.
 - `IndexList` / `IndexRow`: big entry rows (number with an accent marker, giant title, text, mono meta, thumbnail, arrow). Link rows fill with their own `accent` on hover, with readable text worked out from the hex. Rows keep one grid with or without a thumbnail and stack on phones.
 - `AutoGrid ruled="strong"` / `.amo-rule-grid--strong`: 2px ink rules. Cards inside a rule grid let the rules be their border.
