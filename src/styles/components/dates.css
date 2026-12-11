@@ -1,0 +1,233 @@
+/* ============================================================
+   Dates and codes
+   .amo-calendar        month grid; --two puts two months side by side
+   .amo-datepicker      select-style trigger with a calendar glyph
+   .amo-rangepicker     presets column + two-month calendar
+   .amo-otp             one-time code boxes over one real input
+   ============================================================ */
+
+/* ---- calendar ---- */
+.amo-calendar { --_cell: 40px; display: inline-block; color: var(--amo-ink); font-family: var(--amo-font-body); }
+.amo-calendar__months { display: flex; gap: var(--amo-space-6); }
+.amo-calendar__month { width: calc(var(--_cell) * 7); }
+.amo-calendar__head {
+  display: grid;
+  grid-template-columns: 32px 1fr 32px;
+  align-items: center;
+  height: 32px;
+  margin-bottom: var(--amo-space-2);
+}
+.amo-calendar__caption {
+  text-align: center;
+  font-family: var(--amo-font-mono);
+  font-size: var(--amo-fs-label);
+  letter-spacing: var(--amo-tracking-label);
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.amo-calendar__nav {
+  width: 32px;
+  height: 32px;
+  border: var(--amo-border-hair) solid var(--amo-line-strong);
+  background: var(--amo-paper);
+  color: var(--amo-ink);
+  font-family: var(--amo-font-mono);
+  cursor: pointer;
+}
+.amo-calendar__nav:hover:not(:disabled) { background: var(--amo-ink); color: var(--amo-paper); }
+.amo-calendar__nav:disabled { opacity: 0.35; cursor: not-allowed; }
+.amo-calendar__nav:focus-visible { outline: var(--amo-border-rule) solid var(--amo-focus); outline-offset: 2px; }
+
+.amo-calendar__grid { border-collapse: collapse; table-layout: fixed; width: 100%; }
+.amo-calendar__grid th {
+  height: 28px;
+  font-family: var(--amo-font-mono);
+  font-size: var(--amo-fs-micro);
+  font-weight: 400;
+  letter-spacing: var(--amo-tracking-label);
+  text-transform: uppercase;
+  color: var(--amo-ink-3);
+}
+.amo-calendar__grid td { padding: 0; height: var(--_cell); text-align: center; }
+/* Range band: a flat paper-3 strip under the days between the ends. */
+.amo-calendar__grid td.is-in-range { background: var(--amo-paper-3); }
+.amo-calendar__grid td.is-start { background: linear-gradient(to right, transparent 50%, var(--amo-paper-3) 50%); }
+.amo-calendar__grid td.is-end { background: linear-gradient(to left, transparent 50%, var(--amo-paper-3) 50%); }
+.amo-calendar__grid td.is-start.is-end { background: none; }
+/* While the end is still being chosen, the band is a lighter step. */
+.amo-calendar__grid td.is-preview { --_band: var(--amo-paper-2); }
+.amo-calendar__grid td.is-in-range { background: var(--_band, var(--amo-paper-3)); }
+.amo-calendar__grid td.is-start { background: linear-gradient(to right, transparent 50%, var(--_band, var(--amo-paper-3)) 50%); }
+.amo-calendar__grid td.is-end { background: linear-gradient(to left, transparent 50%, var(--_band, var(--amo-paper-3)) 50%); }
+.amo-calendar__grid td.is-start.is-end { background: none; }
+
+.amo-calendar__day {
+  position: relative;
+  width: var(--_cell);
+  height: var(--_cell);
+  border: var(--amo-border-hair) solid transparent;
+  background: none;
+  color: inherit;
+  font-family: var(--amo-font-mono);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.amo-calendar__day:hover:not([aria-disabled]):not(.is-selected) { border-color: var(--amo-ink); }
+.amo-calendar__day:focus-visible { outline: var(--amo-border-rule) solid var(--amo-focus); outline-offset: -2px; z-index: 1; }
+.amo-calendar__day.is-today { font-weight: 700; }
+.amo-calendar__day.is-today::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  width: 12px;
+  height: 2px;
+  translate: -50% 0;
+  background: var(--amo-accent);
+}
+.amo-calendar__day.is-selected { background: var(--amo-ink); color: var(--amo-paper); font-weight: 700; }
+.amo-calendar__day.is-selected.is-today::after { background: var(--amo-paper); }
+/* Out of min/max: dimmed. Blocked by isDisabled: also struck through. */
+.amo-calendar__day[aria-disabled] { color: var(--amo-ink-3); cursor: not-allowed; opacity: 0.6; }
+.amo-calendar__day.is-blocked { text-decoration: line-through; }
+
+@media (max-width: 420px) {
+  .amo-calendar { --_cell: 38px; }
+}
+
+/* ---- date picker ---- */
+.amo-datepicker { gap: 10px; }
+.amo-datepicker__glyph {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid currentColor;
+  border-top-width: 4px;
+}
+.amo-datepicker__panel { padding: var(--amo-space-4); }
+.amo-datepicker__foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--amo-space-3);
+  padding-top: var(--amo-space-3);
+  border-top: var(--amo-border-hair) solid var(--amo-line);
+  font-size: 14px;
+}
+
+/* ---- range picker ---- */
+.amo-rangepicker__dates {
+  flex: none;
+  font-family: var(--amo-font-mono);
+  font-size: var(--amo-fs-micro);
+  color: var(--amo-ink-3);
+}
+.amo-rangepicker__panel { max-width: calc(100vw - 16px); }
+.amo-rangepicker { display: flex; }
+.amo-rangepicker__presets {
+  display: flex;
+  flex-direction: column;
+  min-width: 168px;
+  margin: 0;
+  padding: var(--amo-space-2) 0;
+  list-style: none;
+  border-right: var(--amo-border-hair) solid var(--amo-line);
+}
+.amo-rangepicker__presets button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 16px 10px 12px;
+  border: 0;
+  background: none;
+  color: var(--amo-ink);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.amo-rangepicker__presets button:hover { background: var(--amo-paper-2); }
+.amo-rangepicker__presets button[aria-pressed="true"] { font-weight: 700; box-shadow: inset 3px 0 0 var(--amo-accent); }
+.amo-rangepicker__presets button:focus-visible { outline: var(--amo-border-rule) solid var(--amo-focus); outline-offset: -2px; }
+.amo-rangepicker__check { width: 14px; font-family: var(--amo-font-mono); }
+.amo-rangepicker__custom { padding: var(--amo-space-4); }
+.amo-rangepicker__hint {
+  margin: var(--amo-space-3) 0 0;
+  font-family: var(--amo-font-mono);
+  font-size: var(--amo-fs-micro);
+  letter-spacing: var(--amo-tracking-label);
+  text-transform: uppercase;
+  color: var(--amo-ink-3);
+}
+@media (max-width: 640px) {
+  .amo-rangepicker { flex-direction: column; }
+  .amo-rangepicker__presets {
+    flex-direction: row;
+    flex-wrap: wrap;
+    min-width: 0;
+    padding: var(--amo-space-2);
+    gap: 4px;
+    border-right: 0;
+    border-bottom: var(--amo-border-hair) solid var(--amo-line);
+  }
+  .amo-rangepicker__presets li { flex: 1 1 auto; }
+  .amo-rangepicker__presets button { justify-content: center; padding: 8px 10px; border: var(--amo-border-hair) solid var(--amo-line); }
+  .amo-rangepicker__presets button[aria-pressed="true"] { box-shadow: none; background: var(--amo-ink); color: var(--amo-paper); }
+  .amo-rangepicker__check { display: none; }
+}
+
+/* ---- one-time code ---- */
+.amo-otp { position: relative; display: inline-flex; }
+/* The real input covers the boxes: taps, paste and autofill land on it; its own text is invisible. */
+.amo-otp__input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  font-size: 16px; /* no iOS zoom */
+  letter-spacing: 2em;
+  outline: none;
+  cursor: text;
+}
+.amo-otp__input::selection { background: transparent; }
+.amo-otp__input:disabled { cursor: not-allowed; }
+.amo-otp__slots { display: flex; align-items: center; }
+.amo-otp__group { display: flex; align-items: center; }
+.amo-otp__sep { width: 12px; height: 2px; margin: 0 10px; background: var(--amo-ink-3); }
+.amo-otp__slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 56px;
+  margin-left: calc(var(--amo-border-hair) * -1);
+  border: var(--amo-border-hair) solid var(--amo-line-strong);
+  background: var(--amo-paper);
+  color: var(--amo-ink);
+  font-family: var(--amo-font-mono);
+  font-size: 22px;
+  font-weight: 700;
+}
+.amo-otp__group > .amo-otp__slot:first-of-type { margin-left: 0; }
+.amo-otp__slot.is-active { z-index: 1; outline: var(--amo-border-rule) solid var(--amo-focus); outline-offset: -1px; }
+.amo-otp__caret { width: 2px; height: 24px; background: var(--amo-ink); animation: amo-otp-blink 1s steps(1) infinite; }
+@keyframes amo-otp-blink { 50% { opacity: 0; } }
+.amo-otp--invalid .amo-otp__slot { border-color: var(--amo-fault); }
+.amo-otp--invalid .amo-otp__slot.is-active { outline-color: var(--amo-fault); }
+.amo-otp--disabled { opacity: 0.5; }
+@media (max-width: 420px) {
+  .amo-otp__slot { width: 40px; height: 50px; font-size: 20px; }
+  .amo-otp__sep { margin: 0 6px; width: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .amo-otp__caret { animation: none; }
+}
+@media (forced-colors: active) {
+  .amo-calendar__day.is-selected { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .amo-otp__slot.is-active { outline-color: Highlight; }
+}

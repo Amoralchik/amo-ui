@@ -166,7 +166,8 @@ export function Popover({
   useEffect(() => {
     if (!open) return;
     const el = floating.current;
-    (el?.querySelector<HTMLElement>(FOCUSABLE) ?? el)?.focus({ preventScroll: true });
+    // An element marked data-autofocus (a calendar day, a search box) wins over the first focusable.
+    (el?.querySelector<HTMLElement>("[data-autofocus]") ?? el?.querySelector<HTMLElement>(FOCUSABLE) ?? el)?.focus({ preventScroll: true });
   }, [open]);
 
   return (

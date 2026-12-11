@@ -34,7 +34,7 @@ export function Charts() {
         <Demo name="charts/StackedDemo" layout="block" />
         <ApiTable rows={[
           { prop: "stacked", type: "boolean", note: "Segments separated by a 2px gap, not a border." },
-          { prop: "valueLabels", type: "boolean", note: "Value on each cap (lone series), skipped where it would not fit." },
+          { prop: "valueLabels", type: "boolean", note: "Value on each cap (lone series): on every column, or on none when one would not fit." },
           { prop: "highlight", type: "(row, i) => boolean", note: "Accent for these columns, neutral for the rest." },
           { prop: "gap", type: '"normal" | "touch"', note: "touch fills each slot, for histograms." },
         ]} />

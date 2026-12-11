@@ -98,3 +98,11 @@ export type {
   IndexListProps, IndexRowProps,
 } from "./components/Data";
 export { seededRandom } from "./utils";
+export {
+  Calendar, DatePicker, RangePicker, InputOTP, DEFAULT_RANGE_PRESETS,
+  toISODate, parseISODate, formatDate, formatRange, addDays, addMonths, startOfDay, sameDay,
+} from "./components/Dates";
+export type {
+  CalendarProps, CalendarSingleProps, CalendarRangeProps, DateRange, DatePickerProps,
+  RangePickerProps, RangePreset, RangeValue, InputOTPProps,
+} from "./components/Dates";

@@ -2,6 +2,15 @@
 
 ## 0.1.0 — unreleased
 
+### Dates and codes (slice 5)
+- `Calendar`: one day or a range, one or two months, min/max and blocked days, the full ARIA grid keyboard (arrows, Home/End, PageUp/PageDown, Shift for a year). Blocked days stay focusable so the arrow keys can cross them.
+- `DatePicker`: select-style field with a calendar popover; works in `Field`, submits YYYY-MM-DD, optional Clear.
+- `RangePicker`: the dashboard date filter. Presets apply at once; a custom range takes two picks on a two-month calendar (one month and preset chips on phones). Submits `name_from` / `name_to`.
+- `InputOTP`: boxes over one real input, so paste, SMS autofill and screen readers work; groups, masked PINs, digits or letters, `onComplete`. The caret stays at the end.
+- Date helpers: `toISODate`, `parseISODate`, `formatDate`, `formatRange`, `addDays`, `addMonths`, `startOfDay`, `sameDay`.
+- `Popover` focuses an element marked `data-autofocus` before the first focusable one.
+- Docs page 10 / Dates (Data and Poster are now 11 and 12).
+
 ### Charts (slice 4)
 - Plain SVG and HTML, zero dependencies: `LineChart` (area, reference lines, crosshair), `BarChart` (grouped, stacked with 2px gaps, highlight, value labels), `Histogram`, `BarList` (ranked rows, HTML), `Sparkline` (prerenders), `DonutChart` (folds small parts into Other), `SegmentedBar` and `Heatmap` (weekday × hour, five-step ramp).
 - Every chart has a tooltip, a keyboard path (arrow keys), a live readout for screen readers and a data table (`showTable` makes it visible).
