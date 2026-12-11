@@ -33,3 +33,21 @@ export function vars(style: CSSProperties | undefined, custom: Record<string, st
 /** Block-level tags that layout components may render as. */
 export type BlockTag =
   | "div" | "section" | "article" | "aside" | "header" | "footer" | "main" | "nav" | "ul" | "ol" | "li" | "form" | "span";
+
+/** Deterministic PRNG (FNV-1a seed + mulberry32). Same seed, same sequence; returns [0, 1). */
+export function seededRandom(seed: string | number): () => number {
+  let h = 2166136261;
+  const s = String(seed);
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  let a = h >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}

@@ -3,7 +3,7 @@
 A technical-editorial **React UI library**. Huge type. Tiny metadata. One loud accent.
 It's written in TypeScript with zero runtime dependencies (React is a peer). It supports light and dark and ships three accents.
 
-> Status: **0.1 — foundations, primitives, forms, containers, navigation and feedback.** Data and decorative parts come next (see [PROMPT.md](PROMPT.md)).
+> Status: **0.1 — foundations, primitives, forms, containers, navigation, feedback and data.** A poster page and a real-site migration come next (see [PROMPT.md](PROMPT.md)).
 
 ## Install & use
 
@@ -63,6 +63,7 @@ Accent tokens:
 | **Containers** | `Card` `SpecCard` `Panel` `Stat` `Terminal` `CodeBlock` `Barcode` |
 | **Navigation** | `TopBar` `Tabs` `Breadcrumb` `Pagination` `CommandPalette` + `useCommandPalette()` |
 | **Feedback** | `Alert` `Progress` `Spinner` `SpinnerText` `Tooltip` `Dialog` `ToastProvider` + `useToast()` |
+| **Data & ornament** | `Table` `ArcGauge` `Marquee` `Topo` `CircleIcon` `CornerMeta` |
 
 Links in `TopBar`, `Breadcrumb` and `Pagination` render through an optional `renderLink`, so they work with any router.
 

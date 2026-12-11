@@ -9,6 +9,7 @@ import { Forms } from "./pages/Forms";
 import { Containers } from "./pages/Containers";
 import { Navigation } from "./pages/Navigation";
 import { Feedback } from "./pages/Feedback";
+import { Data } from "./pages/Data";
 
 const PAGES = [
   { slug: "", num: "00", title: "Foundations", Page: Foundations },
@@ -17,6 +18,7 @@ const PAGES = [
   { slug: "containers", num: "03", title: "Containers", Page: Containers },
   { slug: "navigation", num: "04", title: "Navigation", Page: Navigation },
   { slug: "feedback", num: "05", title: "Feedback", Page: Feedback },
+  { slug: "data", num: "06", title: "Data", Page: Data },
 ] as const;
 
 /* ---------- hash routing: #/primitives/button → page "primitives", anchor "button" ---------- */

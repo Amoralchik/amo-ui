@@ -1,0 +1,492 @@
+import {
+  Children, Fragment, useMemo, useState,
+  type ComponentPropsWithRef, type CSSProperties, type Key, type ReactNode,
+} from "react";
+import { cx, px, seededRandom, vars, type Length } from "../utils";
+
+/* ============================================================
+   Table
+   ============================================================ */
+export type SortDirection = "ascending" | "descending";
+export interface SortState<K extends string = string> { key: K; direction: SortDirection }
+
+export interface TableColumn<T, K extends string = string> {
+  key: K;
+  header: ReactNode;
+  /** Cell content. Default: row[key]. */
+  render?: (row: T, index: number) => ReactNode;
+  /** Value used for sorting. Default: row[key]. Setting it makes the column sortable. */
+  sortValue?: (row: T) => string | number | null | undefined;
+  /** Sort by row[key] without a sortValue. */
+  sortable?: boolean;
+  align?: "start" | "center" | "end";
+  /** Monospace cells (ids, hashes, timestamps). */
+  mono?: boolean;
+  width?: Length;
+  /** Use a <th scope="row"> for this column's cells. */
+  rowHeader?: boolean;
+}
+
+export interface TableProps<T, K extends string = string> extends Omit<ComponentPropsWithRef<"table">, "children"> {
+  columns: readonly TableColumn<T, K>[];
+  rows: readonly T[];
+  /** Stable key per row. Default: index. */
+  rowKey?: (row: T, index: number) => Key;
+  caption?: ReactNode;
+  /** Shown when rows is empty. */
+  empty?: ReactNode;
+  dense?: boolean;
+  striped?: boolean;
+  /** Vertical rules between cells. */
+  ruled?: boolean;
+  /** Leading 01, 02… column. */
+  numbered?: boolean;
+  /** Controlled sort. */
+  sort?: SortState<K> | null;
+  defaultSort?: SortState<K> | null;
+  onSortChange?: (sort: SortState<K> | null) => void;
+  /** Rows to mark aria-selected. */
+  isSelected?: (row: T) => boolean;
+  /** Max height before the body scrolls (header stays). */
+  maxHeight?: Length;
+  wrapperClassName?: string;
+}
+
+const cellValue = <T,>(row: T, key: string): unknown => (row as Record<string, unknown>)[key];
+
+/** Data table with sortable columns (aria-sort), sticky header and tabular numbers. */
+export function Table<T, K extends string = string>({
+  columns, rows, rowKey, caption, empty = "No data", dense, striped, ruled, numbered,
+  sort, defaultSort = null, onSortChange, isSelected, maxHeight, wrapperClassName, className, ...rest
+}: TableProps<T, K>) {
+  const [inner, setInner] = useState<SortState<K> | null>(defaultSort);
+  const current = sort === undefined ? inner : sort;
+
+  const sorted = useMemo(() => {
+    if (!current) return rows.map((r, i) => [r, i] as const);
+    const col = columns.find((c) => c.key === current.key);
+    if (!col) return rows.map((r, i) => [r, i] as const);
+    const get = col.sortValue ?? ((r: T) => cellValue(r, col.key) as string | number | null | undefined);
+    const dir = current.direction === "ascending" ? 1 : -1;
+    return rows
+      .map((r, i) => [r, i] as const)
+      .sort(([a], [b]) => {
+        const va = get(a), vb = get(b);
+        if (va == null && vb == null) return 0;
+        if (va == null) return 1;
+        if (vb == null) return -1;
+        if (typeof va === "number" && typeof vb === "number") return (va - vb) * dir;
+        return String(va).localeCompare(String(vb), undefined, { numeric: true }) * dir;
+      });
+  }, [rows, columns, current]);
+
+  const toggle = (key: K) => {
+    const next: SortState<K> | null =
+      current?.key !== key ? { key, direction: "ascending" }
+      : current.direction === "ascending" ? { key, direction: "descending" }
+      : null;
+    if (sort === undefined) setInner(next);
+    onSortChange?.(next);
+  };
+
+  const pad = String(rows.length).length < 2 ? 2 : String(rows.length).length;
+  return (
+    <div className={cx("amo-table-wrap", wrapperClassName)} style={maxHeight !== undefined ? { maxHeight: px(maxHeight), overflowY: "auto" } : undefined}>
+      <table className={cx("amo-table", dense && "amo-table--dense", striped && "amo-table--striped", ruled && "amo-table--ruled", className)} {...rest}>
+        {caption != null && <caption>{caption}</caption>}
+        <thead>
+          <tr>
+            {numbered && <th scope="col" className="amo-table__index"><span className="amo-sr-only">Row</span>#</th>}
+            {columns.map((c) => {
+              const canSort = c.sortable || c.sortValue !== undefined;
+              const state = current?.key === c.key ? current.direction : undefined;
+              return (
+                <th
+                  key={c.key}
+                  scope="col"
+                  data-align={c.align && c.align !== "start" ? c.align : undefined}
+                  aria-sort={canSort ? state ?? "none" : undefined}
+                  style={c.width !== undefined ? { width: px(c.width) } : undefined}
+                >
+                  {canSort ? <button type="button" className="amo-table__sort" onClick={() => toggle(c.key)}>{c.header}</button> : c.header}
+                </th>
+              );
+            })}
+          </tr>
+        </thead>
+        <tbody>
+          {sorted.length === 0 && (
+            <tr className="amo-table__empty"><td colSpan={columns.length + (numbered ? 1 : 0)}>{empty}</td></tr>
+          )}
+          {sorted.map(([row, original], i) => (
+            <tr key={rowKey ? rowKey(row, original) : original} aria-selected={isSelected ? isSelected(row) : undefined}>
+              {numbered && <td className="amo-table__index">{String(i + 1).padStart(pad, "0")}</td>}
+              {columns.map((c) => {
+                const content = c.render ? c.render(row, original) : (cellValue(row, c.key) as ReactNode);
+                const props = {
+                  "data-align": c.align && c.align !== "start" ? c.align : undefined,
+                  "data-mono": c.mono ? "" : undefined,
+                };
+                return c.rowHeader
+                  ? <th key={c.key} scope="row" {...props}>{content}</th>
+                  : <td key={c.key} {...props}>{content}</td>;
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/* ============================================================
+   Marquee
+   ============================================================ */
+export interface MarqueeProps extends Omit<ComponentPropsWithRef<"div">, "children"> {
+  /** Items to loop. An array is joined with `separator`. */
+  children: ReactNode;
+  separator?: ReactNode;
+  /** Seconds per loop. Default 30. */
+  duration?: number;
+  reverse?: boolean;
+  /** Pause on hover and focus. Default true. */
+  pauseOnHover?: boolean;
+  /** display: poster-size type. label: mono ticker. */
+  variant?: "plain" | "display" | "label";
+  gap?: Length;
+  /** Copies of the items per track, for short content on wide screens. Default 1. */
+  repeat?: number;
+}
+/**
+ * Endless horizontal ticker. The duplicate track is aria-hidden, so content is read once.
+ * With prefers-reduced-motion it stops and wraps.
+ */
+export function Marquee({
+  children, separator = "✦", duration = 30, reverse, pauseOnHover = true, variant = "plain", gap, repeat = 1,
+  className, style, ...rest
+}: MarqueeProps) {
+  const items = Children.toArray(children);
+  const row = (hidden: boolean) => (
+    <div className="amo-marquee__track" aria-hidden={hidden || undefined}>
+      {Array.from({ length: Math.max(1, repeat) }, (_, r) => (
+        <Fragment key={r}>
+          {items.map((it, i) => (
+            <Fragment key={i}>
+              <span className="amo-marquee__item">{it}</span>
+              {separator != null && <span className="amo-marquee__sep" aria-hidden="true">{separator}</span>}
+            </Fragment>
+          ))}
+        </Fragment>
+      ))}
+    </div>
+  );
+  return (
+    <div
+      className={cx("amo-marquee", reverse && "amo-marquee--reverse", pauseOnHover && "amo-marquee--pause", variant !== "plain" && `amo-marquee--${variant}`, className)}
+      style={vars(style, { "--_dur": `${duration}s`, "--_gap": px(gap) })}
+      {...rest}
+    >
+      {row(false)}
+      {row(true)}
+    </div>
+  );
+}
+
+/* ============================================================
+   Topo
+   ============================================================ */
+export interface TopoProps extends Omit<ComponentPropsWithRef<"svg">, "children"> {
+  /** Same seed, same map. */
+  seed?: string | number;
+  /** Hills (and hollows) in the terrain. Default 3. */
+  peaks?: number;
+  /** Number of contour levels. Default 16. */
+  levels?: number;
+  /** Terrain noise, 0–1. Higher means wobblier lines. Default 0.5. */
+  roughness?: number;
+  /** Every nth line is drawn thicker. 0 disables. Default 5. */
+  major?: number;
+  color?: string;
+  weight?: number;
+  /** viewBox aspect, width / height. Default 4 / 3. The SVG covers its box (slice). */
+  aspect?: number;
+}
+
+type Pt = [number, number];
+
+/** Catmull-Rom through the points as cubic Béziers (open or closed). */
+function smoothPath(pts: Pt[], closed: boolean): string {
+  const n = pts.length;
+  if (n < 2) return "";
+  const p = (i: number): Pt => (closed ? pts[((i % n) + n) % n]! : pts[Math.min(n - 1, Math.max(0, i))]!);
+  const f = (v: number) => v.toFixed(1);
+  let d = `M${f(pts[0]![0])},${f(pts[0]![1])}`;
+  const end = closed ? n : n - 1;
+  for (let i = 0; i < end; i++) {
+    const [x0, y0] = p(i - 1), [x1, y1] = p(i), [x2, y2] = p(i + 1), [x3, y3] = p(i + 2);
+    d += `C${f(x1 + (x2 - x0) / 6)},${f(y1 + (y2 - y0) / 6)} ${f(x2 - (x3 - x1) / 6)},${f(y2 - (y3 - y1) / 6)} ${f(x2)},${f(y2)}`;
+  }
+  return closed ? `${d}Z` : d;
+}
+
+/**
+ * Marching squares over a height grid → chained contour lines for one level.
+ * Segment endpoints are keyed by the grid edge they sit on, so segments join into polylines.
+ */
+function contour(grid: Float64Array, cols: number, rows: number, level: number, sx: number, sy: number): { pts: Pt[]; closed: boolean }[] {
+  const v = (i: number, j: number) => grid[j * cols + i]!;
+  const segs: [string, Pt, string, Pt][] = [];
+  const edgePt = (i: number, j: number, horiz: boolean): [string, Pt] => {
+    const a = v(i, j), b = horiz ? v(i + 1, j) : v(i, j + 1);
+    const t = (level - a) / (b - a || 1e-9);
+    return [horiz ? `h${i},${j}` : `v${i},${j}`, horiz ? [(i + t) * sx, j * sy] : [i * sx, (j + t) * sy]];
+  };
+  for (let j = 0; j < rows - 1; j++) {
+    for (let i = 0; i < cols - 1; i++) {
+      const idx = (v(i, j) > level ? 8 : 0) | (v(i + 1, j) > level ? 4 : 0) | (v(i + 1, j + 1) > level ? 2 : 0) | (v(i, j + 1) > level ? 1 : 0);
+      if (idx === 0 || idx === 15) continue;
+      const T = () => edgePt(i, j, true), B = () => edgePt(i, j + 1, true);
+      const L = () => edgePt(i, j, false), R = () => edgePt(i + 1, j, false);
+      const add = (a: [string, Pt], b: [string, Pt]) => segs.push([a[0], a[1], b[0], b[1]]);
+      switch (idx) {
+        case 1: case 14: add(L(), B()); break;
+        case 2: case 13: add(B(), R()); break;
+        case 3: case 12: add(L(), R()); break;
+        case 4: case 11: add(T(), R()); break;
+        case 6: case 9: add(T(), B()); break;
+        case 7: case 8: add(L(), T()); break;
+        case 5: add(L(), T()); add(B(), R()); break;
+        case 10: add(T(), R()); add(L(), B()); break;
+      }
+    }
+  }
+  // Chain segments through shared edge keys.
+  const byKey = new Map<string, number[]>();
+  segs.forEach(([ka, , kb], s) => {
+    byKey.set(ka, [...(byKey.get(ka) ?? []), s]);
+    byKey.set(kb, [...(byKey.get(kb) ?? []), s]);
+  });
+  const used = new Uint8Array(segs.length);
+  const lines: { pts: Pt[]; closed: boolean }[] = [];
+  const walk = (key: string, out: Pt[]) => {
+    for (;;) {
+      const next = byKey.get(key)?.find((s) => !used[s]);
+      if (next === undefined) return key;
+      used[next] = 1;
+      const [ka, pa, kb, pb] = segs[next]!;
+      if (ka === key) { out.push(pb); key = kb; } else { out.push(pa); key = ka; }
+    }
+  };
+  for (let s = 0; s < segs.length; s++) {
+    if (used[s]) continue;
+    used[s] = 1;
+    const [ka, pa, kb, pb] = segs[s]!;
+    const fwd: Pt[] = [pb];
+    const endKey = walk(kb, fwd);
+    const back: Pt[] = [];
+    walk(ka, back);
+    const pts = [...back.reverse(), pa, ...fwd];
+    const closed = endKey === ka;
+    if (closed) pts.pop();
+    if (pts.length > 2) lines.push({ pts, closed });
+  }
+  return lines;
+}
+
+/** Contour-line pattern (a seeded height field traced with marching squares). Decorative. */
+export function Topo({
+  seed = "amo", peaks = 3, levels = 16, roughness = 0.5, major = 5, color, weight, aspect = 4 / 3,
+  className, style, ...rest
+}: TopoProps) {
+  const W = 400, H = Math.round(400 / aspect);
+  const paths = useMemo(() => {
+    const rand = seededRandom(seed);
+    const cols = 65, rows = Math.round(64 / aspect) + 1;
+    const sx = W / (cols - 1), sy = H / (rows - 1);
+    // Terrain: gaussian hills/hollows plus a few low-frequency waves for noise.
+    const hills = Array.from({ length: Math.max(1, peaks) }, (_, i) => ({
+      x: W * (0.1 + rand() * 0.8),
+      y: H * (0.1 + rand() * 0.8),
+      h: (i === 0 ? 1 : rand() < 0.25 ? -0.6 : 0.5 + rand() * 0.6),
+      s: Math.min(W, H) * (0.18 + rand() * 0.3),
+    }));
+    const waves = Array.from({ length: 5 }, () => ({
+      fx: (rand() * 2 - 1) * 0.04, fy: (rand() * 2 - 1) * 0.04, p: rand() * Math.PI * 2, a: (0.03 + rand() * 0.05) * roughness * 2,
+    }));
+    const grid = new Float64Array(cols * rows);
+    let lo = Infinity, hi = -Infinity;
+    for (let j = 0; j < rows; j++) {
+      for (let i = 0; i < cols; i++) {
+        const x = i * sx, y = j * sy;
+        let z = 0;
+        for (const h of hills) z += h.h * Math.exp(-((x - h.x) ** 2 + (y - h.y) ** 2) / (2 * h.s * h.s));
+        for (const w of waves) z += w.a * Math.sin(x * w.fx + y * w.fy + w.p);
+        grid[j * cols + i] = z;
+        lo = Math.min(lo, z);
+        hi = Math.max(hi, z);
+      }
+    }
+    const out: { d: string; major: boolean }[] = [];
+    for (let k = 1; k <= levels; k++) {
+      const level = lo + ((hi - lo) * k) / (levels + 1);
+      const d = contour(grid, cols, rows, level, sx, sy).map((l) => smoothPath(l.pts, l.closed)).join("");
+      if (d) out.push({ d, major: major > 0 && k % major === 0 });
+    }
+    return out;
+  }, [seed, peaks, levels, roughness, major, aspect, W, H]);
+  return (
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden="true"
+      focusable="false"
+      className={cx("amo-topo", className)}
+      style={vars(style, { "--topo-color": color, "--topo-weight": weight })}
+      {...rest}
+    >
+      {paths.map((p, i) => <path key={i} d={p.d} data-major={p.major ? "" : undefined} />)}
+    </svg>
+  );
+}
+
+/* ============================================================
+   Circle icon
+   ============================================================ */
+export interface CircleIconProps extends ComponentPropsWithRef<"span"> {
+  size?: "sm" | "md" | "lg" | "xl";
+  tone?: "default" | "ink" | "accent";
+  dashed?: boolean;
+  /** Dashed outer ring. */
+  ticks?: boolean;
+  /** Accessible name. Without it the icon is decorative (aria-hidden). */
+  label?: string;
+}
+/** A glyph, letter or SVG in a circle: ⏻, →, 7, ✦. */
+export function CircleIcon({ size = "md", tone = "default", dashed, ticks, label, className, children, ...rest }: CircleIconProps) {
+  return (
+    <span
+      role={label ? "img" : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+      className={cx(
+        "amo-circle-icon",
+        size !== "md" && `amo-circle-icon--${size}`,
+        tone !== "default" && `amo-circle-icon--${tone}`,
+        dashed && "amo-circle-icon--dashed",
+        ticks && "amo-circle-icon--ticks",
+        className,
+      )}
+      {...rest}
+    >
+      {children}
+    </span>
+  );
+}
+
+/* ============================================================
+   Arc gauge
+   ============================================================ */
+export interface ArcGaugeProps extends Omit<ComponentPropsWithRef<"div">, "children"> {
+  value: number;
+  min?: number;
+  max?: number;
+  /** Caption under the value (also the accessible name). */
+  label: string;
+  /** Arc length in degrees: 180 (half), 270 (default) or 360 (ring). */
+  sweep?: number;
+  /** Center text. Default: rounded value. */
+  format?: (value: number) => ReactNode;
+  /** Tick marks around the arc. 0 hides. Default 0. */
+  ticks?: number;
+  /** Show min / max under the arc. */
+  showScale?: boolean;
+  tone?: "accent" | "ink" | "ok" | "fault";
+  /** Width in px. Default 200. */
+  size?: number;
+  /** Stroke width in viewBox units (box is 200). Default 14. */
+  thickness?: number;
+}
+/** Radial meter (role="meter"). Half, three-quarter or full ring. */
+export function ArcGauge({
+  value, min = 0, max = 100, label, sweep = 270, format, ticks = 0, showScale, tone = "accent", size, thickness = 14,
+  className, style, ...rest
+}: ArcGaugeProps) {
+  const S = 200, c = 100, r = 100 - thickness / 2 - (ticks ? 14 : 2);
+  const ratio = Math.min(1, Math.max(0, (value - min) / (max - min || 1)));
+  const full = sweep >= 360;
+  const start = 90 + (360 - Math.min(sweep, 360)) / 2; // degrees, clockwise from +x
+  const at = (deg: number, rad = r): [number, number] => {
+    const a = (deg * Math.PI) / 180;
+    return [c + Math.cos(a) * rad, c + Math.sin(a) * rad];
+  };
+  const [sx, sy] = at(start);
+  const [ex, ey] = at(start + sweep);
+  const d = full ? undefined : `M${sx},${sy} A${r},${r} 0 ${sweep > 180 ? 1 : 0} 1 ${ex},${ey}`;
+  const half = sweep <= 180;
+  const viewH = half ? c + thickness + 4 : S;
+  const stroke = { strokeWidth: thickness, strokeLinecap: "butt" as const };
+  const dash: CSSProperties = { strokeDasharray: 100, strokeDashoffset: 100 - ratio * 100 };
+  const arc = (cls: string, extra?: CSSProperties) =>
+    full
+      ? <circle className={cls} cx={c} cy={c} r={r} pathLength={100} transform={`rotate(-90 ${c} ${c})`} style={extra} {...stroke} />
+      : <path className={cls} d={d} pathLength={100} style={extra} {...stroke} />;
+  return (
+    <div
+      role="meter"
+      aria-label={label}
+      aria-valuemin={min}
+      aria-valuemax={max}
+      aria-valuenow={value}
+      className={cx("amo-gauge", tone !== "accent" && `amo-gauge--${tone}`, className)}
+      style={vars(style, { "--gauge-size": size !== undefined ? `${size}px` : undefined })}
+      {...rest}
+    >
+      <svg viewBox={`0 0 ${S} ${viewH}`} aria-hidden="true" focusable="false">
+        {ticks > 0 && Array.from({ length: ticks + (full ? 0 : 1) }, (_, i) => {
+          const deg = start + (sweep / ticks) * i;
+          const [x1, y1] = at(deg, r + thickness / 2 + 4);
+          const [x2, y2] = at(deg, r + thickness / 2 + (i % 5 === 0 ? 12 : 8));
+          return <line key={i} className="amo-gauge__tick" data-major={i % 5 === 0 ? "" : undefined} x1={x1} y1={y1} x2={x2} y2={y2} />;
+        })}
+        {arc("amo-gauge__track")}
+        {arc("amo-gauge__bar", dash)}
+      </svg>
+      <div className="amo-gauge__center" style={half ? { alignSelf: "end", paddingBottom: 4 } : undefined} aria-hidden="true">
+        <span className="amo-gauge__value">{format ? format(value) : Math.round(value)}</span>
+        <span className="amo-gauge__label">{label}</span>
+      </div>
+      {showScale && !full && (
+        <div className="amo-gauge__scale" aria-hidden="true" style={half ? { alignSelf: "end", marginBottom: -18 } : undefined}>
+          <span>{min}</span><span>{max}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ============================================================
+   Corner meta
+   ============================================================ */
+export interface CornerMetaProps extends ComponentPropsWithRef<"div"> {
+  topLeft?: ReactNode;
+  topRight?: ReactNode;
+  bottomLeft?: ReactNode;
+  bottomRight?: ReactNode;
+  /** Crop marks in the corners. Default true. */
+  marks?: boolean;
+  /** Inner padding. Default 28px. */
+  pad?: Length;
+}
+/** Frame with crop marks and mono labels in the corners, like a print proof. */
+export function CornerMeta({
+  topLeft, topRight, bottomLeft, bottomRight, marks = true, pad, className, style, children, ...rest
+}: CornerMetaProps) {
+  const corners = [["tl", topLeft], ["tr", topRight], ["bl", bottomLeft], ["br", bottomRight]] as const;
+  return (
+    <div className={cx("amo-corners", className)} style={vars(style, { "--corners-pad": px(pad) })} {...rest}>
+      {marks && corners.map(([c]) => <span key={c} className="amo-corners__mark" data-c={c} aria-hidden="true" />)}
+      {corners.map(([c, v]) => v != null && <span key={`l${c}`} className="amo-corners__label" data-c={c}>{v}</span>)}
+      {children}
+    </div>
+  );
+}

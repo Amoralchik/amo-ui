@@ -2,6 +2,14 @@
 
 ## 0.1.0 — unreleased
 
+### Data & ornament
+- `Table<T, K>`: typed columns, click-to-sort cycling ascending / descending / off with `aria-sort`, `sortValue` (nulls last), row headers, mono and aligned cells, `dense` / `striped` / `ruled` / `numbered`, selected rows, sticky header with `maxHeight`, empty state.
+- `ArcGauge`: `role="meter"`; half, three-quarter or full ring; ticks, scale labels, tones.
+- `Marquee`: seamless ticker with an aria-hidden duplicate track; pauses on hover and focus; stops and wraps under reduced motion; `display` and `label` variants.
+- `Topo`: contour lines traced with marching squares over a seeded height field, so lines nest and never cross; same seed, same map.
+- `CircleIcon` (sizes, ink / accent tones, dashed, tick ring) and `CornerMeta` (crop marks + corner labels).
+- `seededRandom()` exported.
+
 ### Feedback
 - `Alert`: tones busy (INITIALIZING, striped bar + blinking cursor), ok (STABLE), fault (FAULT), info, neutral; title, actions, dismiss. Fault uses `role="alert"`, the rest `role="status"`.
 - `Progress`: bar, segments or dots; indeterminate when `value` is omitted; `format` for custom readouts; real `progressbar` values and label.

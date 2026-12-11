@@ -56,3 +56,9 @@ export {
 export type {
   FeedbackTone, AlertProps, ProgressProps, SpinnerProps, TooltipProps, DialogProps, ToastOptions, ToastProviderProps,
 } from "./components/Feedback";
+
+export { Table, Marquee, Topo, CircleIcon, ArcGauge, CornerMeta } from "./components/Data";
+export type {
+  TableProps, TableColumn, SortState, SortDirection, MarqueeProps, TopoProps, CircleIconProps, ArcGaugeProps, CornerMetaProps,
+} from "./components/Data";
+export { seededRandom } from "./utils";
