@@ -1,0 +1,352 @@
+import { createElement, useMemo, useState, type ComponentPropsWithRef, type ReactNode } from "react";
+import { cx, px, vars, type BlockTag, type Length } from "../utils";
+import { QuarterMark } from "./Patterns";
+import { KeyValue, type KeyValueProps } from "./Primitives";
+import { Button } from "./Button";
+
+export type SurfaceTone = "paper" | "accent" | "inverse";
+const toneClass = (tone: SurfaceTone | undefined) =>
+  tone === "accent" ? "amo-accent-block" : tone === "inverse" ? "amo-inverse" : undefined;
+
+/* ============================================================
+   Card
+   ============================================================ */
+interface CardOwnProps {
+  /** Mono label above the title: "ENTRY 001". */
+  index?: ReactNode;
+  title?: ReactNode;
+  /** Heading tag for the title. Default h3. */
+  titleAs?: "h2" | "h3" | "h4" | "p";
+  /** Short description under the title. */
+  text?: ReactNode;
+  /** Image, video or pattern on top. */
+  media?: ReactNode;
+  /** Media aspect ratio. Default "16 / 10". */
+  ratio?: string;
+  /** Bottom bar: tags, date, meta line. */
+  footer?: ReactNode;
+  /** Square glyph in the top-right. `true` renders → (or ↗ for external links). */
+  corner?: boolean | ReactNode;
+  tone?: SurfaceTone;
+  /** 2px ink border instead of a hairline. */
+  strong?: boolean;
+}
+type CardAsDiv = CardOwnProps & Omit<ComponentPropsWithRef<"article">, "title" | "media"> & { href?: undefined };
+type CardAsLink = CardOwnProps & Omit<ComponentPropsWithRef<"a">, "title" | "media"> & { href: string };
+export type CardProps = CardAsDiv | CardAsLink;
+
+/**
+ * Project / entry card. With `href` the whole card is a link and lifts on hover.
+ * ```tsx
+ * <Card href="https://rem.amochi.dev" index="ENTRY 001" title="Rem" text="Discord stats + AI"
+ *   media={<img src="/rem.webp" alt="" />} footer={<Meta items={["Bot", "TypeScript"]} />} corner />
+ * ```
+ */
+export function Card(props: CardProps) {
+  const { index, title, titleAs: T = "h3", text, media, ratio, footer, corner, tone, strong, className, style, children, ...rest } = props;
+  const external = "target" in rest && rest.target === "_blank";
+  const glyph = corner === true ? (external ? "↗" : "→") : corner;
+  const inner = (
+    <>
+      {media != null && (
+        <div className="amo-card__media" style={ratio ? vars(undefined, { "--ratio": ratio }) : undefined}>{media}</div>
+      )}
+      <div className="amo-card__body">
+        {(index != null || glyph) && (
+          <div className="amo-card__head">
+            {index != null ? <span className="amo-card__index">{index}</span> : <span />}
+            {glyph && <span className="amo-card__corner" aria-hidden="true">{glyph}</span>}
+          </div>
+        )}
+        {title != null && <T className="amo-card__title">{title}</T>}
+        {text != null && <p className="amo-card__text">{text}</p>}
+        {children}
+      </div>
+      {footer != null && <div className="amo-card__footer">{footer}</div>}
+    </>
+  );
+  const cls = cx("amo-card", strong && "amo-card--strong", toneClass(tone), className);
+  if (rest.href !== undefined) {
+    const a = rest as Omit<CardAsLink, keyof CardOwnProps>;
+    return (
+      <a {...a} rel={a.rel ?? (external ? "noopener noreferrer" : undefined)} className={cls} style={style}>
+        {inner}
+      </a>
+    );
+  }
+  return <article {...(rest as Omit<CardAsDiv, keyof CardOwnProps>)} className={cls} style={style}>{inner}</article>;
+}
+
+/* ============================================================
+   Spec card
+   ============================================================ */
+export interface SpecCardProps extends Omit<ComponentPropsWithRef<"article">, "title"> {
+  /** The big code: "TRS-933". */
+  code: ReactNode;
+  /** Name line under it: `THE "TYPHOON"`. */
+  name?: ReactNode;
+  /** Glyph top-right. Default: QuarterMark. Pass null to hide. */
+  glyph?: ReactNode;
+  /** Spec lines, shown as a prompt-style key/value list. */
+  specs?: KeyValueProps["items"];
+  /** Barcode seed (also printed under it). false hides the barcode. */
+  barcode?: string | false;
+  /** Right side of the footer. */
+  footer?: ReactNode;
+  tone?: SurfaceTone;
+  /** Checker strip along the right edge. */
+  edge?: boolean;
+  as?: BlockTag;
+}
+/** Datasheet block: giant code, name, specs, barcode footer. Accent by default. */
+export function SpecCard({
+  code, name, glyph, specs, barcode, footer, tone = "accent", edge, as = "article", className, children, ...rest
+}: SpecCardProps) {
+  const seed = barcode === false ? undefined : barcode ?? (typeof code === "string" ? code : undefined);
+  return createElement(
+    as,
+    { className: cx("amo-spec", edge && "amo-spec--edge", toneClass(tone), className), ...rest },
+    <div className="amo-spec__top">
+      <div className="amo-stack" style={vars(undefined, { "--gap": "14px" })}>
+        <p className="amo-spec__code">{code}</p>
+        {name != null && <p className="amo-spec__name">{name}</p>}
+      </div>
+      {glyph !== null && <span className="amo-spec__glyph">{glyph ?? <QuarterMark size={64} />}</span>}
+    </div>,
+    (specs || children) && (
+      <div className="amo-spec__body">
+        {specs && <KeyValue prompt stack items={specs} />}
+        {children}
+      </div>
+    ),
+    (seed || footer) && (
+      <div className="amo-spec__foot">
+        {seed ? <Barcode value={seed} /> : <span />}
+        {footer}
+      </div>
+    ),
+  );
+}
+
+/* ============================================================
+   Panel
+   ============================================================ */
+export interface PanelProps extends Omit<ComponentPropsWithRef<"section">, "title"> {
+  /** Header label (left). */
+  title?: ReactNode;
+  /** Header meta (right): status, timestamp, actions. */
+  meta?: ReactNode;
+  /** Header style. Default paper-2. */
+  head?: "default" | "accent" | "ink" | "plain";
+  footer?: ReactNode;
+  /** Hairline border instead of ink. */
+  quiet?: boolean;
+  /** No body padding (tables, lists, media). */
+  flush?: boolean;
+  as?: BlockTag;
+}
+/** Box with a mono header bar: "SYS_IMG ........ VERIFIED". */
+export function Panel({ title, meta, head = "default", footer, quiet, flush, as = "section", className, children, ...rest }: PanelProps) {
+  return createElement(
+    as,
+    { className: cx("amo-panel", head !== "default" && `amo-panel--head-${head}`, quiet && "amo-panel--quiet", className), ...rest },
+    (title != null || meta != null) && (
+      <div className="amo-panel__head">
+        <span className="amo-panel__title">{title}</span>
+        {meta != null && <span className="amo-panel__meta">{meta}</span>}
+      </div>
+    ),
+    <div className={cx("amo-panel__body", flush && "amo-panel__body--flush")}>{children}</div>,
+    footer != null && <div className="amo-panel__foot">{footer}</div>,
+  );
+}
+
+/* ============================================================
+   Stat
+   ============================================================ */
+export interface StatProps extends ComponentPropsWithRef<"div"> {
+  label: ReactNode;
+  value: ReactNode;
+  /** Small mono unit after the value: "MS", "TB/S", "%". */
+  unit?: ReactNode;
+  /** Change text: "+12% vs last week". */
+  delta?: ReactNode;
+  /** Arrow and color for the delta. */
+  trend?: "up" | "down" | "flat";
+  size?: "sm" | "md" | "lg";
+  /** Caption under the number instead of above. */
+  labelBelow?: boolean;
+}
+/** Big number with a mono caption. Put several in <AutoGrid ruled>. */
+export function Stat({ label, value, unit, delta, trend = "flat", size = "md", labelBelow, className, ...rest }: StatProps) {
+  return (
+    <div className={cx("amo-stat", size !== "md" && `amo-stat--${size}`, labelBelow && "amo-stat--label-below", className)} {...rest}>
+      <p className="amo-stat__value">
+        {value}
+        {unit != null && <span className="amo-stat__unit">{unit}</span>}
+      </p>
+      <span className="amo-stat__label">{label}</span>
+      {delta != null && (
+        <span className={cx("amo-stat__delta", trend !== "flat" && `amo-stat__delta--${trend}`)}>
+          {trend !== "flat" && <span className="amo-sr-only">{trend === "up" ? "Up" : "Down"}: </span>}
+          {delta}
+        </span>
+      )}
+    </div>
+  );
+}
+
+/* ============================================================
+   Terminal
+   ============================================================ */
+export type TerminalLine =
+  | string
+  | { type?: "cmd" | "out" | "comment" | "ok" | "fault"; text: ReactNode };
+
+export interface TerminalProps extends Omit<ComponentPropsWithRef<"div">, "title"> {
+  /** Header label. Omit to hide the header. */
+  title?: ReactNode;
+  /** Lines. Strings starting with "$ " are commands; "# " are comments; the rest are output. */
+  lines: readonly TerminalLine[];
+  /** Blinking cursor after the last line. */
+  cursor?: boolean;
+  /** Prompt glyph for commands. Default "$ ". */
+  prompt?: string;
+}
+/** Always-dark terminal transcript. Commands get an accent prompt. */
+export function Terminal({ title, lines, cursor, prompt, className, style, ...rest }: TerminalProps) {
+  const parsed = lines.map((l) => {
+    if (typeof l !== "string") return { type: l.type ?? "out", text: l.text };
+    if (l.startsWith("$ ")) return { type: "cmd", text: l.slice(2) };
+    if (l.startsWith("# ")) return { type: "comment", text: l };
+    return { type: "out", text: l };
+  });
+  return (
+    <div className={cx("amo-terminal", className)} style={vars(style, { "--prompt": prompt && JSON.stringify(prompt) })} {...rest}>
+      {title != null && (
+        <div className="amo-terminal__head">
+          <span className="amo-terminal__lights" aria-hidden="true"><i /><i /><i /></span>
+          <span>{title}</span>
+        </div>
+      )}
+      <pre className="amo-terminal__body">
+        {parsed.map((l, i) => (
+          <span key={i} className={`amo-terminal__line amo-terminal__line--${l.type}`}>
+            {l.text}
+            {cursor && i === parsed.length - 1 && <span className="amo-terminal__cursor" aria-hidden="true" />}
+          </span>
+        ))}
+      </pre>
+    </div>
+  );
+}
+
+/* ============================================================
+   Code block
+   ============================================================ */
+export interface CodeBlockProps extends ComponentPropsWithRef<"div"> {
+  code: string;
+  /** Label in the header: file name or language. */
+  label?: ReactNode;
+  /** Show a copy button. Default true. */
+  copy?: boolean;
+  /** Line numbers. */
+  numbered?: boolean;
+}
+/** Preformatted code with a label bar and copy button. No highlighting: zero dependencies. */
+export function CodeBlock({ code, label, copy = true, numbered, className, ...rest }: CodeBlockProps) {
+  const [state, setState] = useState<"idle" | "ok" | "fail">("idle");
+  const text = code.replace(/\n$/, "");
+  const onCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setState("ok");
+    } catch {
+      setState("fail");
+    }
+    setTimeout(() => setState("idle"), 1400);
+  };
+  return (
+    <div className={cx("amo-code", numbered && "amo-code--numbered", className)} {...rest}>
+      {(label != null || copy) && (
+        <div className="amo-code__head">
+          <span>{label}</span>
+          {copy && (
+            <Button size="sm" variant="ghost" onClick={onCopy} aria-live="polite">
+              {state === "ok" ? "Copied" : state === "fail" ? "Copy failed" : "Copy"}
+            </Button>
+          )}
+        </div>
+      )}
+      <pre className="amo-code__pre">
+        <code>
+          {numbered ? text.split("\n").map((l, i) => <span key={i} className="amo-code__line">{l}{"\n"}</span>) : text}
+        </code>
+      </pre>
+    </div>
+  );
+}
+
+/* ============================================================
+   Barcode
+   ============================================================ */
+/** Deterministic bar widths for a string. Same input, same bars. */
+export function barcodeBars(value: string): number[] {
+  let h = 2166136261;
+  for (let i = 0; i < value.length; i++) {
+    h ^= value.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  let s = h >>> 0;
+  const rand = () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const count = Math.min(64, 26 + value.length * 3);
+  // guard bars, body (alternating bar / gap), guard bars
+  const out = [1, 1, 1, 1];
+  for (let i = 0; i < count; i++) out.push(i % 2 === 0 ? 1 + Math.floor(rand() * 4) : 1 + Math.floor(rand() * 2));
+  out.push(1, 1, 1);
+  return out;
+}
+
+export interface BarcodeProps extends Omit<ComponentPropsWithRef<"figure">, "children"> {
+  /** Seed string. Also printed as the caption unless `caption` is false. */
+  value: string;
+  /** Caption under the bars. Default: the value. Pass an array for left/right parts. */
+  caption?: ReactNode | [ReactNode, ReactNode] | false;
+  width?: Length;
+  height?: Length;
+}
+/** Decorative barcode generated from a string. Not scannable. */
+export function Barcode({ value, caption, width, height, className, style, ...rest }: BarcodeProps) {
+  const bars = useMemo(() => barcodeBars(value), [value]);
+  const total = bars.reduce((a, b) => a + b, 0);
+  let x = 0;
+  const rects: ReactNode[] = [];
+  bars.forEach((w, i) => {
+    if (i % 2 === 0) rects.push(<rect key={i} x={x} y={0} width={w} height={1} />);
+    x += w;
+  });
+  const cap = caption === undefined ? value : caption;
+  return (
+    <figure
+      className={cx("amo-barcode", className)}
+      style={vars(style, { "--barcode-w": px(width), "--barcode-h": px(height) })}
+      aria-hidden={cap === false ? true : undefined}
+      {...rest}
+    >
+      <svg viewBox={`0 0 ${total} 1`} preserveAspectRatio="none" shapeRendering="crispEdges" fill="currentColor" aria-hidden="true">
+        {rects}
+      </svg>
+      {cap !== false && (
+        <figcaption>
+          {Array.isArray(cap) ? <><span>{cap[0]}</span><span>{cap[1]}</span></> : <span>{cap}</span>}
+        </figcaption>
+      )}
+    </figure>
+  );
+}

@@ -2,6 +2,17 @@
 
 ## 0.1.0 — unreleased
 
+### Containers
+- `Card`: entry card with index, title, media, footer and corner glyph. With `href` the whole card is a link that lifts on hover.
+- `SpecCard`: datasheet block with a giant code (sized to the card via container units), specs, a barcode footer and an optional checker edge.
+- `Panel`: box with a mono header bar (paper / accent / ink / plain), footer, quiet and flush options.
+- `Stat`: big tabular number, unit, and a trend delta that screen readers announce as "Up" or "Down".
+- `Terminal`: always-dark transcript; `$ ` lines get the accent prompt, plus ok / fault lines and a cursor.
+- `CodeBlock`: label bar, copy button, optional line numbers; no highlighter (zero deps).
+- `Barcode`: deterministic decorative bars from a string.
+- `.amo-accent-block` now remaps the neutral tokens, so anything nested in an accent surface adapts.
+- Ruled `AutoGrid` uses `auto-fit`, so a short row stretches instead of leaving empty cells.
+
 ### React + TypeScript
 - AMO/UI is now a **TypeScript React library** (peer `react >= 19`, no runtime dependencies). The CSS stays the styling layer; components are typed wrappers over `amo-*` classes.
 - Layout: `Container`, `Grid`/`GridSpan`, `AutoGrid` (incl. ruled), `Stack`, `Cluster`, `Split`, `RailLayout`, `Section`, `SectionHead`, `Surface`, `VerticalText`.

@@ -36,3 +36,8 @@ export type {
   FieldProps, FieldsetProps, InputProps, SelectProps, SelectOption, CheckboxProps, SwitchProps,
   RangeProps, SegmentedProps, SegmentedOption,
 } from "./components/Form";
+
+export { Card, SpecCard, Panel, Stat, Terminal, CodeBlock, Barcode, barcodeBars } from "./components/Containers";
+export type {
+  SurfaceTone, CardProps, SpecCardProps, PanelProps, StatProps, TerminalProps, TerminalLine, CodeBlockProps, BarcodeProps,
+} from "./components/Containers";

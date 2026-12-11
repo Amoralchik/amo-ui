@@ -3,11 +3,13 @@ import { Container, Hl, QuarterMark, Segmented, Stripes, Text, useRootTheme, typ
 import { Foundations } from "./pages/Foundations";
 import { Primitives } from "./pages/Primitives";
 import { Forms } from "./pages/Forms";
+import { Containers } from "./pages/Containers";
 
 const PAGES = [
   { slug: "", num: "00", title: "Foundations", Page: Foundations },
   { slug: "primitives", num: "01", title: "Primitives", Page: Primitives },
   { slug: "forms", num: "02", title: "Forms", Page: Forms },
+  { slug: "containers", num: "03", title: "Containers", Page: Containers },
 ] as const;
 
 /* ---------- hash routing: #/primitives/button → page "primitives", anchor "button" ---------- */

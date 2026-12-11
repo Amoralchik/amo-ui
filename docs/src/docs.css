@@ -183,6 +183,7 @@
   background: var(--amo-paper);
 }
 .d-demo--grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); align-items: start; gap: 28px; }
+.d-demo--grid > :is(.amo-card, .amo-spec, .amo-panel) { align-self: stretch; }
 .d-demo--stack { display: grid; gap: 20px; justify-items: start; }
 .d-demo--block { display: block; }
 .d-demo--paper2 { background: var(--amo-paper-2); }

@@ -39,7 +39,7 @@
    row leaves clean empty space instead of a filled block. */
 .amo-rule-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(var(--min, 220px), 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--min, 220px), 100%), 1fr));
   gap: var(--amo-border-hair);
   padding: var(--amo-border-hair);
 }
@@ -111,7 +111,22 @@
 .amo-surface   { background: var(--amo-paper); }
 .amo-surface-2 { background: var(--amo-paper-2); }
 .amo-surface-3 { background: var(--amo-paper-3); }
-.amo-accent-block { background: var(--amo-accent); color: var(--amo-on-accent); }
+/* Accent surface: remaps the neutral tokens so anything inside (text,
+   rules, buttons, tags) reads as on-accent without extra classes. */
+.amo-accent-block {
+  --amo-paper: var(--amo-accent);
+  --amo-paper-2: var(--amo-accent-deep);
+  --amo-ink: var(--amo-on-accent);
+  --amo-ink-2: var(--amo-on-accent);
+  --amo-ink-3: var(--amo-on-accent);
+  --amo-line: var(--amo-on-accent);
+  --amo-line-strong: var(--amo-on-accent);
+  --amo-accent-text: var(--amo-on-accent);
+  --amo-focus: var(--amo-on-accent);
+  --amo-code-bg: rgba(0, 0, 0, 0.1);
+  background: var(--amo-accent);
+  color: var(--amo-on-accent);
+}
 
 /* Bleed: let a child escape the container to the viewport edge */
 .amo-bleed { width: 100vw; margin-inline: calc(50% - 50vw); }
