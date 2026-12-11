@@ -82,6 +82,13 @@ export type {
   AppShellProps, SidebarState, SidebarTriggerProps, SidebarLink, SidebarGroup, SidebarProps, PageHeaderProps, ResizableGroupProps,
   ResizablePanelProps, NavMenuLink, NavMenuItem, NavigationMenuProps, MenubarMenu, MenubarProps,
 } from "./components/Shell";
+export {
+  LineChart, BarChart, Histogram, BarList, Sparkline, DonutChart, SegmentedBar, Heatmap, ChartLegend, formatValue, niceTicks,
+} from "./components/Chart";
+export type {
+  ChartColor, ChartSeries, ChartRow, ChartLegendItem, ReferenceLine, LineChartProps, BarChartProps, HistogramProps, BarListItem,
+  BarListProps, SparklineProps, ChartPart, DonutChartProps, SegmentedBarProps, HeatmapProps,
+} from "./components/Chart";
 export { place } from "./position";
 export type { PlaceOptions, AnchorRect } from "./position";
 

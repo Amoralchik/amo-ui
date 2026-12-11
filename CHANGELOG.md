@@ -2,6 +2,13 @@
 
 ## 0.1.0 — unreleased
 
+### Charts (slice 4)
+- Plain SVG and HTML, zero dependencies: `LineChart` (area, reference lines, crosshair), `BarChart` (grouped, stacked with 2px gaps, highlight, value labels), `Histogram`, `BarList` (ranked rows, HTML), `Sparkline` (prerenders), `DonutChart` (folds small parts into Other), `SegmentedBar` and `Heatmap` (weekday × hour, five-step ramp).
+- Every chart has a tooltip, a keyboard path (arrow keys), a live readout for screen readers and a data table (`showTable` makes it visible).
+- Colour tokens `--amo-chart-1…8` (a fixed order checked for colour-blind separation on both AMO surfaces), `--amo-chart-ink/accent/base/other`, `--amo-heat-1…5`.
+- `Stat` takes `spark` for a trend line under the number.
+- Docs page 09 / Charts (Data and Poster are now 10 and 11).
+
 ### App shell (slice 3)
 - `AppShell`: sticky sidebar and header; the rail folds to icons (Ctrl/⌘+B, remembered in localStorage) and becomes a left drawer below 900px. `useSidebar()` exposes the state; `SidebarTrigger` toggles it.
 - `Sidebar`: data-driven groups (foldable), icons or monograms, counts, one level of sub-links, `currentHref` and `renderLink`. Folded, labels show as tooltips in the top layer.

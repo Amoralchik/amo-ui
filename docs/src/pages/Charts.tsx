@@ -1,0 +1,99 @@
+import { Container, Hl } from "amo-ui";
+import { DocBlock, PageHero } from "../App";
+import { ApiTable, Demo } from "../Demo";
+
+export function Charts() {
+  return (
+    <Container>
+      <PageHero
+        page="charts"
+        index="ENTRY 009"
+        title={<>Ch<Hl>arts</Hl></>}
+        lede="Plain SVG and HTML, no chart library. Thin marks, hairline grids, square ends. One series is ink; several take a fixed, colour-blind-checked order of eight hues. Every chart has a keyboard path, a tooltip and a data table."
+        toc={[["line", "A / Line & area"], ["bar", "B / Bar"], ["histogram", "C / Histogram"], ["bar-list", "D / Bar list"],
+          ["sparkline", "E / Sparkline & stat"], ["donut", "F / Donut & segmented bar"], ["heatmap", "G / Heatmap"], ["rules", "H / Colour rules"]]}
+      />
+
+      <DocBlock id="line" num="A / Line & area" title="Line & area"
+        intro={<>A trend over ordered x. The crosshair snaps to the nearest point and the tooltip lists every series there; focus the chart and use the arrow keys for the same readout. A lone line prints its last value; two or more get a legend.</>}>
+        <Demo name="charts/LineDemo" layout="block" />
+        <Demo name="charts/MultiLineDemo" layout="block" />
+        <ApiTable rows={[
+          { prop: "data / x / series", type: "Row[] / string / { key, label, color? }[]", note: "color: a slot 1–8 or any CSS color. Default: slots in order; a lone series is ink." },
+          { prop: "label", type: "string", note: "Required accessible name; also the data table's caption." },
+          { prop: "area / endLabel", type: "boolean", note: "10% wash under lines; last value printed at the end (lone line)." },
+          { prop: "referenceLines", type: "{ value, label }[]", note: "Dashed target or average, named at its end." },
+          { prop: "height / xFormat / yFormat", type: "number / (v, i) => string / (n) => string", note: "Ticks are round numbers; 10,000 and up go compact (12K)." },
+          { prop: "showTable / hideLegend", type: "boolean", note: "The table is always there for screen readers; showTable adds a visible toggle." },
+        ]} />
+      </DocBlock>
+
+      <DocBlock id="bar" num="B / Bar" title="Bar chart"
+        intro={<>Columns from one baseline, never wider than 24px. <code>highlight</code> puts the accent on the columns that matter and turns the rest neutral. Several series sit side by side, or <code>stacked</code> with 2px gaps.</>}>
+        <Demo name="charts/BarDemo" layout="block" />
+        <Demo name="charts/StackedDemo" layout="block" />
+        <ApiTable rows={[
+          { prop: "stacked", type: "boolean", note: "Segments separated by a 2px gap, not a border." },
+          { prop: "valueLabels", type: "boolean", note: "Value on each cap (lone series), skipped where it would not fit." },
+          { prop: "highlight", type: "(row, i) => boolean", note: "Accent for these columns, neutral for the rest." },
+          { prop: "gap", type: '"normal" | "touch"', note: "touch fills each slot, for histograms." },
+        ]} />
+      </DocBlock>
+
+      <DocBlock id="histogram" num="C / Histogram" title="Histogram"
+        intro={<>Touching columns for a distribution, like activity by hour.</>}>
+        <Demo name="charts/HistogramDemo" layout="block" />
+        <ApiTable rows={[{ prop: "bins / valueLabel", type: "{ label, value }[] / string", note: "Plus every BarChart prop except data, x and series." }]} />
+      </DocBlock>
+
+      <DocBlock id="bar-list" num="D / Bar list" title="Bar list"
+        intro={<>Ranked rows: name, bar, value. Plain HTML, so it prerenders and every number is text. Labels can be links.</>}>
+        <Demo name="charts/BarListDemo" layout="block" />
+        <ApiTable rows={[
+          { prop: "items", type: "{ label, value, hint?, href?, icon? }[]", note: "hint replaces the printed value." },
+          { prop: "highlight / max / valueFormat", type: "number | number[] / number / (n) => string", note: "Accent rows; scale to a total for shares." },
+        ]} />
+      </DocBlock>
+
+      <DocBlock id="sparkline" num="E / Sparkline & stat" title="Sparkline & stat"
+        intro={<>A word-sized trend with no axes. It scales to its box, so it needs no measuring and prerenders. <code>Stat</code> takes one through <code>spark</code>.</>}>
+        <Demo name="charts/SparkDemo" layout="block" />
+        <ApiTable rows={[
+          { prop: "values / label", type: "(number | null)[] / string", note: "Nulls are gaps. Without label it is decorative." },
+          { prop: "height / area / color / endDot", type: "number / boolean / string / boolean", note: "Width follows the container." },
+          { prop: "Stat spark / sparkLabel", type: "number[] / string", note: "Sparkline under the value." },
+        ]} />
+      </DocBlock>
+
+      <DocBlock id="donut" num="F / Donut & segmented bar" title="Donut & segmented bar"
+        intro={<>Shares of one whole. The donut's legend carries every value and share; hovering a part or a row lights both. Past <code>maxParts</code> the smallest parts fold into Other. The segmented bar is the same idea in a line: thin, or tall with shares printed inside.</>}>
+        <Demo name="charts/DonutDemo" layout="block" />
+        <ApiTable rows={[
+          { prop: "parts", type: "{ label, value, color? }[]", note: "Zero parts draw nothing." },
+          { prop: "Donut size / thickness / center / centerLabel", type: "number / number / ReactNode | null / ReactNode", note: "Center defaults to the total." },
+          { prop: "maxParts / legend", type: 'number / "side" | "below"', note: "Default 6 parts, legend beside." },
+          { prop: "SegmentedBar size / legend", type: '"thin" | "tall" / boolean', note: "Tall prints each share inside when it fits." },
+        ]} />
+      </DocBlock>
+
+      <DocBlock id="heatmap" num="G / Heatmap" title="Heatmap"
+        intro={<>Rows × columns of counts in five steps of one hue; empty cells stay paper. An HTML grid, so it fits any width and prerenders. Arrow keys move a cursor through the cells.</>}>
+        <Demo name="charts/HeatmapDemo" layout="block" />
+        <ApiTable rows={[
+          { prop: "rows / columns / values", type: "string[] / string[] / number[][]", note: "values[row][column]." },
+          { prop: "columnLabelEvery / scaleLabels", type: "number / [string, string]", note: "Default: about 12 column names; Less / More." },
+          { prop: "valueFormat / showTable", type: "(n) => string / boolean", note: "" },
+        ]} />
+      </DocBlock>
+
+      <DocBlock id="rules" num="H / Colour rules" title="Colour rules"
+        intro={<>The eight slots are <code>--amo-chart-1</code> … <code>--amo-chart-8</code>, a fixed order checked for colour-blind separation on both AMO surfaces. Give a series a slot, not a rank, so filtering never repaints the survivors. More than eight series fold into Other or split into small charts. Status colours (<code>ok</code>, <code>fault</code>) are not series colours. In light mode, four slots are under 3:1 on white, which is why every chart has labels, a legend and a data table.</>}>
+        <ApiTable rows={[
+          { prop: "--amo-chart-1…8", type: "light-dark() colors", note: "Blue, orange, aqua, yellow, magenta, green, violet, red." },
+          { prop: "--amo-chart-ink / accent / base / other", type: "colors", note: "Lone series, highlight, the rest when highlighted, the Other slice." },
+          { prop: "--amo-heat-1…5", type: "colors", note: "One blue ramp; near-zero recedes toward the surface in both modes." },
+        ]} />
+      </DocBlock>
+    </Container>
+  );
+}

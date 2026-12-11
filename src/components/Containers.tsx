@@ -1,5 +1,6 @@
 import { createElement, useMemo, useState, type ComponentPropsWithRef, type ReactNode } from "react";
 import { cx, px, vars, type BlockTag, type Length } from "../utils";
+import { Sparkline } from "./Chart";
 import { QuarterMark } from "./Patterns";
 import { KeyValue, type KeyValueProps } from "./Primitives";
 import { Button } from "./Button";
@@ -180,9 +181,13 @@ export interface StatProps extends ComponentPropsWithRef<"div"> {
   size?: "sm" | "md" | "lg";
   /** Caption under the number instead of above. */
   labelBelow?: boolean;
+  /** A small trend line under the number (e.g. the last 14 days). */
+  spark?: readonly (number | null)[];
+  /** Accessible summary of the sparkline: "Last 14 days, rising". */
+  sparkLabel?: string;
 }
 /** Big number with a mono caption. Put several in <AutoGrid ruled>. */
-export function Stat({ label, value, unit, delta, trend = "flat", size = "md", labelBelow, className, ...rest }: StatProps) {
+export function Stat({ label, value, unit, delta, trend = "flat", size = "md", labelBelow, spark, sparkLabel, className, ...rest }: StatProps) {
   return (
     <div className={cx("amo-stat", size !== "md" && `amo-stat--${size}`, labelBelow && "amo-stat--label-below", className)} {...rest}>
       <p className="amo-stat__value">
@@ -196,6 +201,7 @@ export function Stat({ label, value, unit, delta, trend = "flat", size = "md", l
           {delta}
         </span>
       )}
+      {spark && spark.length > 1 && <Sparkline className="amo-stat__spark" values={spark} label={sparkLabel} height={28} />}
     </div>
   );
 }
