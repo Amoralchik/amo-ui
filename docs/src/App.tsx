@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
-  ACCENTS, CommandPalette, Container, Hl, Kbd, QuarterMark, Segmented, Stripes, Text, useCommandPalette, useRootTheme,
+  ACCENTS, CommandPalette, ToastProvider, Container, Hl, Kbd, QuarterMark, Segmented, Stripes, Text, useCommandPalette, useRootTheme,
   type Accent, type Command, type ThemeMode,
 } from "amo-ui";
 import { Foundations } from "./pages/Foundations";
@@ -8,6 +8,7 @@ import { Primitives } from "./pages/Primitives";
 import { Forms } from "./pages/Forms";
 import { Containers } from "./pages/Containers";
 import { Navigation } from "./pages/Navigation";
+import { Feedback } from "./pages/Feedback";
 
 const PAGES = [
   { slug: "", num: "00", title: "Foundations", Page: Foundations },
@@ -15,6 +16,7 @@ const PAGES = [
   { slug: "forms", num: "02", title: "Forms", Page: Forms },
   { slug: "containers", num: "03", title: "Containers", Page: Containers },
   { slug: "navigation", num: "04", title: "Navigation", Page: Navigation },
+  { slug: "feedback", num: "05", title: "Feedback", Page: Feedback },
 ] as const;
 
 /* ---------- hash routing: #/primitives/button → page "primitives", anchor "button" ---------- */
@@ -87,7 +89,7 @@ export function App() {
   ], [current, sections]);
 
   return (
-    <>
+    <ToastProvider>
       <a className="d-skip amo-label" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}>Skip to content</a>
       <header className="d-top">
         <a className="d-brand" href="#/" aria-label="AMO/UI home">
@@ -139,7 +141,7 @@ export function App() {
           {Array.from({ length: 8 }, (_, i) => <span key={i}>AMO SYSTEMS</span>)}
         </p>
       </footer>
-    </>
+    </ToastProvider>
   );
 }
 

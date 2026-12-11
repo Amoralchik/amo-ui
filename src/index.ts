@@ -49,3 +49,10 @@ export type {
   RenderLink, NavLinkRenderProps, TopBarProps, TopBarLink, TabsProps, TabItem, BreadcrumbProps, BreadcrumbItem,
   PaginationProps, Command, CommandPaletteProps,
 } from "./components/Navigation";
+
+export {
+  Alert, Progress, Spinner, SpinnerText, Tooltip, Dialog, ToastProvider, useToast,
+} from "./components/Feedback";
+export type {
+  FeedbackTone, AlertProps, ProgressProps, SpinnerProps, TooltipProps, DialogProps, ToastOptions, ToastProviderProps,
+} from "./components/Feedback";

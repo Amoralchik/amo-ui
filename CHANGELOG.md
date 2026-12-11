@@ -2,6 +2,15 @@
 
 ## 0.1.0 — unreleased
 
+### Feedback
+- `Alert`: tones busy (INITIALIZING, striped bar + blinking cursor), ok (STABLE), fault (FAULT), info, neutral; title, actions, dismiss. Fault uses `role="alert"`, the rest `role="status"`.
+- `Progress`: bar, segments or dots; indeterminate when `value` is omitted; `format` for custom readouts; real `progressbar` values and label.
+- `Spinner` (stepped 2×2 quarter-blocks, sr-only label) and `SpinnerText` (| / – \).
+- `Tooltip`: hover with delay, instant on focus, Esc to hide, wired with `aria-describedby`; top, bottom or right.
+- `Dialog` on the native modal `<dialog>`: title and description wired as name and description, mono header label, accent and fault tones, sizes, `dismissible={false}` for forced choices.
+- `ToastProvider` + `useToast()`: portal stack, polite live region (fault toasts are alerts and stay until dismissed), one action, replace by id. The countdown bar's CSS animation is the timer, so hover and focus pause it with no JS.
+- Docs wrap the app in `ToastProvider`.
+
 ### Navigation
 - `TopBar`: brand, numbered links with `aria-current`, actions; links fold into a menu button below 760px. Optional `sticky`.
 - `Tabs`: ARIA tablist with arrow / Home / End keys, disabled tabs skipped, count badges, `line` and `boxed` variants, typed values, panels kept mounted by default.
