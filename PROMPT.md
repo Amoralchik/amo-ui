@@ -68,8 +68,7 @@ Make the accent swappable with a single attribute (`data-accent`). Ship three pr
 
 ## Tech decisions
 
-- **The core is plain CSS and vanilla JS with zero dependencies.** It's a single `amo-ui.css` plus an optional `amo-ui.js` for the interactive parts (marquee, command palette, dialog, barcode). It works on static sites like amochi.dev and in MV3 extensions without a build step.
-- `[React wrappers in a later package, `@amo/ui-react` — yes/no?]`
+- **A TypeScript React library** (peer `react >= 19`, zero runtime dependencies). The CSS (tokens + `amo-*` classes) is the styling layer and also works without React; components are typed wrappers over it.
 - Class naming: `[short prefix such as `amo-btn`, or unprefixed like the current site.css?]`. Use BEM-ish modifiers (`amo-btn--accent`).
 - Tokens come from a single source (`tokens.json`) that compiles to CSS variables. Keep the build small: plain Node scripts or Vite library mode, no heavy toolchain.
 - Accessibility: WCAG 2.2 AA contrast in both themes and for every accent preset (verify the lime on paper and use `--acid-deep` or ink text where needed), visible focus, keyboard support for every interactive component and real semantic elements.

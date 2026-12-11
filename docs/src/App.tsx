@@ -1,0 +1,147 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { Container, Hl, QuarterMark, Segmented, Stripes, Text, useRootTheme, type Accent, type ThemeMode } from "amo-ui";
+import { Foundations } from "./pages/Foundations";
+import { Primitives } from "./pages/Primitives";
+import { Forms } from "./pages/Forms";
+
+const PAGES = [
+  { slug: "", num: "00", title: "Foundations", Page: Foundations },
+  { slug: "primitives", num: "01", title: "Primitives", Page: Primitives },
+  { slug: "forms", num: "02", title: "Forms", Page: Forms },
+] as const;
+
+/* ---------- hash routing: #/primitives/button → page "primitives", anchor "button" ---------- */
+function parseHash() {
+  const [, page = "", anchor] = location.hash.replace(/^#/, "").split("/");
+  return { page, anchor };
+}
+function useRoute() {
+  const [route, setRoute] = useState(parseHash);
+  useEffect(() => {
+    const on = () => setRoute(parseHash());
+    addEventListener("hashchange", on);
+    return () => removeEventListener("hashchange", on);
+  }, []);
+  useEffect(() => {
+    if (route.anchor) document.getElementById(route.anchor)?.scrollIntoView();
+    else scrollTo({ top: 0, behavior: "instant" });
+  }, [route]);
+  return route;
+}
+
+/* ---------- theme state shared with the inline pre-paint script in index.html ---------- */
+const STORE = "amo-docs";
+function readStore(): { theme: ThemeMode; accent: Accent } {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE) ?? "{}");
+    return { theme: s.theme ?? "auto", accent: s.accent ?? "acid" };
+  } catch {
+    return { theme: "auto", accent: "acid" };
+  }
+}
+
+export function App() {
+  const [prefs, setPrefs] = useState(readStore);
+  useRootTheme(prefs.theme, prefs.accent);
+  useEffect(() => localStorage.setItem(STORE, JSON.stringify(prefs)), [prefs]);
+
+  const { page } = useRoute();
+  const current = PAGES.find((p) => p.slug === page) ?? PAGES[0];
+  useEffect(() => { document.title = `AMO/UI — ${current.title}`; }, [current]);
+
+  return (
+    <>
+      <a className="d-skip amo-label" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}>Skip to content</a>
+      <header className="d-top">
+        <a className="d-brand" href="#/" aria-label="AMO/UI home">
+          <span className="d-brand-mark" aria-hidden="true"><QuarterMark size={26} /></span>
+          <span className="d-brand-name">AMO/UI<br /><span className="amo-micro amo-muted">SYSTEM V.0.1</span></span>
+        </a>
+        <nav className="d-nav amo-label" aria-label="Pages">
+          {PAGES.map((p) => (
+            <a key={p.slug} href={`#/${p.slug}`} aria-current={p === current ? "page" : undefined}>{p.num} {p.title}</a>
+          ))}
+        </nav>
+        <div className="d-controls">
+          <Segmented<ThemeMode>
+            aria-label="Theme"
+            value={prefs.theme}
+            onChange={(theme) => setPrefs((p) => ({ ...p, theme }))}
+            options={[{ value: "auto", label: "Auto" }, { value: "light", label: "Light" }, { value: "dark", label: "Dark" }]}
+          />
+          <Segmented<Accent>
+            aria-label="Accent"
+            value={prefs.accent}
+            onChange={(accent) => setPrefs((p) => ({ ...p, accent }))}
+            options={(["acid", "signal", "cobalt"] as const).map((a) => ({
+              value: a,
+              label: <><i className="d-swatch-dot" data-accent={a} />{a}</>,
+            }))}
+          />
+        </div>
+      </header>
+
+      <main id="main" tabIndex={-1}>
+        <current.Page accent={prefs.accent} setAccent={(accent) => setPrefs((p) => ({ ...p, accent }))} />
+      </main>
+
+      <footer className="d-foot amo-inverse">
+        <Container className="d-foot-inner">
+          <Text variant="display" as="p" className="d-foot-title">AMO/<Hl>UI</Hl></Text>
+          <div className="d-foot-meta amo-micro">
+            <p>A VISUAL STUDY / {current.title.toUpperCase()}</p>
+            <p>MIT LICENSE &nbsp;·&nbsp; <a href="https://amochi.dev">AMOCHI.DEV ↗</a></p>
+          </div>
+        </Container>
+        <Stripes color="var(--amo-accent)" className="d-foot-stripes" />
+        <p className="d-foot-ticker amo-label" aria-hidden="true">
+          {Array.from({ length: 8 }, (_, i) => <span key={i}>AMO SYSTEMS</span>)}
+        </p>
+      </footer>
+    </>
+  );
+}
+
+export interface PageProps {
+  accent: Accent;
+  setAccent: (a: Accent) => void;
+}
+
+/* ---------- shared page chrome ---------- */
+export function PageHero({ index, title, lede, toc, page }: {
+  index: string; title: ReactNode; lede: ReactNode; page: string; toc: [id: string, label: string][];
+}) {
+  return (
+    <section className="d-page-hero">
+      <div>
+        <p className="amo-index">INDEX AMO-UI &nbsp;/&nbsp; {index}</p>
+        <Text variant="display">{title}</Text>
+        <Text variant="lead">{lede}</Text>
+        <nav className="d-toc amo-label" aria-label="On this page">
+          {toc.map(([id, label]) => <a key={id} href={`#/${page}/${id}`}>{label}</a>)}
+        </nav>
+      </div>
+      <div className="d-page-hero__deco" aria-hidden="true">
+        <span className="amo-checker" />
+        <span className="amo-stripes" />
+      </div>
+    </section>
+  );
+}
+
+export function DocBlock({ id, num, title, intro, children }: {
+  id: string; num: string; title: ReactNode; intro: ReactNode; children: ReactNode;
+}) {
+  return (
+    <section className="d-block" id={id} aria-labelledby={`${id}-h`}>
+      <div className="d-block__head">
+        <div>
+          <p className="amo-sec-num">{num}</p>
+          <h2 id={`${id}-h`}>{title}</h2>
+        </div>
+        <p className="amo-body">{intro}</p>
+      </div>
+      {children}
+    </section>
+  );
+}

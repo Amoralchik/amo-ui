@@ -1,38 +1,59 @@
 {
   "name": "amo-ui",
   "version": "0.1.0",
-  "description": "A technical-editorial UI system: huge condensed type, tiny mono metadata, one loud accent. Plain CSS, zero dependencies.",
+  "description": "A technical-editorial React UI library: huge condensed type, tiny mono metadata, one loud accent. TypeScript, zero runtime dependencies.",
   "type": "module",
   "license": "MIT",
   "author": "Vitalii Piven (https://amochi.dev)",
   "homepage": "https://amochi.dev",
-  "style": "dist/amo-ui.css",
-  "main": "dist/amo-ui.css",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./dist/amo-ui.css",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
     "./fonts.css": "./dist/fonts.css",
     "./tokens.json": "./tokens/tokens.json",
-    "./src/*": "./src/*",
-    "./amo-ui.js": "./dist/amo-ui.js"
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
-    "src",
     "tokens"
   ],
   "sideEffects": [
     "*.css"
   ],
   "scripts": {
-    "build": "node scripts/build.mjs",
+    "css": "node scripts/build-css.mjs",
+    "dev": "node scripts/build-css.mjs && vite",
+    "build": "node scripts/clean.mjs && node scripts/build-css.mjs && vite build -c vite.lib.config.ts && tsc -p tsconfig.build.json",
+    "build:docs": "node scripts/build-css.mjs && vite build",
+    "typecheck": "tsc -p tsconfig.json",
     "contrast": "node scripts/contrast.mjs",
-    "check": "node scripts/build.mjs && node scripts/contrast.mjs",
-    "dev": "npx -y http-server@14.1.1 . -p 5318 -c-1 --silent"
+    "check": "npm run typecheck && npm run contrast && npm run build"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "react-dom": ">=19"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
   },
   "keywords": [
-    "css",
-    "design-system",
+    "react",
+    "typescript",
     "ui",
+    "design-system",
+    "css",
     "tokens",
     "swiss",
     "brutalist"

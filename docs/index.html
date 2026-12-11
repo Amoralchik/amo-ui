@@ -3,209 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AMO/UI — Foundations</title>
-  <meta name="description" content="AMO/UI: a technical-editorial UI system. Huge condensed type, tiny mono metadata, one loud accent.">
+  <title>AMO/UI</title>
+  <meta name="description" content="AMO/UI: a technical-editorial React UI library. Huge condensed type, tiny mono metadata, one loud accent.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="../src/css/index.css">
-  <link rel="stylesheet" href="docs.css">
-  <script src="../src/js/amo-ui.js" defer></script>
-  <script src="foundations.js" defer></script>
+  <script>
+    // Apply the saved theme/accent before first paint.
+    try {
+      const s = JSON.parse(localStorage.getItem("amo-docs") || "{}");
+      if (s.theme && s.theme !== "auto") document.documentElement.dataset.theme = s.theme;
+      document.documentElement.dataset.accent = s.accent || "acid";
+    } catch {}
+  </script>
 </head>
 <body>
-  <script src="shell.js"></script>
-
-  <main id="main">
-    <!-- ================= HERO ================= -->
-    <section class="d-hero amo-rail-layout">
-      <aside class="amo-rail d-hero-rail">
-        <dl class="d-meta amo-micro">
-          <div><dt>FIG.</dt><dd>00 / FOUNDATIONS</dd></div>
-          <div><dt>REV.</dt><dd data-rev>2026.12</dd></div>
-          <div><dt>BUILD</dt><dd>0.1.0 // DRAFT</dd></div>
-          <div><dt>DEPS</dt><dd>0</dd></div>
-        </dl>
-        <div class="d-rail-words" aria-hidden="true">
-          <span class="amo-vertical">AMO.SYS</span>
-          <span class="amo-vertical amo-accent-text">UI KIT</span>
-        </div>
-      </aside>
-
-      <div class="d-hero-main">
-        <p class="amo-index">INDEX AMO-UI &nbsp;/&nbsp; ENTRY 000</p>
-        <div class="d-hero-title-wrap">
-          <h1 class="amo-display d-hero-title">AMO/<span class="amo-hl">UI</span></h1>
-          <span class="amo-quarter-mark d-hero-mark" aria-hidden="true"><i></i><i></i></span>
-        </div>
-        <p class="amo-sub d-hero-sub">Huge type. Tiny metadata.<br>One loud accent.</p>
-        <p class="amo-body d-hero-body">
-          A technical-editorial UI system for <b>things that ship</b>: spec-sheet
-          layouts, condensed grotesk headlines, mono labels and hard edges.
-          Plain CSS, <b>zero dependencies</b>, light and dark, three accents.
-        </p>
-
-        <div class="d-stats amo-rule-grid" style="--min:140px">
-          <div class="d-stat"><span class="d-stat-num" data-stat="tokens">—</span><span class="amo-micro amo-muted">Tokens</span></div>
-          <div class="d-stat"><span class="d-stat-num">03</span><span class="amo-micro amo-muted">Accents</span></div>
-          <div class="d-stat"><span class="d-stat-num">02</span><span class="amo-micro amo-muted">Themes</span></div>
-          <div class="d-stat"><span class="d-stat-num">00</span><span class="amo-micro amo-muted">Dependencies</span></div>
-        </div>
-      </div>
-
-      <div class="d-hero-deco" aria-hidden="true">
-        <span class="amo-checker d-deco-checker"></span>
-        <span class="amo-stripes d-deco-stripes"></span>
-        <span class="amo-dots d-deco-dots"></span>
-        <p class="amo-micro d-deco-cap">SEVERED FROM THE TEMPLATE.<br>ANCHORED TO THE GRID.</p>
-      </div>
-    </section>
-
-    <div class="d-marquee amo-inverse" aria-hidden="true">
-      <div class="d-marquee-track amo-label">
-        <span>AMO SYSTEMS</span><i>✕</i><span>FOUNDATIONS</span><i>✕</i><span>COLOR</span><i>✕</i><span>TYPE</span><i>✕</i><span>SPACE</span><i>✕</i><span>PATTERNS</span><i>✕</i>
-        <span>AMO SYSTEMS</span><i>✕</i><span>FOUNDATIONS</span><i>✕</i><span>COLOR</span><i>✕</i><span>TYPE</span><i>✕</i><span>SPACE</span><i>✕</i><span>PATTERNS</span><i>✕</i>
-      </div>
-    </div>
-
-    <!-- ================= 01 COLOR ================= -->
-    <section class="amo-section amo-container" id="color" aria-labelledby="color-title">
-      <header class="amo-sec-head amo-sec-head--split">
-        <div class="amo-stack" style="--gap:16px">
-          <p class="amo-sec-num">01 / Color</p>
-          <h2 class="amo-sec-title" id="color-title">Paper, ink,<br>one accent.</h2>
-        </div>
-        <p class="amo-sec-lede">
-          Neutrals carry the page. The accent is a <b>fill</b>, never a tint, and
-          only one is live per view. Every value is a <code>light-dark()</code> pair,
-          so a subtree flips with <code>color-scheme</code>. Ratios below are measured live.
-        </p>
-      </header>
-
-      <h3 class="amo-label d-subhead">A / Neutrals</h3>
-      <div class="amo-rule-grid d-swatches" style="--min:200px" data-swatches></div>
-
-      <h3 class="amo-label d-subhead">B / Accent presets <span class="amo-muted">— [data-accent]</span></h3>
-      <div class="amo-grid d-accents" style="--cols:3" data-accents></div>
-
-      <h3 class="amo-label d-subhead">C / Inverse subtree <span class="amo-muted">— .amo-inverse</span></h3>
-      <div class="amo-inverse d-inverse-demo">
-        <p class="amo-index">PANEL / INVERSE</p>
-        <p class="amo-h3">Same tokens, dark scheme.</p>
-        <p class="amo-body">Nothing in here is restyled. <code>.amo-inverse</code> sets <code>color-scheme: dark</code> and every token resolves its dark half.</p>
-        <p class="amo-label amo-prompt">Status: <span class="amo-accent-text">stable</span></p>
-      </div>
-    </section>
-
-    <!-- ================= 02 TYPE ================= -->
-    <section class="amo-section amo-container" id="type" aria-labelledby="type-title">
-      <header class="amo-sec-head amo-sec-head--split">
-        <div class="amo-stack" style="--gap:16px">
-          <p class="amo-sec-num">02 / Type</p>
-          <h2 class="amo-sec-title" id="type-title">Two<br>voices.</h2>
-        </div>
-        <p class="amo-sec-lede">
-          <b>Loud:</b> Archivo 800–900, slightly condensed, tight leading, negative tracking.
-          <b>Quiet:</b> JetBrains Mono at 11–12px, uppercase, tracked. Sizes are fluid —
-          resize the window and watch the px column.
-        </p>
-      </header>
-
-      <div class="d-specimen" data-specimen>
-        <div class="d-spec-row"><div class="d-spec-meta amo-micro" data-for="display"></div><p class="amo-display">Override</p></div>
-        <div class="d-spec-row"><div class="d-spec-meta amo-micro" data-for="h1"></div><p class="amo-h1">Neural Grid</p></div>
-        <div class="d-spec-row"><div class="d-spec-meta amo-micro" data-for="h2"></div><p class="amo-h2">Operating outside the perimeter</p></div>
-        <div class="d-spec-row"><div class="d-spec-meta amo-micro" data-for="h3"></div><p class="amo-h3">Zero latency between intent and execution</p></div>
-        <div class="d-spec-row"><div class="d-spec-meta amo-micro" data-for="h4"></div><p class="amo-h4">The architecture of autonomy</p></div>
-        <div class="d-spec-row"><div class="d-spec-meta amo-micro" data-for="sub"></div><p class="amo-sub">Severed from the cloud. Anchored to the hardware.</p></div>
-        <div class="d-spec-row"><div class="d-spec-meta amo-micro" data-for="lead"></div><p class="amo-lead">The perimeter is the defining feature of the system. Inside it, the rules are local and every decision is visible.</p></div>
-        <div class="d-spec-row"><div class="d-spec-meta amo-micro" data-for="body"></div><p class="amo-body">By removing the uplink we eliminate external vulnerabilities. Data is processed on proprietary silicon, encrypted at the hardware level and stored within a zero-trust perimeter. <b>Bold carries full ink.</b></p></div>
-        <div class="d-spec-row"><div class="d-spec-meta amo-micro" data-for="label"></div><p class="amo-label">Kernel: ARC-10.8842-generic // build 10.0.4-LTS</p></div>
-        <div class="d-spec-row"><div class="d-spec-meta amo-micro" data-for="micro"></div><p class="amo-micro">Date: 20XX &nbsp; Time: 18:30 &nbsp; ID: OFF-GRID &nbsp; Mode: standalone</p></div>
-      </div>
-
-      <h3 class="amo-label d-subhead">Width axis <span class="amo-muted">— Archivo wdth 62–125</span></h3>
-      <div class="d-axis amo-rule">
-        <p class="d-axis-word" data-axis-word>TYPHOON</p>
-        <div class="d-axis-controls amo-label">
-          <label>wdth <output data-out="wdth">96</output><input type="range" min="62" max="125" value="96" data-axis="wdth"></label>
-          <label>wght <output data-out="wght">900</output><input type="range" min="100" max="900" step="10" value="900" data-axis="wght"></label>
-        </div>
-      </div>
-
-      <h3 class="amo-label d-subhead">Emphasis</h3>
-      <div class="amo-cluster d-emph" style="--gap:32px">
-        <p class="amo-h2">Total <span class="amo-hl">neural</span> dominance</p>
-        <p class="amo-h4">Value marked <span class="amo-mark">0.001ms</span> latency</p>
-        <p class="amo-label amo-prompt">Override capacity: 100%</p>
-      </div>
-    </section>
-
-    <!-- ================= 03 SPACE ================= -->
-    <section class="amo-section amo-container" id="space" aria-labelledby="space-title">
-      <header class="amo-sec-head amo-sec-head--split">
-        <div class="amo-stack" style="--gap:16px">
-          <p class="amo-sec-num">03 / Space &amp; shape</p>
-          <h2 class="amo-sec-title" id="space-title">Hard<br>edges.</h2>
-        </div>
-        <p class="amo-sec-lede">
-          A 4px spacing base. <b>Radius is zero</b> — the only curves are quarter-circles and arcs.
-          Elevation is a hard offset shadow, never blur. Hover the card.
-        </p>
-      </header>
-
-      <div class="amo-grid d-space-grid" style="--cols:12">
-        <div class="amo-span" style="--span:7">
-          <h3 class="amo-label d-subhead d-subhead--flush">Spacing scale</h3>
-          <div class="d-space" data-space></div>
-        </div>
-        <div class="amo-span amo-stack" style="--span:5; --gap:40px">
-          <div>
-            <h3 class="amo-label d-subhead d-subhead--flush">Rules</h3>
-            <div class="amo-stack" style="--gap:18px">
-              <div class="d-rule-demo"><span style="border-top:var(--amo-border-hair) solid var(--amo-ink)"></span><code>--amo-border-hair</code> 1px</div>
-              <div class="d-rule-demo"><span style="border-top:var(--amo-border-rule) solid var(--amo-ink)"></span><code>--amo-border-rule</code> 2px</div>
-              <div class="d-rule-demo"><span style="border-top:var(--amo-border-heavy) solid var(--amo-ink)"></span><code>--amo-border-heavy</code> 3px</div>
-            </div>
-          </div>
-          <div>
-            <h3 class="amo-label d-subhead d-subhead--flush">Elevation</h3>
-            <a class="d-lift-card amo-rule-strong amo-lift" href="#space">
-              <span class="amo-index">ENTRY 054</span>
-              <span class="amo-h3">TRS-933</span>
-              <span class="amo-micro amo-muted">.amo-lift → var(--amo-shadow-hard)</span>
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= 04 PATTERNS ================= -->
-    <section class="amo-section amo-container" id="patterns" aria-labelledby="patterns-title">
-      <header class="amo-sec-head amo-sec-head--split">
-        <div class="amo-stack" style="--gap:16px">
-          <p class="amo-sec-num">04 / Patterns</p>
-          <h2 class="amo-sec-title" id="patterns-title">Texture<br>as signal.</h2>
-        </div>
-        <p class="amo-sec-lede">
-          Pure-CSS fills, sized like any block. Tune with <code>--pattern-color</code>,
-          <code>--pattern-size</code> and <code>--pattern-weight</code>. Always decorative:
-          mark them <code>aria-hidden</code>.
-        </p>
-      </header>
-
-      <div class="amo-rule-grid d-patterns" style="--min:220px">
-        <figure><span class="amo-checker" aria-hidden="true"></span><figcaption class="amo-micro">.amo-checker</figcaption></figure>
-        <figure><span class="amo-stripes" aria-hidden="true"></span><figcaption class="amo-micro">.amo-stripes</figcaption></figure>
-        <figure><span class="amo-stripes" style="--pattern-color:var(--amo-accent)" aria-hidden="true"></span><figcaption class="amo-micro">.amo-stripes + accent</figcaption></figure>
-        <figure><span class="amo-hatch" aria-hidden="true"></span><figcaption class="amo-micro">.amo-hatch</figcaption></figure>
-        <figure><span class="amo-dots" aria-hidden="true"></span><figcaption class="amo-micro">.amo-dots</figcaption></figure>
-        <figure><span class="amo-dots" style="--pattern-color:var(--amo-accent-text);--pattern-size:14px;--pattern-weight:1.6px" aria-hidden="true"></span><figcaption class="amo-micro">.amo-dots (fine)</figcaption></figure>
-        <figure><span class="amo-grid-paper" aria-hidden="true"></span><figcaption class="amo-micro">.amo-grid-paper</figcaption></figure>
-        <figure class="d-pattern-center"><span class="amo-quarter-mark" style="--size:96px" aria-hidden="true"><i></i><i></i></span><figcaption class="amo-micro">.amo-quarter-mark</figcaption></figure>
-      </div>
-    </section>
-  </main>
-
+  <div id="root"></div>
+  <script type="module" src="./src/main.tsx"></script>
 </body>
 </html>

@@ -1,0 +1,162 @@
+import { createElement, type ComponentPropsWithRef, type CSSProperties, type ReactNode } from "react";
+import { cx, px, space, vars, type BlockTag, type Length, type Space } from "../utils";
+
+type BoxProps = ComponentPropsWithRef<"div"> & { as?: BlockTag };
+
+/* ---------------- Container ---------------- */
+/** Centered, max-width wrapper with the fluid gutter. */
+export function Container({ as = "div", className, ...rest }: BoxProps) {
+  return createElement(as, { className: cx("amo-container", className), ...rest });
+}
+
+/* ---------------- Grid ---------------- */
+export interface GridProps extends BoxProps {
+  /** Columns at full width. Default 12. */
+  cols?: number;
+  /** Columns below 760px. Default 1. */
+  colsSm?: number;
+  gap?: Space;
+}
+/** Explicit column grid. Children use <GridSpan span={n}>. */
+export function Grid({ as = "div", cols, colsSm, gap, className, style, ...rest }: GridProps) {
+  return createElement(as, {
+    className: cx("amo-grid", className),
+    style: vars(style, { "--cols": cols, "--cols-sm": colsSm, "--gap": space(gap) }),
+    ...rest,
+  });
+}
+
+export interface GridSpanProps extends BoxProps {
+  span?: number;
+  /** Span below 760px. Defaults to full width. */
+  spanSm?: number;
+  full?: boolean;
+}
+export function GridSpan({ as = "div", span, spanSm, full, className, style, ...rest }: GridSpanProps) {
+  return createElement(as, {
+    className: cx(full ? "amo-span-full" : "amo-span", className),
+    style: vars(style, { "--span": span, "--span-sm": spanSm }),
+    ...rest,
+  });
+}
+
+export interface AutoGridProps extends BoxProps {
+  /** Minimum item width before wrapping. Default 240px. */
+  min?: Length;
+  gap?: Space;
+  /** Separate cells with 1px rules instead of gaps, like a spec table. */
+  ruled?: boolean;
+}
+/** Responsive auto-fill grid. */
+export function AutoGrid({ as = "div", min, gap, ruled, className, style, ...rest }: AutoGridProps) {
+  return createElement(as, {
+    className: cx(ruled ? "amo-rule-grid" : "amo-auto-grid", className),
+    style: vars(style, { "--min": px(min), "--gap": ruled ? undefined : space(gap) }),
+    ...rest,
+  });
+}
+
+/* ---------------- Flow ---------------- */
+export interface FlowProps extends BoxProps { gap?: Space }
+
+/** Vertical flow with a consistent gap. */
+export function Stack({ as = "div", gap, className, style, ...rest }: FlowProps) {
+  return createElement(as, { className: cx("amo-stack", className), style: vars(style, { "--gap": space(gap) }), ...rest });
+}
+/** Horizontal, wrapping row of items. */
+export function Cluster({ as = "div", gap, className, style, ...rest }: FlowProps) {
+  return createElement(as, { className: cx("amo-cluster", className), style: vars(style, { "--gap": space(gap) }), ...rest });
+}
+export interface SplitProps extends FlowProps { align?: "start" | "center" | "end" | "baseline" | "stretch" }
+/** Items pushed to opposite ends. */
+export function Split({ as = "div", gap, align, className, style, ...rest }: SplitProps) {
+  return createElement(as, {
+    className: cx("amo-split", className),
+    style: vars(style, { "--gap": space(gap), "--align": align }),
+    ...rest,
+  });
+}
+
+/* ---------------- Rail layout ---------------- */
+export interface RailLayoutProps extends BoxProps {
+  /** Content of the left meta rail. */
+  rail: ReactNode;
+  railProps?: ComponentPropsWithRef<"aside">;
+}
+/** Meta rail on the left, content on the right. Stacks below 760px. */
+export function RailLayout({ as = "div", rail, railProps, className, children, ...rest }: RailLayoutProps) {
+  return createElement(
+    as,
+    { className: cx("amo-rail-layout", className), ...rest },
+    <aside {...railProps} className={cx("amo-rail", railProps?.className)}>{rail}</aside>,
+    <div>{children}</div>,
+  );
+}
+
+/* ---------------- Section ---------------- */
+export function Section({ as = "section", className, ...rest }: BoxProps) {
+  return createElement(as, { className: cx("amo-section", className), ...rest });
+}
+
+export interface SectionHeadProps extends Omit<ComponentPropsWithRef<"header">, "title"> {
+  /** "01 / Selected entries" */
+  num?: ReactNode;
+  title: ReactNode;
+  lede?: ReactNode;
+  /** Title left, lede right. */
+  split?: boolean;
+  /** Heading level for the title. Default 2. */
+  level?: 1 | 2 | 3;
+  titleId?: string;
+}
+/** Numbered section header: mono index, giant title, lede. */
+export function SectionHead({ num, title, lede, split, level = 2, titleId, className, ...rest }: SectionHeadProps) {
+  const H = `h${level}` as const;
+  const titleBlock = (
+    <>
+      {num != null && <p className="amo-sec-num">{num}</p>}
+      <H className="amo-sec-title" id={titleId}>{title}</H>
+    </>
+  );
+  return (
+    <header className={cx("amo-sec-head", split && "amo-sec-head--split", className)} {...rest}>
+      {split ? <div className="amo-stack" style={{ "--gap": "16px" } as CSSProperties}>{titleBlock}</div> : titleBlock}
+      {lede != null && <p className="amo-sec-lede">{lede}</p>}
+    </header>
+  );
+}
+
+/* ---------------- Surfaces ---------------- */
+export interface SurfaceProps extends BoxProps {
+  tone?: "paper" | "paper-2" | "paper-3" | "accent" | "inverse";
+  /** 1px hairline or 2px strong border. */
+  rule?: boolean | "strong";
+  /** Hard offset shadow. */
+  shadow?: boolean | "lg";
+  /** Lift onto the shadow on hover. */
+  lift?: boolean;
+}
+/** A plain block with background, border and shadow options. */
+export function Surface({ as = "div", tone = "paper", rule, shadow, lift, className, ...rest }: SurfaceProps) {
+  return createElement(as, {
+    className: cx(
+      tone === "paper" && "amo-surface",
+      tone === "paper-2" && "amo-surface-2",
+      tone === "paper-3" && "amo-surface-3",
+      tone === "accent" && "amo-accent-block",
+      tone === "inverse" && "amo-inverse",
+      rule === true && "amo-rule",
+      rule === "strong" && "amo-rule-strong",
+      shadow === true && "amo-shadow",
+      shadow === "lg" && "amo-shadow-lg",
+      lift && "amo-lift",
+      className,
+    ),
+    ...rest,
+  });
+}
+
+/** Rotated side text for poster rails. Reads bottom-to-top by default. */
+export function VerticalText({ down, className, ...rest }: ComponentPropsWithRef<"span"> & { down?: boolean }) {
+  return <span className={cx(down ? "amo-vertical--down" : "amo-vertical", className)} {...rest} />;
+}

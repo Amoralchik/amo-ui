@@ -2,6 +2,18 @@
 
 ## 0.1.0 — unreleased
 
+### React + TypeScript
+- AMO/UI is now a **TypeScript React library** (peer `react >= 19`, no runtime dependencies). The CSS stays the styling layer; components are typed wrappers over `amo-*` classes.
+- Layout: `Container`, `Grid`/`GridSpan`, `AutoGrid` (incl. ruled), `Stack`, `Cluster`, `Split`, `RailLayout`, `Section`, `SectionHead`, `Surface`, `VerticalText`.
+- Theming: `<Theme theme accent inverse>` for subtrees, `useRootTheme()` for the document.
+- Type: `Text` (all variants), `Heading` (semantic level ≠ visual size), `Hl`, `Mark`.
+- Patterns: `Checker`, `Stripes`, `Hatch`, `Dots`, `GridPaper`, `QuarterMark`, `Block`.
+- Primitives: `Button` (renders `<a>` with `href`), `IconButton` (required `label`), `ButtonGroup`, `Link` (auto ↗ + rel for `target="_blank"`), `Tag`, `Dot`, `Status`, `Meta`, `KeyValue`, `Kbd`, `Divider`.
+- Forms: `Field` auto-wires id / aria-describedby / aria-invalid into `Input`, `Textarea`, `Select`, `Range`; plus `Fieldset`, `InputGroup`, `InputAddon`, `Checkbox` (`indeterminate` prop), `Radio`, `Switch`, `Range` (accent fill in every browser, no script), generic typed `Segmented<V>`.
+- Package: ESM `dist/index.js` + `.d.ts`, `amo-ui/styles.css`, `amo-ui/fonts.css`, `amo-ui/tokens.json`.
+- Removed the vanilla `amo-ui.js` (the React `Range` handles its fill).
+- Docs rebuilt as a Vite + React app; each demo is a real `.tsx` file shown as copyable source.
+
 ### Components — group 1
 - **Button**: `.amo-btn` with `--accent`, `--ink`, `--ghost`, `--danger`; `--sm`, `--lg`, `--block`; disabled (hatched), `aria-busy` (blinking cursor); `.amo-btn-group`; `.amo-icon-btn` (+ `--round`).
 - **Primitives**: `.amo-link` (`--arrow` →, `--ext` ↗, `--quiet`, `--accent`), `.amo-tag`, `.amo-dot` status LEDs, `.amo-meta` separator lines, `.amo-kv` spec lists, `.amo-kbd`, `.amo-divider` (`--strong`, `--label`, `--stripes`).

@@ -1,33 +1,46 @@
 # AMO/UI
 
-A technical-editorial UI system. **Huge type. Tiny metadata. One loud accent.**
-It uses plain CSS with zero dependencies, supports light and dark, and ships three accents.
+A technical-editorial **React UI library**. Huge type. Tiny metadata. One loud accent.
+It's written in TypeScript with zero runtime dependencies (React is a peer). It supports light and dark and ships three accents.
 
 > Status: **0.1 — foundations, primitives and forms.** Containers, navigation, feedback and data come next (see [PROMPT.md](PROMPT.md)).
 
-## Use it
+## Install & use
 
-```html
-<!-- fonts (optional, or self-host Archivo + JetBrains Mono) -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="dist/amo-ui.css">
-<script src="dist/amo-ui.js" defer></script> <!-- optional polish -->
-
-<html data-accent="signal" data-theme="dark"> <!-- both optional -->
+```sh
+npm i amo-ui        # peer: react >= 19
 ```
 
-There's no build step for consumers. During development you can link `src/css/index.css` directly.
+```tsx
+import "amo-ui/styles.css";
+import "amo-ui/fonts.css"; // optional: Archivo + JetBrains Mono from Google Fonts
+import { Button, Field, Input, Theme } from "amo-ui";
+
+export function Example() {
+  return (
+    <Theme accent="signal">
+      <Field label="Call sign" hint="3–12 characters">
+        <Input placeholder="TRS-933" />
+      </Field>
+      <Button variant="accent" arrow>Deploy</Button>
+    </Theme>
+  );
+}
+```
+
+The CSS works on its own too. Every component is a thin typed wrapper over `amo-*` classes, so plain HTML can use `amo-ui/styles.css` directly.
 
 ## Theming
 
-| Attribute / class | Effect | Scope |
-|---|---|---|
-| *(nothing)* | Follows the OS light/dark setting | — |
-| `data-theme="light"` / `"dark"` | Forces a scheme | that element and its subtree |
-| `class="amo-inverse"` | A dark panel inside a light page (or the reverse) | subtree |
-| `data-accent="acid"` / `"signal"` / `"cobalt"` | Swaps the accent | subtree |
+| API | Effect |
+|---|---|
+| *(nothing)* | Follows the OS light/dark setting |
+| `useRootTheme(theme, accent)` | Sets `data-theme` / `data-accent` on `<html>` for the whole app |
+| `<Theme theme="dark">` | Forces a scheme on a subtree |
+| `<Theme inverse>` | A dark panel inside a light page |
+| `<Theme accent="acid" \| "signal" \| "cobalt">` | Swaps the accent for a subtree |
 
-Every theme color is a `light-dark()` pair, so the scheme flips per subtree and needs no duplicate rules.
+Every theme color is a `light-dark()` pair, so scopes nest without duplicate rules.
 
 Accent tokens:
 
@@ -38,24 +51,36 @@ Accent tokens:
 | `--amo-accent-text` | Accent used as text on paper (AA-safe in each theme) |
 | `--amo-focus` | Focus ring |
 
+## Components (0.1)
+
+| Group | Components |
+|---|---|
+| **Layout** | `Container` `Grid` `GridSpan` `AutoGrid` `Stack` `Cluster` `Split` `RailLayout` `Section` `SectionHead` `Surface` `VerticalText` `Theme` |
+| **Type** | `Text` (display → micro) `Heading` `Hl` `Mark` |
+| **Patterns** | `Checker` `Stripes` `Hatch` `Dots` `GridPaper` `QuarterMark` `Block` |
+| **Primitives** | `Button` `IconButton` `ButtonGroup` `Link` `Tag` `Dot` `Status` `Meta` `KeyValue` `Kbd` `Divider` |
+| **Forms** | `Field` `Fieldset` `Input` `InputGroup` `InputAddon` `Textarea` `Select` `Checkbox` `Radio` `Switch` `Range` `Segmented` |
+
+`Field` wires its label, hint and error to the control inside it: `id`, `aria-describedby` and `aria-invalid` are set for you.
+
 ## Develop
 
 ```sh
-npm run build      # tokens.json → src/css/tokens.css, src/css/* → dist/amo-ui.css
+npm run dev        # docs site on :5318 (Vite, imports the library source)
+npm run typecheck  # tsc over src + docs
 npm run contrast   # WCAG check for every theme × accent pair (exits 1 on failure)
-npm run dev        # serve on :5318, then open /docs/
+npm run build      # dist/: index.js, .d.ts, styles.css, fonts.css
 ```
 
-Edit `tokens/tokens.json`, never `src/css/tokens.css` (it is generated).
-
-## Layout of the repo
+To change a token, edit `tokens/tokens.json`. `src/styles/tokens.css` is generated from it.
 
 ```
-tokens/tokens.json   single source of truth
-src/css/             tokens (generated), reset, type, layout, patterns, utilities
-dist/                bundled amo-ui.css + fonts.css
-docs/                the docs site (foundations page for now)
-scripts/             build + contrast check, no dependencies
+tokens/tokens.json      single source of truth
+src/styles/             tokens (generated), reset, type, layout, patterns, components/*.css
+src/components/         React components (.tsx)
+src/index.ts            public API
+docs/                   docs site; every demo in docs/src/examples is rendered and shown as source
+scripts/                css build, contrast check
 ```
 
 ## Rules of the system
@@ -64,6 +89,6 @@ scripts/             build + contrast check, no dependencies
 - Elevation is a **hard offset shadow**, never blur.
 - **One accent per view.** It's a fill, never a tint.
 - Headlines use Archivo 800–900, slightly condensed, with tight leading. Metadata uses JetBrains Mono at 11–12px, uppercase.
-- Patterns are decorative, so mark them `aria-hidden="true"`.
+- Patterns are decorative and render `aria-hidden`.
 
 MIT © Vitalii Piven — [amochi.dev](https://amochi.dev)

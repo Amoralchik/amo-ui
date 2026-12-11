@@ -1,6 +1,6 @@
 /* ============================================================
    AMO/UI tokens — GENERATED from tokens/tokens.json.
-   Do not edit by hand: run `npm run build`.
+   Do not edit by hand: run `npm run css`.
    Theme colors use light-dark(): they follow the nearest
    color-scheme, so [data-theme] and .amo-inverse work on any subtree.
    ============================================================ */

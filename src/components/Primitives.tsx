@@ -1,0 +1,145 @@
+import { Children, Fragment, isValidElement, type ComponentPropsWithRef, type CSSProperties, type ReactNode } from "react";
+import { cx, space, vars, type Space } from "../utils";
+
+/* ---------------- Link ---------------- */
+export interface LinkProps extends ComponentPropsWithRef<"a"> {
+  /** `arrow` → stays on the site, `ext` ↗ leaves it. Default: `ext` when target="_blank", else plain. */
+  kind?: "plain" | "arrow" | "ext";
+  /** No underline until hover. */
+  quiet?: boolean;
+  /** Accent-colored text (AA-safe). */
+  accent?: boolean;
+}
+
+/** Underlined link. External links (`target="_blank"`) get ↗ and rel="noopener noreferrer". */
+export function Link({ kind, quiet, accent, className, target, rel, ...rest }: LinkProps) {
+  const external = target === "_blank";
+  const k = kind ?? (external ? "ext" : "plain");
+  return (
+    <a
+      target={target}
+      rel={rel ?? (external ? "noopener noreferrer" : undefined)}
+      className={cx("amo-link", k !== "plain" && `amo-link--${k}`, quiet && "amo-link--quiet", accent && "amo-link--accent", className)}
+      {...rest}
+    />
+  );
+}
+
+/* ---------------- Tag & Dot ---------------- */
+export type Tone = "default" | "accent" | "ink" | "ok" | "fault";
+
+export interface TagProps extends ComponentPropsWithRef<"span"> {
+  tone?: Tone;
+  size?: "md" | "lg";
+  /** Leading status dot. */
+  dot?: boolean;
+}
+/** Mono label in a hairline box: categories, versions, states. */
+export function Tag({ tone = "default", size = "md", dot, className, children, ...rest }: TagProps) {
+  return (
+    <span className={cx("amo-tag", tone !== "default" && `amo-tag--${tone}`, size === "lg" && "amo-tag--lg", className)} {...rest}>
+      {dot && <span className="amo-dot" aria-hidden="true" />}
+      {children}
+    </span>
+  );
+}
+
+export interface DotProps extends ComponentPropsWithRef<"span"> {
+  tone?: Exclude<Tone, "ink">;
+  /** Stepped blink, for "in progress". */
+  live?: boolean;
+}
+/** Square status "LED". Decorative: pair it with a text label. */
+export function Dot({ tone = "default", live, className, ...rest }: DotProps) {
+  return <span aria-hidden="true" className={cx("amo-dot", tone !== "default" && `amo-dot--${tone}`, live && "amo-dot--live", className)} {...rest} />;
+}
+
+export interface StatusProps extends ComponentPropsWithRef<"span"> {
+  tone?: DotProps["tone"];
+  live?: boolean;
+}
+/** Dot + mono label: "● ONLINE". */
+export function Status({ tone, live, className, children, style, ...rest }: StatusProps) {
+  return (
+    <span className={cx("amo-label amo-cluster", className)} style={vars(style, { "--gap": "8px" })} {...rest}>
+      <Dot tone={tone} live={live} />
+      {children}
+    </span>
+  );
+}
+
+/* ---------------- Meta line ---------------- */
+export interface MetaProps extends ComponentPropsWithRef<"p"> {
+  /** Separator between items. */
+  sep?: "dot" | "slash" | "rule";
+  /** Items; alternatively pass children (each child becomes an item). */
+  items?: ReactNode[];
+}
+/** "DISCORD BOT · TYPESCRIPT · POSTGRESQL" */
+export function Meta({ sep = "dot", items, className, children, ...rest }: MetaProps) {
+  const list = items ?? Children.toArray(children);
+  return (
+    <p className={cx("amo-meta", sep === "slash" && "amo-meta--slash", sep === "rule" && "amo-meta--rule", className)} {...rest}>
+      {list.map((item, i) => (isValidElement(item) && item.type === "span" ? item : <span key={i}>{item}</span>))}
+    </p>
+  );
+}
+
+/* ---------------- Key / value ---------------- */
+export interface KeyValueProps extends ComponentPropsWithRef<"dl"> {
+  items: ReadonlyArray<readonly [ReactNode, ReactNode]> | Record<string, ReactNode>;
+  /** "> KEY:" prompt markers. */
+  prompt?: boolean;
+  /** Key above value instead of side by side. */
+  stack?: boolean;
+}
+/** Mono spec list: DATE / TIME / ID / MODE. */
+export function KeyValue({ items, prompt, stack, className, ...rest }: KeyValueProps) {
+  const rows = Array.isArray(items) ? items : Object.entries(items);
+  return (
+    <dl className={cx("amo-kv", prompt && "amo-kv--prompt", stack && "amo-kv--stack", className)} {...rest}>
+      {rows.map(([k, v], i) => (
+        <Fragment key={i}>
+          <dt>{k}</dt>
+          <dd>{v}</dd>
+        </Fragment>
+      ))}
+    </dl>
+  );
+}
+
+/* ---------------- Kbd ---------------- */
+/** Keycap. */
+export function Kbd({ className, ...rest }: ComponentPropsWithRef<"kbd">) {
+  return <kbd className={cx("amo-kbd", className)} {...rest} />;
+}
+
+/* ---------------- Divider ---------------- */
+export interface DividerProps extends Omit<ComponentPropsWithRef<"div">, "children"> {
+  variant?: "hair" | "strong" | "stripes";
+  /** Text in the rule: "SEC. 04 / TOPOLOGY". */
+  label?: ReactNode;
+  /** Put the label near the start instead of centered. */
+  labelStart?: boolean;
+  /** Vertical margin. */
+  space?: Space;
+}
+/** Horizontal rule: hairline, strong, labelled or hazard stripes. */
+export function Divider({ variant = "hair", label, labelStart, space: s, className, style, ...rest }: DividerProps) {
+  const st = vars(style, { "--space": space(s) }) as CSSProperties | undefined;
+  if (label != null) {
+    return (
+      <div role="separator" className={cx("amo-divider amo-divider--label", labelStart && "amo-divider--start", className)} style={st} {...rest}>
+        <span>{label}</span>
+      </div>
+    );
+  }
+  return (
+    <div
+      role="separator"
+      className={cx("amo-divider", variant === "strong" && "amo-divider--strong", variant === "stripes" && "amo-divider--stripes", className)}
+      style={st}
+      {...rest}
+    />
+  );
+}
