@@ -1,0 +1,119 @@
+import { Container, Hl } from "amo-ui";
+import { DocBlock, PageHero } from "../App";
+import { ApiTable, Demo } from "../Demo";
+
+export function Display() {
+  return (
+    <Container>
+      <PageHero
+        page="display"
+        index="ENTRY 007"
+        title={<>Dis&shy;<Hl>play</Hl></>}
+        lede="The small parts a dashboard is made of: rows, faces, counts, placeholders, empty states and the bits that open and close. Accordion and Collapsible are native <details>, so they work in prerendered pages with no script."
+        toc={[["accordion", "A / Accordion"], ["collapsible", "B / Collapsible"], ["avatar", "C / Avatar"], ["badge", "D / Badge"],
+          ["skeleton", "E / Skeleton"], ["empty", "F / Empty"], ["item", "G / Item"], ["ratio", "H / Aspect ratio"],
+          ["scroll-area", "I / Scroll area"], ["toggle", "J / Toggle & group"]]}
+      />
+
+      <DocBlock id="accordion" num="A / Accordion" title="Accordion"
+        intro={<>A ruled list of questions or sections. <code>type="single"</code> uses the native <code>&lt;details name&gt;</code> group, so opening one closes the rest without JavaScript. Find-in-page opens the matching item.</>}>
+        <Demo name="display/AccordionDemo" layout="block" />
+        <ApiTable rows={[
+          { prop: "items", type: "{ id, title, content, meta?, disabled? }[]", note: "id is also the element id, so #id links work." },
+          { prop: "type", type: '"single" | "multiple"', note: "Default multiple." },
+          { prop: "defaultOpen / onOpenChange", type: "string[] / (id, open) => void", note: "Uncontrolled; you hear about every toggle." },
+          { prop: "numbered", type: "boolean", note: "01, 02… in mono before each title." },
+        ]} />
+      </DocBlock>
+
+      <DocBlock id="collapsible" num="B / Collapsible" title="Collapsible"
+        intro={<>One show-more section. Pass <code>open</code> and <code>onOpenChange</code> to control it.</>}>
+        <Demo name="display/CollapsibleDemo" layout="block" />
+        <ApiTable rows={[
+          { prop: "summary", type: "ReactNode", note: "The row that toggles it." },
+          { prop: "open / defaultOpen / onOpenChange", type: "boolean / (open) => void", note: "Controlled or uncontrolled." },
+        ]} />
+      </DocBlock>
+
+      <DocBlock id="avatar" num="C / Avatar" title="Avatar"
+        intro={<>Square by default, like everything else here. Without an image, or when it fails to load, it shows initials on a colour picked from the name, so the same person always looks the same.</>}>
+        <Demo name="display/AvatarDemo" layout="row" />
+        <ApiTable rows={[
+          { prop: "name", type: "string", note: "Accessible name and initials." },
+          { prop: "src / size / shape", type: 'string / "xs"…"xl" / "square" | "round"', note: "24, 32, 40, 56, 80 px." },
+          { prop: "status", type: '"ok" | "fault" | "accent" | "idle"', note: "Corner square. Decorative: say the status in text too." },
+          { prop: "decorative", type: "boolean", note: "Hide it when the name is printed next to it." },
+          { prop: "AvatarGroup max / label", type: "number / string", note: "Overlapping stack with +N." },
+        ]} />
+      </DocBlock>
+
+      <DocBlock id="badge" num="D / Badge" title="Badge"
+        intro={<>A solid block for counts and one-word markers. For bordered labels and filters, use <code>Tag</code>.</>}>
+        <Demo name="display/BadgeDemo" layout="row" />
+        <ApiTable rows={[
+          { prop: "count / max", type: "number / number", note: "Above max reads \"99+\"." },
+          { prop: "tone", type: '"accent" | "ink" | "ok" | "fault" | "default"', note: "Default accent." },
+          { prop: "dot", type: "boolean", note: "A bare square, no text." },
+        ]} />
+      </DocBlock>
+
+      <DocBlock id="skeleton" num="E / Skeleton" title="Skeleton"
+        intro={<>Hatched placeholders that crawl in steps, not a soft shimmer. They are hidden from screen readers: mark the region <code>aria-busy</code> and keep a text status.</>}>
+        <Demo name="display/SkeletonDemo" layout="block" />
+        <ApiTable rows={[
+          { prop: "shape", type: '"rect" | "text" | "circle"', note: "Default rect, 80px tall." },
+          { prop: "width / height", type: "number | string", note: "Numbers are px." },
+          { prop: "lines", type: "number", note: "For text: several lines, the last one shorter." },
+        ]} />
+      </DocBlock>
+
+      <DocBlock id="empty" num="F / Empty" title="Empty state"
+        intro={<>Say what is missing, why, and what to do next. One primary action at most.</>}>
+        <Demo name="display/EmptyDemo" layout="grid" />
+        <ApiTable rows={[
+          { prop: "title / description", type: "ReactNode", note: "Condensed caps title, plain sentence below." },
+          { prop: "icon / label", type: "ReactNode", note: "Boxed glyph (default ∅) and a mono code line." },
+          { prop: "actions", type: "ReactNode", note: "Buttons." },
+          { prop: "size / framed", type: '"sm" | "md" / boolean', note: "Dashed frame by default." },
+        ]} />
+      </DocBlock>
+
+      <DocBlock id="item" num="G / Item" title="Item"
+        intro={<>The row every list is made of: media, title and description, a mono value, actions. With <code>href</code> the whole row is clickable and the actions still work on their own. <code>ItemGroup</code> puts rows in a ruled list.</>}>
+        <Demo name="display/ItemDemo" layout="block" />
+        <ApiTable rows={[
+          { prop: "media / title / description", type: "ReactNode", note: "Media is usually an Avatar or an icon." },
+          { prop: "meta / actions", type: "ReactNode", note: "Right side. Meta is tabular mono." },
+          { prop: "href / target", type: "string", note: "The title becomes the link; its hit area covers the row." },
+          { prop: "variant / size", type: '"plain" | "outline" | "muted" / "sm" | "md"', note: "Outline and muted stand alone, for settings rows." },
+        ]} />
+      </DocBlock>
+
+      <DocBlock id="ratio" num="H / Aspect ratio" title="Aspect ratio"
+        intro={<>A box that keeps its shape. Images, video, iframes and SVG inside fill it.</>}>
+        <Demo name="display/RatioDemo" layout="block" />
+        <ApiTable rows={[{ prop: "ratio", type: "number", note: "Width / height. Default 16 / 9." }]} />
+      </DocBlock>
+
+      <DocBlock id="scroll-area" num="I / Scroll area" title="Scroll area"
+        intro={<>A named, focusable region, so keyboard users can scroll it. Thin ink scrollbars; a shade appears at an edge only when there is more to see.</>}>
+        <Demo name="display/ScrollDemo" layout="block" />
+        <ApiTable rows={[
+          { prop: "label", type: "string", note: "Required accessible name." },
+          { prop: "maxHeight / orientation", type: 'number | string / "vertical" | "horizontal" | "both"', note: "Edge shades are vertical only." },
+        ]} />
+      </DocBlock>
+
+      <DocBlock id="toggle" num="J / Toggle & group" title="Toggle & toggle group"
+        intro={<>Buttons that stay on (<code>aria-pressed</code>). In a group there is one tab stop and the arrow keys move. <code>single</code> allows none; for a required choice inside a form, use <code>Segmented</code>.</>}>
+        <Demo name="display/ToggleDemo" layout="block" />
+        <ApiTable rows={[
+          { prop: "Toggle pressed / defaultPressed / onPressedChange", type: "boolean / (pressed) => void", note: "Icon-only toggles need aria-label." },
+          { prop: "ToggleGroup type", type: '"single" | "multiple"', note: "value is T | null, or T[]." },
+          { prop: "items / label", type: "{ value, label, aria-label?, disabled? }[] / string", note: "label names the group." },
+          { prop: "value / defaultValue / onValueChange", type: "T | null  or  T[]", note: "Controlled or uncontrolled." },
+        ]} />
+      </DocBlock>
+    </Container>
+  );
+}

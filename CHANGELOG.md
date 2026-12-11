@@ -2,6 +2,12 @@
 
 ## 0.1.0 — unreleased
 
+### Display and disclosure (slice 2)
+- `Accordion` (native `<details>`; `type="single"` uses `<details name>`; numbered; works with no JS) and `Collapsible`.
+- `Avatar` (square or round, initials fallback with a colour picked from the name, status corner) and `AvatarGroup` (+N).
+- `Badge` (solid counts, 99+, dot), `Skeleton` (hatched, stepped crawl), `Empty`, `Item` / `ItemGroup` (whole-row links with working actions), `AspectRatio`, `ScrollArea` (focusable, edge shades), `Toggle` and `ToggleGroup` (single or multiple, roving focus).
+- Docs page 07 / Display. Data and Poster move to 08 and 09.
+
 ### Overlays (slice 1 of the shadcn coverage plan)
 - `place()`: dependency-free floating placement with flip and viewport clamping. Floating parts use the native Popover API (top layer), with their own outside-click and Esc handling.
 - `Popover` (title bar, focus moves in and back), `HoverCard` (opens on hover or focus), `DropdownMenu` and `ContextMenu` (data-driven items: actions, links, checkbox, radio, labels, separators; arrow keys, Home/End, typeahead; Shift+F10 opens the context menu).

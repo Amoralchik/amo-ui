@@ -15,7 +15,7 @@ Slices, in build order. Each ships with docs, examples and a contrast check.
 1. ✓ **Overlays.** One positioning helper on the native Popover API (top layer, light dismiss, Esc),
    then: Popover, Dropdown Menu (keyboard roving, checkbox and radio items), Context Menu,
    Hover Card, Select (custom listbox), Combobox, Sheet / Drawer, Alert Dialog.
-2. **Display and disclosure.** Accordion, Collapsible, Avatar (+ group), Badge, Skeleton, Empty,
+2. ✓ **Display and disclosure.** Accordion, Collapsible, Avatar (+ group), Badge, Skeleton, Empty,
    Item, Aspect Ratio, Scroll Area, Toggle, Toggle Group.
 3. **App shell.** Sidebar (sections, collapse to a rail, sheet on mobile), Page Header, Resizable,
    Navigation Menu, Menubar. The Rem rail is the reference.

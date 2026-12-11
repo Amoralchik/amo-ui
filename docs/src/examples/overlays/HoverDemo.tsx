@@ -2,7 +2,7 @@ import { HoverCard, KeyValue, Link, Stack, Text } from "amo-ui";
 
 export default function HoverDemo() {
   return (
-    <p style={{ margin: 0 }}>
+    <div>
       Most active this week:{" "}
       <HoverCard trigger={<Link href="#/overlays/hover-card">@marisa</Link>}>
         <Stack gap={3}>
@@ -11,6 +11,6 @@ export default function HoverDemo() {
         </Stack>
       </HoverCard>
       , then @kirin and @nao.
-    </p>
+    </div>
   );
 }

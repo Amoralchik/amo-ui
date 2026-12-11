@@ -1,0 +1,293 @@
+/* ============================================================
+   display.css: accordion, collapsible, avatar, badge, skeleton,
+   empty state, item rows, aspect ratio, scroll area, toggles.
+   ============================================================ */
+
+/* ---- accordion ---- */
+.amo-accordion { border-top: var(--amo-border-rule) solid var(--amo-line-strong); counter-reset: none; }
+.amo-accordion__item { border-bottom: var(--amo-border-hair) solid var(--amo-line-strong); }
+.amo-accordion__head {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 18px 2px;
+  list-style: none;
+  cursor: pointer;
+  font-family: var(--amo-font-display);
+  font-size: clamp(18px, 0.6vw + 14px, 22px);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+.amo-accordion__head::-webkit-details-marker { display: none; }
+.amo-accordion__head:hover .amo-accordion__title { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.amo-accordion__head:focus-visible { outline: var(--amo-border-rule) solid var(--amo-focus); outline-offset: 2px; }
+.amo-accordion__num { flex: none; width: 2.6em; font-family: var(--amo-font-mono); font-size: 13px; font-weight: 700; }
+.amo-accordion__title { flex: 1; min-width: 0; }
+.amo-accordion__meta {
+  font-family: var(--amo-font-mono);
+  font-size: var(--amo-fs-micro);
+  font-weight: 500;
+  letter-spacing: var(--amo-tracking-label);
+  text-transform: uppercase;
+  color: var(--amo-ink-3);
+}
+/* Plus that turns into a minus: two bars, the vertical one folds away. */
+.amo-accordion__icon,
+.amo-collapsible__icon { position: relative; flex: none; width: 14px; height: 14px; align-self: center; }
+.amo-accordion__icon::before, .amo-accordion__icon::after,
+.amo-collapsible__icon::before, .amo-collapsible__icon::after {
+  content: "";
+  position: absolute;
+  inset: 6px 0;
+  background: currentColor;
+  transition: rotate var(--amo-motion-base) var(--amo-motion-ease);
+}
+.amo-accordion__icon::after, .amo-collapsible__icon::after { rotate: 90deg; }
+[open] > summary > .amo-accordion__icon::after,
+[open] > summary > .amo-collapsible__icon::after { rotate: 0deg; }
+[open] > .amo-accordion__head { color: var(--amo-ink); }
+[open] > .amo-accordion__head .amo-accordion__num { color: var(--amo-accent-text); }
+.amo-accordion__body { padding: 0 2px 22px; color: var(--amo-ink-2); max-width: 70ch; }
+.amo-accordion--numbered .amo-accordion__body { padding-left: calc(2.6em * 13 / 16 + 16px + 2px); }
+.amo-accordion__body > :first-child { margin-top: 0; }
+.amo-accordion__body > :last-child { margin-bottom: 0; }
+.amo-accordion__item[aria-disabled="true"] > summary { color: var(--amo-ink-3); cursor: not-allowed; }
+@media (prefers-reduced-motion: no-preference) {
+  [open] > .amo-accordion__body, [open] > .amo-collapsible__body { animation: amo-reveal var(--amo-motion-slow) var(--amo-motion-ease); }
+}
+@keyframes amo-reveal { from { opacity: 0; translate: 0 -4px; } }
+
+/* ---- collapsible ---- */
+.amo-collapsible__head {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  list-style: none;
+  cursor: pointer;
+  font-family: var(--amo-font-mono);
+  font-size: var(--amo-fs-label);
+  letter-spacing: var(--amo-tracking-label);
+  text-transform: uppercase;
+}
+.amo-collapsible__head::-webkit-details-marker { display: none; }
+.amo-collapsible__head:hover { color: var(--amo-accent-text); }
+.amo-collapsible__head:focus-visible { outline: var(--amo-border-rule) solid var(--amo-focus); outline-offset: 2px; }
+.amo-collapsible__icon { width: 10px; height: 10px; }
+.amo-collapsible__icon::before, .amo-collapsible__icon::after { inset: 4px 0; }
+.amo-collapsible__body { padding: 8px 0 4px 20px; }
+
+/* ---- avatar ---- */
+.amo-avatar {
+  --avatar: 40px;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--avatar);
+  height: var(--avatar);
+  background: var(--amo-paper-2);
+  color: var(--amo-ink);
+  font-family: var(--amo-font-mono);
+  font-size: calc(var(--avatar) * 0.38);
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: middle;
+  user-select: none;
+}
+.amo-avatar > img { width: 100%; height: 100%; object-fit: cover; }
+.amo-avatar--round, .amo-avatar--round > img { border-radius: 50%; }
+.amo-avatar--ink { background: var(--amo-ink); color: var(--amo-paper); }
+.amo-avatar--accent { background: var(--amo-accent); color: var(--amo-on-accent); }
+.amo-avatar--paper { background: var(--amo-paper); box-shadow: inset 0 0 0 var(--amo-border-hair) var(--amo-line-strong); }
+.amo-avatar--more { background: var(--amo-paper-3); color: var(--amo-ink-2); font-size: calc(var(--avatar) * 0.3); }
+.amo-avatar__status {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: max(8px, calc(var(--avatar) * 0.26));
+  height: max(8px, calc(var(--avatar) * 0.26));
+  border: 2px solid var(--amo-paper);
+  background: var(--amo-ink-3);
+}
+.amo-avatar--round .amo-avatar__status { border-radius: 50%; right: 0; bottom: 0; }
+.amo-avatar__status--ok { background: var(--amo-ok); }
+.amo-avatar__status--fault { background: var(--amo-fault); }
+.amo-avatar__status--accent { background: var(--amo-accent); }
+.amo-avatar-group { display: inline-flex; align-items: center; }
+.amo-avatar-group > .amo-avatar { box-shadow: 0 0 0 2px var(--amo-paper); }
+.amo-avatar-group > .amo-avatar--paper { box-shadow: 0 0 0 2px var(--amo-paper), inset 0 0 0 var(--amo-border-hair) var(--amo-line-strong); }
+.amo-avatar-group > .amo-avatar + .amo-avatar { margin-left: calc(var(--avatar) * -0.22); }
+
+/* ---- badge ---- */
+.amo-badge {
+  --_bg: var(--amo-accent);
+  --_fg: var(--amo-on-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  background: var(--_bg);
+  color: var(--_fg);
+  font-family: var(--amo-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  text-transform: uppercase;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.amo-badge--default { --_bg: var(--amo-paper-3); --_fg: var(--amo-ink); }
+.amo-badge--ink { --_bg: var(--amo-ink); --_fg: var(--amo-paper); }
+.amo-badge--fault { --_bg: var(--amo-fault); --_fg: light-dark(#fff, #0c0c0e); }
+.amo-badge--ok { --_bg: var(--amo-ok); --_fg: light-dark(#fff, #0c0c0e); }
+.amo-badge--dot { min-width: 0; width: 8px; height: 8px; padding: 0; }
+
+/* ---- skeleton ---- */
+.amo-skeleton {
+  display: block;
+  width: 100%;
+  height: 1em;
+  background:
+    repeating-linear-gradient(-45deg, transparent 0 6px, color-mix(in srgb, var(--amo-ink) 5%, transparent) 6px 12px),
+    var(--amo-paper-2);
+  background-size: 34px 34px, auto;
+}
+.amo-skeleton--rect { height: 80px; }
+.amo-skeleton--text { height: 0.9em; margin: 0.35em 0; }
+.amo-skeleton--circle { width: 40px; height: 40px; border-radius: 50%; }
+.amo-skeleton-lines { display: block; }
+@media (prefers-reduced-motion: no-preference) {
+  .amo-skeleton { animation: amo-skeleton 0.9s steps(6) infinite; }
+}
+@keyframes amo-skeleton { to { background-position: 34px 0, 0 0; } }
+
+/* ---- empty state ---- */
+.amo-empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 48px 24px;
+  text-align: center;
+}
+.amo-empty--framed { border: var(--amo-border-hair) dashed var(--amo-ink-3); }
+.amo-empty--sm { gap: 6px; padding: 28px 16px; }
+.amo-empty__icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 6px;
+  border: var(--amo-border-rule) solid var(--amo-line-strong);
+  font-family: var(--amo-font-mono);
+  font-size: 24px;
+}
+.amo-empty--sm .amo-empty__icon { width: 40px; height: 40px; font-size: 18px; margin-bottom: 2px; }
+.amo-empty__label {
+  font-family: var(--amo-font-mono);
+  font-size: var(--amo-fs-micro);
+  letter-spacing: var(--amo-tracking-label);
+  text-transform: uppercase;
+  color: var(--amo-ink-3);
+}
+.amo-empty__title {
+  margin: 0;
+  font-family: var(--amo-font-display);
+  font-size: clamp(22px, 1vw + 16px, 30px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  font-variation-settings: "wdth" var(--amo-wdth-condensed);
+}
+.amo-empty--sm .amo-empty__title { font-size: 18px; }
+.amo-empty__desc { margin: 0; max-width: 46ch; color: var(--amo-ink-2); }
+.amo-empty__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+
+/* ---- item ---- */
+.amo-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 14px 4px;
+}
+.amo-item--sm { gap: 10px; padding: 8px 4px; }
+.amo-item--outline { padding-inline: 16px; border: var(--amo-border-hair) solid var(--amo-line-strong); }
+.amo-item--muted { padding-inline: 16px; background: var(--amo-paper-2); }
+.amo-item__media { display: inline-flex; flex: none; }
+.amo-item__body { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.amo-item__title { font-weight: 600; overflow-wrap: anywhere; }
+.amo-item--sm .amo-item__title { font-size: 14px; }
+.amo-item__title a { color: inherit; text-decoration: none; }
+.amo-item__title a::after { content: ""; position: absolute; inset: 0; }
+.amo-item__title a:focus-visible { outline: none; }
+.amo-item--link:has(.amo-item__title a:focus-visible) { outline: var(--amo-border-rule) solid var(--amo-focus); outline-offset: 2px; }
+.amo-item--link:hover { background: var(--amo-paper-2); }
+.amo-item--link:hover .amo-item__title { text-decoration: underline; text-underline-offset: 3px; }
+.amo-item__desc { font-size: 14px; color: var(--amo-ink-2); overflow-wrap: anywhere; }
+.amo-item--sm .amo-item__desc { font-size: 13px; }
+.amo-item__meta {
+  flex: none;
+  font-family: var(--amo-font-mono);
+  font-size: var(--amo-fs-label);
+  font-variant-numeric: tabular-nums;
+  color: var(--amo-ink-2);
+}
+.amo-item__actions { position: relative; z-index: 1; display: flex; flex: none; gap: 6px; }
+.amo-item-group { margin: 0; padding: 0; list-style: none; border-top: var(--amo-border-hair) solid var(--amo-line-strong); }
+.amo-item-group > li { border-bottom: var(--amo-border-hair) solid var(--amo-line); }
+
+/* ---- aspect ratio ---- */
+.amo-ratio { position: relative; overflow: hidden; }
+.amo-ratio > :is(img, video, iframe, svg, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; }
+
+/* ---- scroll area ---- */
+.amo-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--amo-ink) transparent;
+  overscroll-behavior: contain;
+  /* Scroll shadows: the paper covers sit still with the content, the shades with the box. */
+  background:
+    linear-gradient(var(--amo-paper) 30%, transparent) top / 100% 24px no-repeat local,
+    linear-gradient(transparent, var(--amo-paper) 70%) bottom / 100% 24px no-repeat local,
+    linear-gradient(color-mix(in srgb, var(--amo-ink) 16%, transparent), transparent) top / 100% 10px no-repeat scroll,
+    linear-gradient(transparent, color-mix(in srgb, var(--amo-ink) 16%, transparent)) bottom / 100% 10px no-repeat scroll,
+    var(--amo-paper);
+}
+.amo-scroll--vertical { overflow: hidden auto; }
+.amo-scroll--horizontal { overflow: auto hidden; background: var(--amo-paper); }
+.amo-scroll--both { overflow: auto; background: var(--amo-paper); }
+.amo-scroll:focus-visible { outline: var(--amo-border-rule) solid var(--amo-focus); outline-offset: 2px; }
+
+/* ---- toggle ---- */
+.amo-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  min-width: 40px;
+  padding: 0 12px;
+  border: var(--amo-border-hair) solid var(--amo-line-strong);
+  background: var(--amo-paper);
+  color: var(--amo-ink-2);
+  font-family: var(--amo-font-mono);
+  font-size: var(--amo-fs-micro);
+  letter-spacing: var(--amo-tracking-label);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.amo-toggle--sm { min-height: 32px; min-width: 32px; padding: 0 9px; }
+.amo-toggle:hover:not(:disabled) { background: var(--amo-paper-2); color: var(--amo-ink); }
+.amo-toggle[aria-pressed="true"] { background: var(--amo-ink); color: var(--amo-paper); font-weight: 700; }
+.amo-toggle:focus-visible { outline: var(--amo-border-rule) solid var(--amo-focus); outline-offset: 2px; position: relative; z-index: 1; }
+.amo-toggle:disabled { color: var(--amo-ink-3); cursor: not-allowed; }
+.amo-toggle-group { display: inline-flex; flex-wrap: wrap; }
+.amo-toggle-group > .amo-toggle + .amo-toggle { margin-left: calc(var(--amo-border-hair) * -1); }

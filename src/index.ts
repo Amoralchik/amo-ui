@@ -67,6 +67,14 @@ export type {
   MenuRadioItem, MenuSeparator, MenuLabel, ListOption, SelectMenuProps, ComboboxProps, SheetProps, AlertDialogProps,
   Side, Align,
 } from "./components/Overlay";
+export {
+  Accordion, Collapsible, Avatar, AvatarGroup, Badge, Skeleton, Empty, Item, ItemGroup, AspectRatio, ScrollArea, Toggle, ToggleGroup,
+} from "./components/Display";
+export type {
+  AccordionItem, AccordionProps, CollapsibleProps, AvatarProps, AvatarSize, AvatarGroupProps, BadgeProps, SkeletonProps, EmptyProps,
+  ItemProps, ItemGroupProps, AspectRatioProps, ScrollAreaProps, ToggleProps, ToggleGroupItem, ToggleGroupProps,
+  ToggleGroupSingleProps, ToggleGroupMultipleProps,
+} from "./components/Display";
 export { place } from "./position";
 export type { PlaceOptions, AnchorRect } from "./position";
 
