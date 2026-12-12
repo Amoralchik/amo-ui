@@ -9,7 +9,7 @@ export default function CarouselDemo() {
         <AspectRatio key={name} ratio={16 / 7}>
           <div style={{ position: "relative", height: "100%", border: "1px solid var(--amo-line-strong)" }}>
             <Topo seed={name} style={{ position: "absolute", inset: 0 }} />
-            <strong style={{ position: "absolute", left: 16, bottom: 12, padding: "2px 8px", background: "var(--amo-ink)", color: "var(--amo-paper)" }}>{name}</strong>
+            <strong style={{ position: "absolute", insetInlineStart: 16, bottom: 12, padding: "2px 8px", background: "var(--amo-ink)", color: "var(--amo-paper)" }}>{name}</strong>
           </div>
         </AspectRatio>
       ))}

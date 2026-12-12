@@ -26,7 +26,7 @@
 }
 .amo-datatable__picked .amo-datatable__count { color: var(--amo-ink); font-weight: 700; }
 .amo-datatable__foot { gap: var(--amo-space-3) var(--amo-space-5); margin-top: var(--amo-space-3); }
-.amo-datatable__foot .amo-pagination { margin-left: auto; }
+.amo-datatable__foot .amo-pagination { margin-inline-start: auto; }
 .amo-datatable__size { display: inline-flex; align-items: center; gap: var(--amo-space-2); }
 .amo-datatable__size select { min-height: 36px; padding-block: 6px; font-size: var(--amo-fs-sm); }
 .amo-datatable__none { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--amo-space-3); }
@@ -76,7 +76,7 @@
 .amo-carousel__marks button:hover { background-color: var(--amo-ink); }
 .amo-carousel__marks button[aria-current] { background-color: var(--amo-accent); }
 .amo-carousel__marks button:focus-visible { outline: var(--amo-border-rule) solid var(--amo-focus); outline-offset: -2px; }
-.amo-carousel__nav { display: flex; flex: none; gap: 4px; margin-left: auto; }
+.amo-carousel__nav { display: flex; flex: none; gap: 4px; margin-inline-start: auto; }
 @media (forced-colors: active) {
   .amo-carousel__marks button { forced-color-adjust: none; background-color: GrayText; }
   .amo-carousel__marks button[aria-current] { background-color: Highlight; }

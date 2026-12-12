@@ -15,7 +15,7 @@ export function Shell() {
       />
 
       <DocBlock id="app-shell" num="A / App shell" title="App shell & sidebar"
-        intro={<>Fold the rail with the trigger or <code>Ctrl+B</code>; the choice is remembered. Folded, labels move into tooltips and group headings become rules. Below 900px the same sidebar opens as a left drawer and closes when you follow a link. Pass your router's link through <code>renderLink</code>.</>}>
+        intro={<>Fold the rail with the trigger or <code>Ctrl+B</code>; the choice is remembered. Folded, labels move into tooltips and group headings become rules. Below 900px the same sidebar opens as a drawer and closes when you follow a link. Pass your router's link through <code>renderLink</code>.</>}>
         <Demo name="shell/ShellDemo" layout="block" />
         <ApiTable rows={[
           { prop: "AppShell sidebar / header", type: "ReactNode", note: "Header is sticky; put SidebarTrigger in it." },

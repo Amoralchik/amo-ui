@@ -390,7 +390,7 @@ export function DataTable<T, K extends string = string>({
       </div>
 
       <div className="amo-datatable__foot">
-        <span role="status" className="amo-datatable__count">{skeleton ? "Loading…" : readout}</span>
+        <span role="status" className="amo-datatable__count">{skeleton ? "Loading…" : <bdi>{readout}</bdi>}</span>
         {size !== false && pageSizes.length > 0 && sizes.length > 1 && (
           <span className="amo-datatable__size">
             <label htmlFor={sizeId}>Rows</label>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import {
   ACCENTS, CommandPalette, ToastProvider, Container, Hl, Kbd, QuarterMark, Segmented, Stripes, Text, useCommandPalette, useRootTheme,
   type Accent, type Command, type ThemeMode,
@@ -56,18 +56,20 @@ function useRoute() {
 
 /* ---------- theme state shared with the inline pre-paint script in index.html ---------- */
 const STORE = "amo-docs";
-function readStore(): { theme: ThemeMode; accent: Accent } {
+type Dir = "ltr" | "rtl";
+function readStore(): { theme: ThemeMode; accent: Accent; dir: Dir } {
   try {
     const s = JSON.parse(localStorage.getItem(STORE) ?? "{}");
-    return { theme: s.theme ?? "auto", accent: s.accent ?? "acid" };
+    return { theme: s.theme ?? "auto", accent: s.accent ?? "acid", dir: s.dir === "rtl" ? "rtl" : "ltr" };
   } catch {
-    return { theme: "auto", accent: "acid" };
+    return { theme: "auto", accent: "acid", dir: "ltr" };
   }
 }
 
 export function App() {
   const [prefs, setPrefs] = useState(readStore);
   useRootTheme(prefs.theme, prefs.accent);
+  useLayoutEffect(() => { document.documentElement.dir = prefs.dir; }, [prefs.dir]);
   useEffect(() => localStorage.setItem(STORE, JSON.stringify(prefs)), [prefs]);
 
   const { page } = useRoute();
@@ -102,6 +104,10 @@ export function App() {
       id: `accent-${accent}`, group: "Theme", label: `Accent: ${accent}`, icon: <i className="d-swatch-dot" data-accent={accent} />,
       keywords: ["color"], onSelect: () => setPrefs((p) => ({ ...p, accent })),
     })),
+    ...(["ltr", "rtl"] as const).map((dir) => ({
+      id: `dir-${dir}`, group: "Theme", label: `Direction: ${dir === "ltr" ? "left to right" : "right to left"}`, icon: "⇄", keywords: ["rtl", "ltr", "arabic", "hebrew"],
+      onSelect: () => setPrefs((p) => ({ ...p, dir })),
+    })),
   ], [current, sections]);
 
   return (
@@ -126,6 +132,12 @@ export function App() {
             value={prefs.theme}
             onChange={(theme) => setPrefs((p) => ({ ...p, theme }))}
             options={[{ value: "auto", label: "Auto" }, { value: "light", label: "Light" }, { value: "dark", label: "Dark" }]}
+          />
+          <Segmented<Dir>
+            aria-label="Text direction"
+            value={prefs.dir}
+            onChange={(dir) => setPrefs((p) => ({ ...p, dir }))}
+            options={[{ value: "ltr", label: "LTR" }, { value: "rtl", label: "RTL" }]}
           />
           <Segmented<Accent>
             aria-label="Accent"

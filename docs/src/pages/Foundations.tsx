@@ -5,6 +5,7 @@ import {
 } from "amo-ui";
 import tokens from "../../../tokens/tokens.json";
 import type { PageProps } from "../App";
+import { ApiTable, Demo } from "../Demo";
 
 /* ---------------- color math (live, from computed styles) ---------------- */
 type RGB = [number, number, number];
@@ -163,6 +164,18 @@ export function Foundations({ accent, setAccent }: PageProps) {
             <PatternCell name="<GridPaper />"><GridPaper /></PatternCell>
             <PatternCell name="<QuarterMark size={96} />" center><QuarterMark size={96} /></PatternCell>
           </AutoGrid>
+        </Section>
+
+        <Section id="direction" aria-labelledby="direction-title">
+          <SectionHead split num="05 / Direction" titleId="direction-title" title={<>Both ways<br />round.</>}
+            lede={<>Set <code>dir="rtl"</code> on <code>&lt;html&gt;</code> or any subtree and every component mirrors: layout, arrow keys, popovers, sheets, drags and arrows. Set <code>lang</code> too: Arabic-script text then drops letter tracking and gets taller headings. The LTR / RTL switch in the header turns this whole site.</>} />
+          <Demo name="direction/ArabicDemo" layout="block" />
+          <ApiTable rows={[
+            { prop: "side, position", type: '"start" | "end" | "left" | "right"', note: "start and end follow the direction; left and right never flip. Sheet and toasts default to end." },
+            { prop: ".amo-mirror", type: "class", note: "Flips your own icon or glyph in right-to-left text. The built-in arrows have it. Leave it off checks, clocks and play buttons." },
+            { prop: "--amo-dir", type: "1 | -1", note: "For your own translations and gradients: translate: calc(4px * var(--amo-dir)) 0." },
+            { prop: "Stays left to right", type: "—", note: "Code, keyboard keys, one-time codes, terminals, and the plot area of charts, so time runs the same way everywhere." },
+          ]} />
         </Section>
       </Container>
     </>

@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { createElement, type CSSProperties, type ReactNode } from "react";
 
 export type ClassValue = string | false | null | undefined | 0;
 
@@ -28,6 +28,21 @@ export function vars(style: CSSProperties | undefined, custom: Record<string, st
   const entries = Object.entries(custom).filter(([, v]) => v !== undefined);
   if (!entries.length) return style;
   return { ...Object.fromEntries(entries), ...style } as CSSProperties;
+}
+
+/** Does this element lay out right to left? Reads the computed style, so call it from handlers and effects. */
+export const isRtl = (el: Element): boolean => getComputedStyle(el).direction === "rtl";
+
+/** Isolate plain values, so "+8%" or "−3" keeps its sign in front inside right-to-left text. */
+export const isolate = (v: ReactNode): ReactNode => (typeof v === "string" || typeof v === "number" ? createElement("bdi", null, v) : v);
+
+/**
+ * The pressed key with Left and Right swapped in right-to-left text, so handlers can keep
+ * reading ArrowRight as "forward".
+ */
+export function inlineKey(e: { key: string; currentTarget: Element }): string {
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return e.key;
+  return isRtl(e.currentTarget) === (e.key === "ArrowRight") ? "ArrowLeft" : "ArrowRight";
 }
 
 /** Block-level tags that layout components may render as. */

@@ -24,7 +24,7 @@ export function Primitives() {
           { prop: "variant", type: '"default" | "accent" | "ink" | "ghost" | "danger"', note: "Accent is the primary action. Ink's hover shadow uses the accent." },
           { prop: "size", type: '"sm" | "md" | "lg"', note: "36, 48 or 60px tall." },
           { prop: "block", type: "boolean", note: "Full width." },
-          { prop: "arrow", type: "boolean | ReactNode", note: "Trailing glyph that nudges right on hover. true renders →." },
+          { prop: "arrow", type: "boolean | ReactNode", note: "Trailing glyph that nudges forward on hover. true renders →." },
           { prop: "busy", type: "boolean", note: "Blinking block cursor and aria-busy." },
           { prop: "href", type: "string", note: "Renders an <a>. With disabled, the link is removed and clicks are blocked." },
           { prop: "…rest", type: "button / anchor props", note: "Passed through, ref included." },

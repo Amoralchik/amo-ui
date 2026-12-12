@@ -97,8 +97,8 @@
 /* Input with a prefix/suffix cell: "$ ", "https://", "MS" */
 .amo-input-group { display: flex; min-width: 0; }
 .amo-input-group > .amo-input { flex: 1; min-width: 0; }
-.amo-input-group > .amo-input:not(:first-child) { border-left: 0; }
-.amo-input-group > .amo-input:not(:last-child) { border-right: 0; }
+.amo-input-group > .amo-input:not(:first-child) { border-inline-start: 0; }
+.amo-input-group > .amo-input:not(:last-child) { border-inline-end: 0; }
 .amo-input-group__addon {
   display: grid;
   place-items: center;
@@ -112,16 +112,16 @@
   color: var(--amo-ink-2);
   white-space: nowrap;
 }
-.amo-input-group > .amo-btn { min-height: auto; margin-left: -1px; border-width: var(--amo-border-hair); }
+.amo-input-group > .amo-btn { min-height: auto; margin-inline-start: -1px; border-width: var(--amo-border-hair); }
 .amo-input-group > .amo-btn:hover { transform: none; box-shadow: none; filter: brightness(0.95); }
 
 /* ---- select: wrapper draws the chevron ---- */
 .amo-select { position: relative; display: block; min-width: 0; }
-.amo-select > select { padding-right: 44px; cursor: pointer; }
+.amo-select > select { padding-inline-end: 44px; cursor: pointer; }
 .amo-select::after {
   content: "";
   position: absolute;
-  right: 16px;
+  inset-inline-end: 16px;
   top: 50%;
   width: 8px;
   height: 8px;
@@ -210,14 +210,14 @@
   content: "";
   position: absolute;
   top: 3px;
-  left: 3px;
+  inset-inline-start: 3px;
   width: 18px;
   height: 18px;
   background: var(--amo-ink);
   transition: transform var(--amo-motion-base) var(--amo-motion-ease);
 }
 .amo-switch > input:checked { background: var(--amo-accent); }
-.amo-switch > input:checked::before { transform: translateX(24px); background: var(--amo-on-accent); }
+.amo-switch > input:checked::before { transform: translateX(calc(24px * var(--amo-dir))); background: var(--amo-on-accent); }
 .amo-switch__state {
   font-family: var(--amo-font-mono);
   font-size: var(--amo-fs-micro);
@@ -247,7 +247,7 @@
 .amo-range::-webkit-slider-runnable-track {
   height: 6px;
   border: var(--amo-border-hair) solid var(--amo-line-strong);
-  background: linear-gradient(90deg, var(--amo-accent) var(--_pct), var(--amo-paper) var(--_pct));
+  background: linear-gradient(calc(90deg * var(--amo-dir)), var(--amo-accent) var(--_pct), var(--amo-paper) var(--_pct));
 }
 .amo-range::-moz-range-track {
   height: 4px;
@@ -289,7 +289,7 @@
   background: var(--amo-paper);
 }
 .amo-segmented > label { position: relative; display: flex; }
-.amo-segmented > label + label { border-left: var(--amo-border-hair) solid var(--amo-line-strong); }
+.amo-segmented > label + label { border-inline-start: var(--amo-border-hair) solid var(--amo-line-strong); }
 .amo-segmented input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
 .amo-segmented span {
   display: inline-flex;

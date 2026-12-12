@@ -159,7 +159,8 @@ export interface TooltipProps {
   content: ReactNode;
   /** One focusable element (button, link, input). */
   children: ReactElement<TriggerProps>;
-  side?: "top" | "bottom" | "right";
+  /** Default "top". start and end follow the text direction; left and right never flip. */
+  side?: "top" | "bottom" | "start" | "end" | "left" | "right";
   /** Hover delay in ms. Focus shows it at once. Default 250. */
   delay?: number;
   className?: string;
@@ -302,14 +303,15 @@ export function useToast(): ToastApi {
 
 export interface ToastProviderProps {
   children?: ReactNode;
-  position?: "bottom-right" | "bottom-left" | "top-right";
+  /** Default "bottom-end". start and end follow the text direction; left and right never flip. */
+  position?: `${"top" | "bottom"}-${"start" | "end" | "left" | "right"}`;
   /** Most toasts on screen; older ones leave first. Default 4. */
   max?: number;
   /** Accessible name of the region. Default "Notifications". */
   label?: string;
 }
 /** Renders the toast stack in a portal and provides useToast(). */
-export function ToastProvider({ children, position = "bottom-right", max = 4, label = "Notifications" }: ToastProviderProps) {
+export function ToastProvider({ children, position = "bottom-end", max = 4, label = "Notifications" }: ToastProviderProps) {
   const [items, setItems] = useState<ToastItem[]>([]);
   const [mounted, setMounted] = useState(false);
   const seq = useRef(0);

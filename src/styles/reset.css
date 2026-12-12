@@ -49,7 +49,8 @@ body {
 
 :where(table) { border-collapse: collapse; border-spacing: 0; }
 
-:where(code, kbd, samp, pre) { font-family: var(--amo-font-mono); font-size: 0.88em; }
+/* Code reads left to right inside right-to-left text too. */
+:where(code, kbd, samp, pre) { font-family: var(--amo-font-mono); font-size: 0.88em; direction: ltr; unicode-bidi: isolate; }
 :where(code) { background: var(--amo-code-bg); padding: 0.05em 0.35em; }
 :where(pre) { overflow-x: auto; line-height: var(--amo-lh-mono); }
 :where(pre code) { background: none; padding: 0; }

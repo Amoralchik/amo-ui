@@ -2,7 +2,7 @@ import {
   useEffect, useId, useMemo, useRef, useState,
   type ComponentPropsWithRef, type KeyboardEvent, type ReactNode, type Ref,
 } from "react";
-import { cx } from "../utils";
+import { cx, inlineKey } from "../utils";
 import { useFieldProps } from "./Form";
 import { Popover, type Align, type Side } from "./Overlay";
 
@@ -160,7 +160,7 @@ export function Calendar(props: CalendarProps) {
       Home: () => addDays(d, -dow), End: () => addDays(d, 6 - dow),
       PageUp: () => addMonths(d, e.shiftKey ? -12 : -1), PageDown: () => addMonths(d, e.shiftKey ? 12 : 1),
     };
-    const f = map[e.key];
+    const f = map[inlineKey(e)];
     if (f) { e.preventDefault(); moveTo(f()); return; }
     if (e.key === "Enter" || e.key === " ") {
       if ((e.target as HTMLElement).dataset.day) { e.preventDefault(); pick(d); }
@@ -171,7 +171,11 @@ export function Calendar(props: CalendarProps) {
   const weekdayLong = new Intl.DateTimeFormat(locale, { weekday: "long" });
   const caption = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" });
   const dayLabel = new Intl.DateTimeFormat(locale, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  // "Mo", "Tu"; Arabic and Hebrew day names share their first letters, so those use the narrow form.
+  const dayHead = (d: Date) => weekday.format(d).slice(0, 2);
   const headDays = Array.from({ length: 7 }, (_, i) => new Date(2023, 0, 1 + ((weekStartsOn + i) % 7))); // Jan 1 2023 was a Sunday
+  const narrow = new Intl.DateTimeFormat(locale, { weekday: "narrow" });
+  const short = new Set(headDays.map(dayHead)).size === 7;
 
   const inRange = (d: Date) => {
     if (!range) return false;
@@ -211,19 +215,19 @@ export function Calendar(props: CalendarProps) {
               <div className="amo-calendar__head">
                 {mi === 0 ? (
                   <button type="button" className="amo-calendar__nav" aria-label="Previous month" disabled={!canPrev} onClick={() => setMonth(addMonths(month, -1))}>
-                    <span aria-hidden="true">←</span>
+                    <span className="amo-mirror" aria-hidden="true">←</span>
                   </button>
                 ) : <span />}
                 <span id={capId} className="amo-calendar__caption" aria-live="polite">{caption.format(m)}</span>
                 {mi === numberOfMonths - 1 ? (
                   <button type="button" className="amo-calendar__nav" aria-label="Next month" disabled={!canNext} onClick={() => setMonth(addMonths(month, 1))}>
-                    <span aria-hidden="true">→</span>
+                    <span className="amo-mirror" aria-hidden="true">→</span>
                   </button>
                 ) : <span />}
               </div>
               <table role="grid" aria-labelledby={capId} className="amo-calendar__grid">
                 <thead>
-                  <tr>{headDays.map((d, i) => <th key={i} scope="col" abbr={weekdayLong.format(d)}>{weekday.format(d).slice(0, 2)}</th>)}</tr>
+                  <tr>{headDays.map((d, i) => <th key={i} scope="col" abbr={weekdayLong.format(d)}>{short ? dayHead(d) : narrow.format(d)}</th>)}</tr>
                 </thead>
                 <tbody>
                   {weeks.map((week, wi) => (
@@ -417,7 +421,7 @@ function useTriggerFocus(outer: Ref<HTMLButtonElement> | undefined) {
 function useNarrow() {
   const [narrow, setNarrow] = useState(false);
   useEffect(() => {
-    const mq = window.matchMedia("(max-width: 640px)");
+    const mq = window.matchMedia("(max-width: 840px)");
     const on = () => setNarrow(mq.matches);
     on();
     mq.addEventListener("change", on);

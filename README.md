@@ -61,6 +61,10 @@ Accent tokens:
 | `--amo-accent-text` | Accent used as text on paper (AA-safe in each theme) |
 | `--amo-focus` | Focus ring |
 
+## Right to left
+
+Set `dir="rtl"` on `<html>` or any subtree and every component mirrors, arrow keys included. Set `lang` too: Arabic-script text drops letter tracking and gets taller headings. `side` and `position` props take `start` / `end`; `left` / `right` never flip. Add the `amo-mirror` class to your own arrow icons.
+
 ## Components
 
 | Group | Components |

@@ -4,7 +4,7 @@
 
 /* ---- Link ----
    .amo-link            underlined, thickens on hover
-   .amo-link--arrow     trailing → that nudges right (internal)
+   .amo-link--arrow     trailing → that nudges forward (internal)
    .amo-link--ext       trailing ↗ (external; add rel="noopener")
    .amo-link--quiet     no underline until hover                 */
 .amo-link {
@@ -20,14 +20,15 @@
 .amo-link--arrow::after,
 .amo-link--ext::after {
   display: inline-block;
-  margin-left: 0.3em;
+  margin-inline-start: 0.3em;
   text-decoration: none;
-  transition: transform var(--amo-motion-fast) var(--amo-motion-ease);
+  scale: var(--amo-dir) 1;
+  transition: translate var(--amo-motion-fast) var(--amo-motion-ease);
 }
 .amo-link--arrow::after { content: "→"; }
 .amo-link--ext::after { content: "↗"; }
-.amo-link--arrow:hover::after { transform: translateX(3px); }
-.amo-link--ext:hover::after { transform: translate(2px, -2px); }
+.amo-link--arrow:hover::after { translate: calc(3px * var(--amo-dir)) 0; }
+.amo-link--ext:hover::after { translate: calc(2px * var(--amo-dir)) -2px; }
 .amo-link--accent { color: var(--amo-accent-text); }
 
 /* ---- Tag ----

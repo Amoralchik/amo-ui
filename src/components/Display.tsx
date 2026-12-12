@@ -2,7 +2,7 @@ import {
   Children, isValidElement, useEffect, useId, useRef, useState,
   type ComponentPropsWithRef, type CSSProperties, type KeyboardEvent, type ReactNode,
 } from "react";
-import { cx, px, seededRandom, vars, type Length } from "../utils";
+import { cx, px, seededRandom, vars, type Length, inlineKey } from "../utils";
 import type { Tone } from "./Primitives";
 
 /* ============================================================
@@ -433,7 +433,7 @@ export function ToggleGroup<T extends string = string>(props: ToggleGroupProps<T
   const move = (e: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(e);
     const keys: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
-    let step = keys[e.key];
+    let step = keys[inlineKey(e)];
     if (e.key === "Home" || e.key === "End") step = 0;
     if (step === undefined) return;
     e.preventDefault();

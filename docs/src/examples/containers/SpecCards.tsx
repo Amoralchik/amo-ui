@@ -14,7 +14,7 @@ export default function SpecCards() {
         ]}
         barcode="TRS-933 SXG-054"
         barcodeCaption={["TRS-933", "REV. B"]}
-        footer={<IconButton label="Open spec" icon="→" round />}
+        footer={<IconButton label="Open spec" icon={<span className="amo-mirror">→</span>} round />}
       />
       <SpecCard
         tone="paper"

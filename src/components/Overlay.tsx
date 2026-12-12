@@ -3,7 +3,7 @@ import {
   type ComponentPropsWithRef, type CSSProperties, type KeyboardEvent, type MouseEvent as ReactMouseEvent,
   type ReactElement, type ReactNode, type Ref, type RefObject,
 } from "react";
-import { cx } from "../utils";
+import { cx, inlineKey, isRtl } from "../utils";
 import { place, type Align, type AnchorRect, type PlaceOptions, type Side } from "../position";
 import { Button } from "./Button";
 import { Dialog } from "./Feedback";
@@ -301,7 +301,7 @@ export interface MenuListProps {
   /** Which item gets focus when the menu opens. */
   focus: "first" | "last";
   onClose: (reason: "select" | "escape" | "tab") => void;
-  /** Menubar: ArrowLeft / ArrowRight move to the neighbouring menu. */
+  /** Menubar: ArrowLeft / ArrowRight move to the neighbouring menu. 1 is forward in the text direction. */
   onNav?: (dir: -1 | 1) => void;
 }
 
@@ -324,7 +324,7 @@ export function MenuList({ id, items, label, labelledBy, focus, onClose, onNav }
       case "ArrowDown": return go(i + 1);
       case "ArrowUp": return go(i < 0 ? els.length - 1 : i - 1);
       case "ArrowLeft": case "ArrowRight":
-        if (onNav) { e.preventDefault(); onNav(e.key === "ArrowLeft" ? -1 : 1); }
+        if (onNav) { e.preventDefault(); onNav(inlineKey(e) === "ArrowLeft" ? -1 : 1); }
         return;
       case "Home": return go(0);
       case "End": return go(els.length - 1);
@@ -487,7 +487,7 @@ export function ContextMenu({ items, label = "Context menu", disabled, className
     if (reason !== "outside" && reason !== "tab") restore.current?.focus();
   };
   useLayer({
-    open, floating, side: "right", align: "start", offset: 2,
+    open, floating, side: "end", align: "start", offset: 2,
     anchor: () => point,
     onDismiss: close,
   });
@@ -510,7 +510,7 @@ export function ContextMenu({ items, label = "Context menu", disabled, className
         if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) {
           e.preventDefault();
           const r = rectOf(e.target as Element);
-          if (r) show({ left: r.left + 8, top: r.top + r.height, width: 0, height: 0 });
+          if (r) show({ left: isRtl(e.currentTarget) ? r.left + r.width - 8 : r.left + 8, top: r.top + r.height, width: 0, height: 0 });
         }
       }}
       {...rest}
@@ -852,8 +852,8 @@ export function Combobox<T extends string = string>(props: ComboboxProps<T>) {
 export interface SheetProps extends Omit<ComponentPropsWithRef<"dialog">, "open" | "title"> {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Edge it slides from. Default "right". */
-  side?: "right" | "left" | "top" | "bottom";
+  /** Edge it slides from. Default "end": right in English, left in Arabic. left and right never flip. */
+  side?: "start" | "end" | "left" | "right" | "top" | "bottom";
   title: ReactNode;
   /** Mono label in the header bar. Default "Panel". */
   label?: ReactNode;
@@ -866,7 +866,7 @@ export interface SheetProps extends Omit<ComponentPropsWithRef<"dialog">, "open"
 }
 /** A modal panel that slides in from an edge: filters, details, mobile navigation. */
 export function Sheet({
-  open, onOpenChange, side = "right", title, label = "Panel", description, footer, size, dismissible = true,
+  open, onOpenChange, side = "end", title, label = "Panel", description, footer, size, dismissible = true,
   className, style, children, ...rest
 }: SheetProps) {
   const ref = useRef<HTMLDialogElement>(null);

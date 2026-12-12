@@ -27,7 +27,7 @@ Slices, in build order. Each ships with docs, examples and a contrast check.
    pagination; Carousel.
 7. ✓ **Conversation.** Message, Bubble, Message Scroller, Attachment, Trace, Questionnaire, for the
    Rem Ask panel.
-8. **Direction.** An RTL pass over every component.
+8. ✓ **Direction.** An RTL pass over every component.
 
 ## Done: gaps found by moving amochi.dev onto AMO/UI
 

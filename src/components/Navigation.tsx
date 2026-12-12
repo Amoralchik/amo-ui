@@ -2,7 +2,7 @@ import {
   Fragment, useCallback, useEffect, useId, useMemo, useRef, useState,
   type ComponentPropsWithRef, type KeyboardEvent, type MouseEventHandler, type ReactNode,
 } from "react";
-import { cx } from "../utils";
+import { cx, inlineKey } from "../utils";
 import { Kbd } from "./Primitives";
 
 /* ============================================================
@@ -137,11 +137,12 @@ export function Tabs<V extends string = string>({
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const enabled = items.filter((i) => !i.disabled);
     const idx = enabled.findIndex((i) => i.value === current);
+    const key = inlineKey(e);
     let next: TabItem<V> | undefined;
-    if (e.key === "ArrowRight") next = enabled[(idx + 1) % enabled.length];
-    else if (e.key === "ArrowLeft") next = enabled[(idx - 1 + enabled.length) % enabled.length];
-    else if (e.key === "Home") next = enabled[0];
-    else if (e.key === "End") next = enabled[enabled.length - 1];
+    if (key === "ArrowRight") next = enabled[(idx + 1) % enabled.length];
+    else if (key === "ArrowLeft") next = enabled[(idx - 1 + enabled.length) % enabled.length];
+    else if (key === "Home") next = enabled[0];
+    else if (key === "End") next = enabled[enabled.length - 1];
     if (!next) return;
     e.preventDefault();
     select(next.value);
@@ -255,12 +256,19 @@ export interface PaginationProps extends Omit<ComponentPropsWithRef<"nav">, "onC
   /** Zero-pad numbers: 01, 02… Default true. */
   pad?: boolean;
   renderLink?: RenderLink;
+  /** Words, for translation. prevPage, nextPage and page are read by screen readers. */
+  labels?: Partial<PaginationLabels>;
 }
+export interface PaginationLabels { prev: string; next: string; prevPage: string; nextPage: string; page: (n: number) => string }
+const PAGE_WORDS: PaginationLabels = {
+  prev: "Prev", next: "Next", prevPage: "Previous page", nextPage: "Next page", page: (n) => `Page ${n}`,
+};
 /** Page navigation. Buttons with onPageChange, links with getHref. */
 export function Pagination({
-  page, count, onPageChange, getHref, siblings = 1, pad = true, renderLink = defaultLink,
+  page, count, onPageChange, getHref, siblings = 1, pad = true, renderLink = defaultLink, labels,
   className, "aria-label": aria = "Pagination", ...rest
 }: PaginationProps) {
+  const words = { ...PAGE_WORDS, ...labels };
   const fmt = (n: number) => (pad ? String(n).padStart(2, "0") : String(n));
   const item = (p: number, children: ReactNode, opts: { current?: boolean; disabled?: boolean; label?: string } = {}) => {
     const cls = "amo-page";
@@ -283,15 +291,15 @@ export function Pagination({
   return (
     <nav className={cx("amo-pagination", className)} aria-label={aria} {...rest}>
       <ul>
-        <li>{item(page - 1, "← Prev", { disabled: page <= 1, label: "Previous page" })}</li>
+        <li>{item(page - 1, <><span className="amo-mirror" aria-hidden="true">←</span> {words.prev}</>, { disabled: page <= 1, label: words.prevPage })}</li>
         {pageRange(page, count, siblings).map((p, i) => (
           <li key={p === "gap" ? `g${i}` : p}>
             {p === "gap"
               ? <span className="amo-page amo-page--gap" aria-hidden="true">…</span>
-              : item(p, fmt(p), { current: p === page, label: `Page ${p}` })}
+              : item(p, fmt(p), { current: p === page, label: words.page(p) })}
           </li>
         ))}
-        <li>{item(page + 1, "Next →", { disabled: page >= count, label: "Next page" })}</li>
+        <li>{item(page + 1, <>{words.next} <span className="amo-mirror" aria-hidden="true">→</span></>, { disabled: page >= count, label: words.nextPage })}</li>
       </ul>
     </nav>
   );
@@ -512,7 +520,7 @@ export function CommandPalette({
               <span><Kbd>↑</Kbd><Kbd>↓</Kbd> Move</span>
               <span><Kbd>↵</Kbd> Run</span>
               <span><Kbd>Esc</Kbd> Close</span>
-              <span style={{ marginLeft: "auto" }}>{flat.length} / {commands.length}</span>
+              <span style={{ marginInlineStart: "auto" }}>{flat.length} / {commands.length}</span>
             </div>
           )}
         </>

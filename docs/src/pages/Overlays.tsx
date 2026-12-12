@@ -20,7 +20,7 @@ export function Overlays() {
         <ApiTable rows={[
           { prop: "trigger", type: "ReactElement", note: "Usually a Button. Your own onClick and ref still work." },
           { prop: "open / defaultOpen / onOpenChange", type: "boolean / (open) => void", note: "Controlled or uncontrolled." },
-          { prop: "side / align / offset", type: '"top" | "bottom" | "left" | "right" / "start" | "center" | "end"', note: "Preferred placement. Default bottom, start." },
+          { prop: "side / align / offset", type: '"top" | "bottom" | "start" | "end" | "left" | "right" / "start" | "center" | "end"', note: "Preferred placement. Default bottom, start." },
           { prop: "title / label", type: "ReactNode / string", note: "Mono header bar (also the accessible name), or a plain aria-label." },
           { prop: "flush", type: "boolean", note: "No padding, for lists you build yourself." },
         ]} />

@@ -1,9 +1,13 @@
+import { isRtl } from "./utils";
+
 /**
  * Floating placement for popovers, menus and listboxes. No dependencies.
  * The floating element is `position: fixed`; we compute viewport coordinates,
  * flip to the opposite side when it would overflow, and clamp on the cross axis.
  */
-export type Side = "top" | "bottom" | "left" | "right";
+type PhysicalSide = "top" | "bottom" | "left" | "right";
+/** start and end follow the text direction: end is right in English, left in Arabic. */
+export type Side = PhysicalSide | "start" | "end";
 export type Align = "start" | "center" | "end";
 
 export interface PlaceOptions {
@@ -20,19 +24,21 @@ export interface PlaceOptions {
 /** A rectangle to place against: an element's box, or a point (context menus). */
 export interface AnchorRect { left: number; top: number; width: number; height: number }
 
-const opposite: Record<Side, Side> = { top: "bottom", bottom: "top", left: "right", right: "left" };
+const opposite: Record<PhysicalSide, PhysicalSide> = { top: "bottom", bottom: "top", left: "right", right: "left" };
 
-/** Position `el` next to `anchor`. Returns the side actually used (after flipping). */
-export function place(anchor: AnchorRect, el: HTMLElement, opts: PlaceOptions = {}): Side {
+/** Position `el` next to `anchor`. Returns the physical side actually used (after flipping). */
+export function place(anchor: AnchorRect, el: HTMLElement, opts: PlaceOptions = {}): PhysicalSide {
   const { align = "start", offset = 6, padding = 8, matchWidth } = opts;
-  let side = opts.side ?? "bottom";
+  const rtl = isRtl(el);
+  const asked = opts.side ?? "bottom";
+  let side: PhysicalSide = asked === "start" ? (rtl ? "right" : "left") : asked === "end" ? (rtl ? "left" : "right") : asked;
   const vw = document.documentElement.clientWidth;
   const vh = document.documentElement.clientHeight;
   if (matchWidth) el.style.minWidth = `${anchor.width}px`;
   const w = el.offsetWidth;
   const h = el.offsetHeight;
 
-  const room: Record<Side, number> = {
+  const room: Record<PhysicalSide, number> = {
     top: anchor.top - offset - padding,
     bottom: vh - (anchor.top + anchor.height) - offset - padding,
     left: anchor.left - offset - padding,
@@ -45,7 +51,7 @@ export function place(anchor: AnchorRect, el: HTMLElement, opts: PlaceOptions = 
   let y: number;
   if (side === "top" || side === "bottom") {
     y = side === "bottom" ? anchor.top + anchor.height + offset : anchor.top - offset - h;
-    x = align === "start" ? anchor.left : align === "end" ? anchor.left + anchor.width - w : anchor.left + (anchor.width - w) / 2;
+    x = align === "center" ? anchor.left + (anchor.width - w) / 2 : (align === "start") !== rtl ? anchor.left : anchor.left + anchor.width - w;
   } else {
     x = side === "right" ? anchor.left + anchor.width + offset : anchor.left - offset - w;
     y = align === "start" ? anchor.top : align === "end" ? anchor.top + anchor.height - h : anchor.top + (anchor.height - h) / 2;

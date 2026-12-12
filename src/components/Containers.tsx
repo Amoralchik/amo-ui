@@ -1,5 +1,5 @@
 import { createElement, useMemo, useState, type ComponentPropsWithRef, type ReactNode } from "react";
-import { cx, px, vars, type BlockTag, type Length } from "../utils";
+import { cx, isolate, px, vars, type BlockTag, type Length } from "../utils";
 import { Sparkline } from "./Chart";
 import { QuarterMark } from "./Patterns";
 import { KeyValue, type KeyValueProps } from "./Primitives";
@@ -26,7 +26,7 @@ interface CardOwnProps {
   ratio?: string;
   /** Bottom bar: tags, date, meta line. */
   footer?: ReactNode;
-  /** Square glyph in the top-right. `true` renders → (or ↗ for external links). */
+  /** Square glyph in the top end corner. `true` renders → (or ↗ for external links). */
   corner?: boolean | ReactNode;
   tone?: SurfaceTone;
   /** 2px ink border instead of a hairline. */
@@ -48,7 +48,7 @@ export type CardProps = CardAsDiv | CardAsLink;
 export function Card(props: CardProps) {
   const { index, title, titleAs: T = "h3", text, media, ratio, footer, corner, tone, strong, size, className, style, children, ...rest } = props;
   const external = "target" in rest && rest.target === "_blank";
-  const glyph = corner === true ? (external ? "↗" : "→") : corner;
+  const glyph = corner === true ? <span className="amo-mirror">{external ? "↗" : "→"}</span> : corner;
   const inner = (
     <>
       {media != null && (
@@ -191,14 +191,14 @@ export function Stat({ label, value, unit, delta, trend = "flat", size = "md", l
   return (
     <div className={cx("amo-stat", size !== "md" && `amo-stat--${size}`, labelBelow && "amo-stat--label-below", className)} {...rest}>
       <p className="amo-stat__value">
-        {value}
+        {isolate(value)}
         {unit != null && <span className="amo-stat__unit">{unit}</span>}
       </p>
       <span className="amo-stat__label">{label}</span>
       {delta != null && (
         <span className={cx("amo-stat__delta", trend !== "flat" && `amo-stat__delta--${trend}`)}>
           {trend !== "flat" && <span className="amo-sr-only">{trend === "up" ? "Up" : "Down"}: </span>}
-          {delta}
+          {isolate(delta)}
         </span>
       )}
       {spark && spark.length > 1 && <Sparkline className="amo-stat__spark" values={spark} label={sparkLabel} height={28} />}

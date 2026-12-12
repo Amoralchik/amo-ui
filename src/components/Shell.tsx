@@ -4,7 +4,7 @@ import {
   type ComponentPropsWithRef, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactElement,
   type ReactNode,
 } from "react";
-import { cx } from "../utils";
+import { cx, inlineKey, isRtl } from "../utils";
 import { place } from "../position";
 import type { RenderLink } from "./Navigation";
 import { MenuList, rectOf, Sheet, useLayer, type MenuEntry } from "./Overlay";
@@ -83,7 +83,7 @@ export interface AppShellProps extends ComponentPropsWithRef<"div"> {
 
 /**
  * Dashboard frame: a sticky sidebar that folds to an icon rail (remembered), a sticky header,
- * and the content. Below 900px the sidebar moves into a left drawer.
+ * and the content. Below 900px the sidebar moves into a drawer at the start side.
  */
 export function AppShell({
   sidebar, header, collapsed: collapsedProp, defaultCollapsed = false, onCollapsedChange, storageKey = "amo-sidebar",
@@ -134,7 +134,7 @@ export function AppShell({
           {header != null && <div className="amo-shell__header">{header}</div>}
           <div className="amo-shell__content">{children}</div>
         </div>
-        <Sheet open={mobileOpen} onOpenChange={setMobileOpen} side="left" size={300} title={drawerTitle} label="Menu" className="amo-shell__drawer">
+        <Sheet open={mobileOpen} onOpenChange={setMobileOpen} side="start" size={300} title={drawerTitle} label="Menu" className="amo-shell__drawer">
           <DrawerContext.Provider value>{sidebar}</DrawerContext.Provider>
         </Sheet>
       </div>
@@ -223,7 +223,7 @@ export function Sidebar({
     let frame = 0;
     const follow = () => {
       const r = rectOf(tip.el);
-      if (r) place(r, el, { side: "right", align: "center", offset: 10 });
+      if (r) place(r, el, { side: "end", align: "center", offset: 10 });
       frame = requestAnimationFrame(follow);
     };
     follow();
@@ -288,7 +288,7 @@ export function Sidebar({
       </nav>
       {footer != null && <div className="amo-sidebar__footer">{footer}</div>}
       {tip && (
-        <div ref={tipRef} popover="manual" role="tooltip" className="amo-tooltip amo-tooltip--layer" data-side="right">
+        <div ref={tipRef} popover="manual" role="tooltip" className="amo-tooltip amo-tooltip--layer">
           {tip.text}
         </div>
       )}
@@ -439,7 +439,7 @@ export function ResizableGroup({
     const handle = e.currentTarget;
     handle.setPointerCapture(e.pointerId);
     const start = horizontal ? e.clientX : e.clientY;
-    const span = horizontal ? box.width : box.height;
+    const span = horizontal ? box.width * (isRtl(handle) ? -1 : 1) : box.height;
     const base = live.current;
     let last = base;
     document.documentElement.dataset.amoResizing = direction;
@@ -465,8 +465,9 @@ export function ResizableGroup({
     const fwd = horizontal ? "ArrowRight" : "ArrowDown";
     let next: number[] | null = null;
     const cur = live.current;
-    if (e.key === back) next = shift(cur, i, -step);
-    else if (e.key === fwd) next = shift(cur, i, step);
+    const key = inlineKey(e);
+    if (key === back) next = shift(cur, i, -step);
+    else if (key === fwd) next = shift(cur, i, step);
     else if (e.key === "Home") next = shift(cur, i, -100);
     else if (e.key === "End") next = shift(cur, i, 100);
     else if (e.key === "Enter") next = defaults;
@@ -563,8 +564,9 @@ export function NavigationMenu({ items, currentHref, renderLink = defaultLink, l
     if (i < 0) return;
     const n = items.length;
     const go = (j: number) => { e.preventDefault(); triggers.current[(j + n) % n]?.focus(); };
-    if (e.key === "ArrowRight") go(i + 1);
-    else if (e.key === "ArrowLeft") go(i - 1);
+    const key = inlineKey(e);
+    if (key === "ArrowRight") go(i + 1);
+    else if (key === "ArrowLeft") go(i - 1);
     else if (e.key === "Home") go(0);
     else if (e.key === "End") go(n - 1);
     else if (e.key === "ArrowDown" && items[i]?.links) {
@@ -717,7 +719,7 @@ export function Menubar({ menus, label = "Menu bar", className, onKeyDown, ...re
     onKeyDown?.(e);
     const i = btns.current.indexOf(document.activeElement as HTMLButtonElement);
     if (i < 0) return;
-    switch (e.key) {
+    switch (inlineKey(e)) {
       case "ArrowRight": e.preventDefault(); focusAt(i + 1); break;
       case "ArrowLeft": e.preventDefault(); focusAt(i - 1); break;
       case "Home": e.preventDefault(); focusAt(0); break;

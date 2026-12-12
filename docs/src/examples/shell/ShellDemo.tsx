@@ -57,7 +57,7 @@ export default function ShellDemo() {
           <>
             <SidebarTrigger />
             <Breadcrumb items={[{ label: "Touhou Lounge", href: "#overview" }, { label: page.slice(1) || "overview" }]} />
-            <span style={{ marginLeft: "auto" }}><Kbd>Ctrl</Kbd> <Kbd>B</Kbd></span>
+            <span style={{ marginInlineStart: "auto" }}><Kbd>Ctrl</Kbd> <Kbd>B</Kbd></span>
           </>
         }
       >

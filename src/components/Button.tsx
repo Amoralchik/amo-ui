@@ -11,7 +11,7 @@ interface ButtonOwnProps {
   block?: boolean;
   /** Shows a blinking block cursor and sets aria-busy. */
   busy?: boolean;
-  /** Trailing glyph that nudges right on hover. `true` renders →. */
+  /** Trailing glyph that nudges forward on hover. `true` renders →, flipped in right-to-left text. */
   arrow?: boolean | ReactNode;
   disabled?: boolean;
 }
@@ -35,7 +35,7 @@ function content(children: ReactNode, arrow: ButtonOwnProps["arrow"]) {
   return (
     <>
       {children}
-      <span className="amo-btn__arrow" aria-hidden="true">{arrow === true ? "→" : arrow}</span>
+      <span className={cx("amo-btn__arrow", arrow === true && "amo-mirror")} aria-hidden="true">{arrow === true ? "→" : arrow}</span>
     </>
   );
 }

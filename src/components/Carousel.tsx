@@ -1,5 +1,5 @@
 import { Children, useCallback, useEffect, useRef, useState, type ComponentPropsWithRef, type KeyboardEvent, type ReactNode } from "react";
-import { cx, px, vars, type Length } from "../utils";
+import { cx, px, vars, type Length, inlineKey, isRtl } from "../utils";
 import { IconButton } from "./Button";
 
 export interface CarouselProps extends Omit<ComponentPropsWithRef<"section">, "children"> {
@@ -45,15 +45,17 @@ export function Carousel({
   // Where a button press is heading, so quick presses count from there, not from mid-scroll.
   const target = useRef<number | null>(null);
 
-  /** Scroll offsets the track can rest at; slides that can't reach the edge share the last one. */
+  /** Distances from the first slide the track can rest at; slides that can't reach the edge share the last one. */
   const offsets = useCallback((): number[] => {
     const el = track.current;
     if (!el) return [0];
     const max = Math.max(0, el.scrollWidth - el.clientWidth);
+    const rtl = isRtl(el);
     const out: number[] = [];
     for (const s of Array.from(el.children) as HTMLElement[]) {
       const shift = align === "center" ? (el.clientWidth - s.offsetWidth) / 2 : 0;
-      const at = Math.min(max, Math.max(0, s.offsetLeft - shift));
+      const lead = rtl ? el.clientWidth - s.offsetLeft - s.offsetWidth : s.offsetLeft;
+      const at = Math.min(max, Math.max(0, lead - shift));
       if (!out.length || at - out[out.length - 1]! > 1) out.push(at);
     }
     return out.length ? out : [0];
@@ -64,8 +66,9 @@ export function Carousel({
     if (!el) return;
     const at = offsets();
     setStops(at.length);
+    const now = Math.abs(el.scrollLeft); // runs negative in right-to-left
     let near = 0;
-    at.forEach((o, i) => { if (Math.abs(o - el.scrollLeft) < Math.abs(at[near]! - el.scrollLeft)) near = i; });
+    at.forEach((o, i) => { if (Math.abs(o - now) < Math.abs(at[near]! - now)) near = i; });
     if (target.current !== null) {
       if (near !== target.current) return;
       target.current = null;
@@ -97,7 +100,8 @@ export function Carousel({
     target.current = next;
     setIndex(next);
     if (!auto) setSaid(`Slide ${next + 1} of ${at.length}`);
-    track.current?.scrollTo({ left: at[next], behavior: reduced() ? "auto" : "smooth" });
+    const el = track.current;
+    el?.scrollTo({ left: at[next]! * (isRtl(el) ? -1 : 1), behavior: reduced() ? "auto" : "smooth" });
   };
 
   const step = (by: number) => go((target.current ?? index) + by);
@@ -113,7 +117,7 @@ export function Carousel({
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.target !== e.currentTarget) return; // arrow keys inside a slide belong to the slide
-    const to = { ArrowLeft: (target.current ?? index) - 1, ArrowRight: (target.current ?? index) + 1, Home: 0, End: stops - 1 }[e.key];
+    const to = { ArrowLeft: (target.current ?? index) - 1, ArrowRight: (target.current ?? index) + 1, Home: 0, End: stops - 1 }[inlineKey(e)];
     if (to === undefined) return;
     e.preventDefault();
     go(to);
@@ -171,8 +175,8 @@ export function Carousel({
               />
             )}
             {/* aria-disabled, not disabled: focus stays on the button when it reaches an end. */}
-            <IconButton size="sm" label="Previous slide" icon="←" aria-disabled={atStart || undefined} onClick={() => step(-1)} />
-            <IconButton size="sm" label="Next slide" icon="→" aria-disabled={atEnd || undefined} onClick={() => step(1)} />
+            <IconButton size="sm" label="Previous slide" icon={<span className="amo-mirror" aria-hidden="true">←</span>} aria-disabled={atStart || undefined} onClick={() => step(-1)} />
+            <IconButton size="sm" label="Next slide" icon={<span className="amo-mirror" aria-hidden="true">→</span>} aria-disabled={atEnd || undefined} onClick={() => step(1)} />
           </div>
         </div>
       )}

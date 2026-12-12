@@ -47,6 +47,7 @@ enhance(); // returns a cleanup function`} />
       <DocBlock id="pagination" num="D / Pagination" title="Pagination"
         intro={<>Pass <code>onPageChange</code> for buttons or <code>getHref</code> for real links. Long ranges collapse with ellipses around the current page. <code>pageRange()</code> is exported if you want the numbers yourself.</>}>
         <Demo name="navigation/PaginationDemo" layout="block" />
+        <ApiTable rows={[{ prop: "labels", type: "Partial<PaginationLabels>", note: "Every word it shows or reads out, for translation." }]} />
       </DocBlock>
 
       <DocBlock id="palette" num="E / Command palette" title="Command palette"

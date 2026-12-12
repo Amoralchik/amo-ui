@@ -28,6 +28,9 @@
 .amo-lift:hover { transform: translate(calc(var(--amo-shadow-offset) * -1), calc(var(--amo-shadow-offset) * -1)); box-shadow: var(--amo-shadow-hard); }
 .amo-lift:active { transform: none; box-shadow: none; }
 
+/* For arrows and other glyphs that point along the text: flips them in right-to-left. */
+.amo-mirror { display: inline-block; scale: var(--amo-dir) 1; }
+
 .amo-full { width: 100%; }
 .amo-relative { position: relative; }
 .amo-overflow-hidden { overflow: hidden; }

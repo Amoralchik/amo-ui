@@ -92,6 +92,10 @@
 .amo-chart-tip__row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--amo-ink-2); }
 .amo-chart-tip__row strong { color: var(--amo-ink); font-variant-numeric: tabular-nums; }
 
+/* Plots keep their axes left to right in every language, so time always runs the same way.
+   Titles, legends, tooltips, tables and bar lists follow the text direction. */
+.amo-chart__svg, .amo-sparkline, .amo-heatmap__grid { direction: ltr; }
+
 /* ---- data table ---- */
 .amo-chart-data > summary {
   width: max-content;
@@ -105,8 +109,8 @@
 .amo-chart-data > summary:hover { color: var(--amo-ink); }
 .amo-chart-data__scroll { overflow-x: auto; margin-top: 8px; }
 .amo-chart-table { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
-.amo-chart-table th, .amo-chart-table td { padding: 5px 12px 5px 0; text-align: right; border-bottom: var(--amo-border-hair) solid var(--amo-line); white-space: nowrap; }
-.amo-chart-table th[scope="row"], .amo-chart-table thead th:first-child { text-align: left; }
+.amo-chart-table th, .amo-chart-table td { padding-block: 5px; padding-inline: 0 12px; text-align: end; border-bottom: var(--amo-border-hair) solid var(--amo-line); white-space: nowrap; }
+.amo-chart-table th[scope="row"], .amo-chart-table thead th:first-child { text-align: start; }
 .amo-chart-table thead th { font-family: var(--amo-font-mono); font-size: var(--amo-fs-micro); font-weight: 500; text-transform: uppercase; letter-spacing: var(--amo-tracking-label); color: var(--amo-ink-3); }
 
 /* ---- bar list ---- */
@@ -180,7 +184,7 @@
 }
 .amo-donut__legend li.is-active { background: var(--amo-paper-2); }
 .amo-donut__name { overflow-wrap: anywhere; }
-.amo-donut__value, .amo-donut__share { font-family: var(--amo-font-mono); font-size: var(--amo-fs-label); font-variant-numeric: tabular-nums; text-align: right; }
+.amo-donut__value, .amo-donut__share { font-family: var(--amo-font-mono); font-size: var(--amo-fs-label); font-variant-numeric: tabular-nums; text-align: end; }
 .amo-donut__share { color: var(--amo-ink-3); }
 
 /* ---- segmented bar ---- */
@@ -218,8 +222,8 @@
   color: var(--amo-ink-3);
   font-variant-numeric: tabular-nums;
 }
-.amo-heatmap__col { text-align: left; white-space: nowrap; overflow: visible; }
-.amo-heatmap__rowname { padding-right: 8px; text-transform: uppercase; letter-spacing: var(--amo-tracking-label); }
+.amo-heatmap__col { text-align: start; white-space: nowrap; overflow: visible; }
+.amo-heatmap__rowname { padding-inline-end: 8px; text-transform: uppercase; letter-spacing: var(--amo-tracking-label); }
 .amo-heatmap__cell { display: block; aspect-ratio: 1; min-height: 8px; background: var(--amo-paper-2); }
 .amo-heatmap__grid .amo-heatmap__cell { max-height: 32px; }
 .amo-heatmap__cell.is-active { outline: 2px solid var(--amo-ink); outline-offset: 1px; position: relative; z-index: 1; }
@@ -230,8 +234,8 @@
 .amo-heat-5 { background: var(--amo-heat-5); }
 .amo-heatmap__scale { display: flex; align-items: center; gap: 3px; justify-self: end; }
 .amo-heatmap__scale .amo-heatmap__cell { width: 12px; min-height: 12px; }
-.amo-heatmap__scale > span:first-child { margin-right: 4px; }
-.amo-heatmap__scale > span:nth-last-child(2) { margin-left: 4px; }
+.amo-heatmap__scale > span:first-child { margin-inline-end: 4px; }
+.amo-heatmap__scale > span:nth-last-child(2) { margin-inline-start: 4px; }
 
 /* Print and forced colors: keep marks visible. */
 @media (forced-colors: active) {

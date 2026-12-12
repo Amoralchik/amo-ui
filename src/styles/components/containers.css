@@ -63,7 +63,7 @@ a.amo-card:focus-visible { outline-offset: 3px; }
   font-family: var(--amo-font-display);
   font-size: var(--title-size, clamp(24px, 1.8vw + 14px, 34px));
   font-weight: 800;
-  line-height: 0.95;
+  line-height: max(0.95, var(--amo-lh-min));
   letter-spacing: -0.025em;
   font-variation-settings: "wdth" var(--amo-wdth-condensed);
   text-wrap: balance;
@@ -82,7 +82,7 @@ a.amo-card:focus-visible { outline-offset: 3px; }
   text-transform: uppercase;
   color: var(--amo-ink-2);
 }
-/* Corner glyph: arrow square in the top-right, nudges on hover */
+/* Corner glyph: arrow square in the top end corner, nudges on hover */
 .amo-card__corner {
   display: grid;
   place-items: center;
@@ -98,9 +98,9 @@ a.amo-card:hover .amo-card__corner { background: var(--amo-ink); color: var(--am
 
 /* Large CTA card: contact links, store buttons. */
 .amo-card--lg { border-width: var(--amo-border-rule); border-color: var(--amo-line-strong); }
-.amo-card--lg .amo-card__body { gap: 4px; padding: 20px 64px 20px 22px; }
+.amo-card--lg .amo-card__body { gap: 4px; padding-block: 20px; padding-inline: 22px 64px; }
 .amo-card--lg .amo-card__title { --title-size: clamp(20px, 0.8vw + 14px, 26px); line-height: 1.1; overflow-wrap: anywhere; }
-.amo-card--lg .amo-card__corner { position: absolute; right: 18px; top: 50%; translate: 0 -50%; }
+.amo-card--lg .amo-card__corner { position: absolute; inset-inline-end: 18px; top: 50%; translate: 0 -50%; }
 
 /* ============================================================
    Spec card — the "TRS-933 / THE TYPHOON" datasheet block.
@@ -111,7 +111,7 @@ a.amo-card:hover .amo-card__corner { background: var(--amo-ink); color: var(--am
   display: grid;
   gap: var(--amo-space-6);
   padding: clamp(20px, 3vw, 40px);
-  padding-right: calc(clamp(20px, 3vw, 40px) + var(--_edge, 0px));
+  padding-inline-end: calc(clamp(20px, 3vw, 40px) + var(--_edge, 0px));
   min-width: 0;
   border: var(--amo-border-hair) solid var(--amo-line);
   background: var(--amo-paper);
@@ -125,7 +125,7 @@ a.amo-card:hover .amo-card__corner { background: var(--amo-ink); color: var(--am
   /* sized to the card, not the viewport: leaves room for the glyph */
   font-size: var(--code-size, clamp(36px, calc((100cqi - 96px) / 5), 120px));
   font-weight: 900;
-  line-height: 0.82;
+  line-height: max(0.82, var(--amo-lh-min));
   letter-spacing: -0.05em;
   font-variation-settings: "wdth" var(--amo-wdth-display);
   overflow-wrap: break-word;
@@ -151,13 +151,13 @@ a.amo-card:hover .amo-card__corner { background: var(--amo-ink); color: var(--am
   padding-top: var(--amo-space-4);
   border-top: var(--amo-border-hair) solid var(--amo-line);
 }
-/* Checker edge along the right side */
+/* Checker edge along the end side */
 .amo-spec--edge { --_edge: 18px; }
 .amo-spec--edge::after {
   content: "";
   position: absolute;
   top: 0;
-  right: 0;
+  inset-inline-end: 0;
   bottom: 0;
   width: var(--_edge);
   background:
@@ -235,7 +235,7 @@ a.amo-card:hover .amo-card__corner { background: var(--amo-ink); color: var(--am
   font-family: var(--amo-font-display);
   font-size: var(--stat-size, clamp(36px, 2.6vw + 18px, 60px));
   font-weight: 900;
-  line-height: 0.9;
+  line-height: max(0.9, var(--amo-lh-min));
   letter-spacing: -0.035em;
   font-variation-settings: "wdth" 90;
   font-variant-numeric: tabular-nums;
@@ -327,7 +327,7 @@ a.amo-card:hover .amo-card__corner { background: var(--amo-ink); color: var(--am
   justify-content: space-between;
   gap: 12px;
   min-height: 36px;
-  padding: 4px 4px 4px 12px;
+  padding-block: 4px; padding-inline: 12px 4px;
   border-bottom: var(--amo-border-hair) solid var(--amo-line);
   font-family: var(--amo-font-mono);
   font-size: var(--amo-fs-micro);
@@ -337,6 +337,7 @@ a.amo-card:hover .amo-card__corner { background: var(--amo-ink); color: var(--am
 }
 .amo-code__head .amo-btn { min-height: 28px; padding: 4px 10px; font-size: 11px; }
 .amo-code__pre {
+  direction: ltr;
   margin: 0;
   padding: 14px 16px;
   overflow-x: auto;
@@ -355,8 +356,8 @@ a.amo-card:hover .amo-card__corner { background: var(--amo-ink); color: var(--am
   content: counter(amo-line, decimal-leading-zero);
   display: inline-block;
   width: 3ch;
-  margin-right: 1.5ch;
-  text-align: right;
+  margin-inline-end: 1.5ch;
+  text-align: end;
   color: var(--amo-ink-3);
   user-select: none;
 }

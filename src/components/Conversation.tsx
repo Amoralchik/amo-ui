@@ -20,7 +20,7 @@ export interface BubbleProps extends ComponentPropsWithRef<"div"> {
 /** The surface behind a message. Plain strings keep their line breaks. */
 export function Bubble({ tone = "muted", className, children, ...rest }: BubbleProps) {
   return (
-    <div className={cx("amo-bubble", `amo-bubble--${tone}`, typeof children === "string" && "amo-bubble--text", className)} {...rest}>
+    <div className={cx("amo-bubble", `amo-bubble--${tone}`, typeof children === "string" && "amo-bubble--text", className)} dir={typeof children === "string" ? "auto" : undefined} {...rest}>
       {children}
     </div>
   );
@@ -174,9 +174,9 @@ export function MessageText({ children, allowLink = () => true, renderLink, clas
     <div className={cx("amo-message-text", className)} {...rest}>
       {blocks.map((b, i) => {
         if (b.t === "code") return <CodeBlock key={i} code={b.code} label={b.lang || "text"} />;
-        if (b.t === "p") return <p key={i}>{inline(b.line)}</p>;
+        if (b.t === "p") return <p key={i} dir="auto">{inline(b.line)}</p>;
         const items = b.items.map((it, j) => <li key={j}>{inline(it)}</li>);
-        return b.ordered ? <ol key={i} start={b.start}>{items}</ol> : <ul key={i}>{items}</ul>;
+        return b.ordered ? <ol key={i} dir="auto" start={b.start}>{items}</ol> : <ul key={i} dir="auto">{items}</ul>;
       })}
     </div>
   );
@@ -280,7 +280,7 @@ export function Suggestions({ items, onPick, disabled, className, ...rest }: Sug
   return (
     <ul role="list" className={cx("amo-suggestions", className)} {...rest}>
       {items.map((s) => (
-        <li key={s}><button type="button" disabled={disabled} onClick={() => onPick(s)}>{s}<span aria-hidden="true">→</span></button></li>
+        <li key={s}><button type="button" disabled={disabled} onClick={() => onPick(s)}>{s}<span className="amo-mirror" aria-hidden="true">→</span></button></li>
       ))}
     </ul>
   );
@@ -390,7 +390,7 @@ export function Attachment({
           : <span className="amo-attachment__name" title={name}>{name}</span>}
         {error != null ? <span className="amo-attachment__note" role="alert">{error}</span>
           : uploading ? <Progress value={progress} aria-label={`Uploading ${name}`} className="amo-attachment__bar" />
-          : size !== undefined && <span className="amo-attachment__note">{formatBytes(size)}</span>}
+          : size !== undefined && <span className="amo-attachment__note"><bdi>{formatBytes(size)}</bdi></span>}
       </div>
       {error != null && onRetry && <Button size="sm" variant="ghost" onClick={onRetry}>{retryLabel}</Button>}
       {onRemove && (
@@ -531,6 +531,7 @@ export function Composer({
           maxLength={maxLength}
           disabled={disabled}
           value={value}
+          dir={value ? "auto" : undefined}
           style={{ maxHeight: `calc(${maxRows} * 1.4em + 16px)` }}
           onChange={(e) => set(e.target.value)}
           onKeyDown={onKeyDown}

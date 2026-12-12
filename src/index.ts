@@ -49,7 +49,7 @@ export {
 } from "./components/Navigation";
 export type {
   RenderLink, NavLinkRenderProps, TopBarProps, TopBarLink, TabsProps, TabItem, BreadcrumbProps, BreadcrumbItem,
-  PaginationProps, Command, CommandPaletteProps, SiteFooterProps,
+  PaginationProps, PaginationLabels, Command, CommandPaletteProps, SiteFooterProps,
 } from "./components/Navigation";
 
 export {

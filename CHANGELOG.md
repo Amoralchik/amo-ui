@@ -2,6 +2,17 @@
 
 ## 0.1.0 — unreleased
 
+### Direction (slice 8)
+- Every component works right to left: set `dir="rtl"` on `<html>` or any subtree. Layout uses logical CSS properties; Left and Right arrow keys, carousel scrolling, resize drags, popover placement, sheets, toasts, sliders, progress bars and arrows follow the direction.
+- `side` on popovers, tooltips and `Sheet`, and `position` on `ToastProvider`, take `start` and `end`; `left` and `right` never flip. `Sheet` now defaults to `end` and toasts to `bottom-end`, which look the same as before in left-to-right pages. `Tooltip` also gained `left`.
+- `.amo-mirror` flips your own arrow glyphs; `--amo-dir` (1 or -1) is there for your own transforms.
+- Arabic-script text (by `lang`) gets no letter tracking, so letters join, and taller headings.
+- Code, keys, terminals, one-time codes and chart plots stay left to right. `CornerMeta` keeps its named corners.
+- Signs stay in front of plain values ("+8%") in `Stat` and `Table`; chat text picks its direction from its content.
+- `Pagination` takes `labels` for translation. `Calendar` shows one-letter weekdays where two letters would repeat (Arabic, Hebrew).
+- Fixed: top and bottom sheets ran under the page scrollbar; `RangePicker` scrolled sideways between 640 and 840px wide.
+- Docs: Foundations / 05 Direction, and an LTR / RTL switch in the header.
+
 ### Conversation (slice 7)
 - `MessageScroller`: stays at the end while messages arrive, but only for a reader who is there; scrolled up it holds still and offers a button back. `busy` makes screen readers wait for the whole answer.
 - `Message` (user, assistant, system; avatar, time, actions, error, `continued`) and `Bubble` (five tones).

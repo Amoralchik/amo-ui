@@ -49,8 +49,8 @@
 
 /* Icons / arrows inside: <svg>, <i>, or a text glyph in <span aria-hidden> */
 .amo-btn > svg { width: 1.15em; height: 1.15em; flex: none; }
-.amo-btn__arrow { display: inline-block; transition: transform var(--amo-motion-fast) var(--amo-motion-ease); }
-.amo-btn:hover .amo-btn__arrow { transform: translateX(3px); }
+.amo-btn__arrow { display: inline-block; transition: translate var(--amo-motion-fast) var(--amo-motion-ease); }
+.amo-btn:hover .amo-btn__arrow { translate: calc(3px * var(--amo-dir)) 0; }
 
 /* ---- variants ---- */
 .amo-btn--accent { --_bg: var(--amo-accent); --_fg: var(--amo-on-accent); --_bd: var(--amo-line-strong); }
@@ -105,5 +105,5 @@
    Group: buttons share borders, no gaps.
    ============================================================ */
 .amo-btn-group { display: inline-flex; }
-.amo-btn-group > .amo-btn + .amo-btn { margin-left: calc(var(--amo-border-rule) * -1); }
+.amo-btn-group > .amo-btn + .amo-btn { margin-inline-start: calc(var(--amo-border-rule) * -1); }
 .amo-btn-group > .amo-btn:hover { position: relative; z-index: 1; }

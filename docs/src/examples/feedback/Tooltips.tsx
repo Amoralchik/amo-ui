@@ -9,7 +9,7 @@ export default function Tooltips() {
       <Tooltip content="Opens below" side="bottom">
         <Button variant="ghost">Bottom</Button>
       </Tooltip>
-      <Tooltip content="Ctrl + K" side="right">
+      <Tooltip content="Ctrl + K" side="end">
         <IconButton label="Search" icon="⌕" />
       </Tooltip>
     </Cluster>

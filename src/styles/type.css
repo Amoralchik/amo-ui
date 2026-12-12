@@ -27,7 +27,7 @@
 :where(h1), .amo-h1 {
   font-size: var(--amo-fs-h1);
   font-weight: 900;
-  line-height: 0.84;
+  line-height: max(0.84, var(--amo-lh-min));
   letter-spacing: var(--amo-tracking-display);
 }
 :where(h2), .amo-h2 {
@@ -36,7 +36,7 @@
   line-height: var(--amo-lh-tight);
   letter-spacing: -0.035em;
 }
-:where(h3), .amo-h3 { font-size: var(--amo-fs-h3); line-height: 0.95; }
+:where(h3), .amo-h3 { font-size: var(--amo-fs-h3); line-height: max(0.95, var(--amo-lh-min)); }
 :where(h4), .amo-h4 { font-size: var(--amo-fs-h4); line-height: 1; }
 
 /* Uppercase sub-headline, medium weight, condensed: "ZERO LATENCY BETWEEN INTENT AND EXECUTION" */

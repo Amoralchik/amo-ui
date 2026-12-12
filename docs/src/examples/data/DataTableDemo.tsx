@@ -12,7 +12,7 @@ const columns: DataTableColumn<Member, Col>[] = [
   { key: "level", header: "Level", align: "end", sortable: true, firstSort: "descending" },
   { key: "messages", header: "Messages", align: "end", sortable: true, firstSort: "descending", render: (m) => m.messages.toLocaleString("en-US") },
   { key: "voiceMin", header: "Voice", label: "Voice minutes", align: "end", sortable: true, firstSort: "descending", render: (m) => hours(m.voiceMin) },
-  { key: "topChannel", header: "Top channel", render: (m) => `#${m.topChannel}` },
+  { key: "topChannel", header: "Top channel", render: (m) => <bdi>#{m.topChannel}</bdi> },
   { key: "joined", header: "Joined", mono: true, sortable: true, defaultHidden: true },
 ];
 

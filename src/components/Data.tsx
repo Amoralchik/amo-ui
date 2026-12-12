@@ -2,7 +2,7 @@ import {
   Children, Fragment, useMemo, useState,
   type ComponentPropsWithRef, type CSSProperties, type Key, type ReactNode,
 } from "react";
-import { cx, px, seededRandom, vars, type Length } from "../utils";
+import { cx, isolate, px, seededRandom, vars, type Length } from "../utils";
 import { accentTokens } from "../accent";
 
 /* ============================================================
@@ -105,7 +105,7 @@ export function Table<T, K extends string = string>({
   const pad = String(rows.length).length < 2 ? 2 : String(rows.length).length;
   const pinned = (c: TableColumn<T, K>): CSSProperties | undefined =>
     // 1px past the edge: at fractional scaling, scrolled cells would peek through beside it.
-    c.pin ? { left: c.pin === true ? -1 : px(c.pin) } : undefined;
+    c.pin ? { insetInlineStart: c.pin === true ? -1 : px(c.pin) } : undefined;
   return (
     <div className={cx("amo-table-wrap", wrapperClassName)} style={maxHeight !== undefined ? { maxHeight: px(maxHeight), overflowY: "auto" } : undefined}>
       <table className={cx("amo-table", dense && "amo-table--dense", striped && "amo-table--striped", ruled && "amo-table--ruled", className)} {...rest}>
@@ -139,7 +139,7 @@ export function Table<T, K extends string = string>({
             <tr key={rowKey ? rowKey(row, original) : original} aria-selected={isSelected ? isSelected(row) : undefined}>
               {numbered && <td className="amo-table__index">{String(i + 1).padStart(pad, "0")}</td>}
               {columns.map((c) => {
-                const content = c.render ? c.render(row, original) : (cellValue(row, c.key) as ReactNode);
+                const content = c.render ? c.render(row, original) : isolate(cellValue(row, c.key) as ReactNode);
                 const props = {
                   "data-align": c.align && c.align !== "start" ? c.align : undefined,
                   "data-mono": c.mono ? "" : undefined,
@@ -544,7 +544,7 @@ export function IndexRow({
   no, label = "ENTRY", title, text, meta, media, href, target, rel, accent, arrow, className, style, ...rest
 }: IndexRowProps) {
   const external = href !== undefined && /^https?:/.test(href);
-  const glyph = arrow === false ? null : arrow ?? (href === undefined ? null : external ? "↗" : "→");
+  const glyph = arrow === false ? null : arrow ?? (href === undefined ? null : <span className="amo-mirror">{external ? "↗" : "→"}</span>);
   const tokens = accent ? accentTokens(accent) : undefined;
   const inner = (
     <>
