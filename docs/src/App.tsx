@@ -14,6 +14,7 @@ import { Display } from "./pages/Display";
 import { Shell } from "./pages/Shell";
 import { Charts } from "./pages/Charts";
 import { Dates } from "./pages/Dates";
+import { Conversation } from "./pages/Conversation";
 import { Data } from "./pages/Data";
 import { Poster } from "./pages/Poster";
 
@@ -29,8 +30,9 @@ const PAGES = [
   { slug: "shell", num: "08", title: "Shell", Page: Shell },
   { slug: "charts", num: "09", title: "Charts", Page: Charts },
   { slug: "dates", num: "10", title: "Dates", Page: Dates },
-  { slug: "data", num: "11", title: "Data", Page: Data },
-  { slug: "poster", num: "12", title: "Poster", Page: Poster },
+  { slug: "conversation", num: "11", title: "Conversation", Page: Conversation },
+  { slug: "data", num: "12", title: "Data", Page: Data },
+  { slug: "poster", num: "13", title: "Poster", Page: Poster },
 ] as const;
 
 /* ---------- hash routing: #/primitives/button → page "primitives", anchor "button" ---------- */

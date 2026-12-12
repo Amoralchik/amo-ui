@@ -110,3 +110,10 @@ export { DataTable, toCSV } from "./components/DataTable";
 export type { DataTableColumn, DataTableFilter, DataTableProps, DataTableSelection, FilterValues } from "./components/DataTable";
 export { Carousel } from "./components/Carousel";
 export type { CarouselProps } from "./components/Carousel";
+export {
+  Message, Bubble, MessageText, MessageScroller, Suggestions, Trace, Attachment, AttachmentList, Composer, Questionnaire, formatBytes,
+} from "./components/Conversation";
+export type {
+  MessageProps, MessageFrom, BubbleProps, BubbleTone, MessageTextProps, MessageScrollerProps, SuggestionsProps, TraceProps, TraceStep,
+  TraceStatus, AttachmentProps, ComposerProps, Question, QuestionOption, Answers, QuestionnaireLabels, QuestionnaireProps,
+} from "./components/Conversation";

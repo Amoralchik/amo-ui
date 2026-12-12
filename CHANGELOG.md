@@ -2,6 +2,15 @@
 
 ## 0.1.0 — unreleased
 
+### Conversation (slice 7)
+- `MessageScroller`: stays at the end while messages arrive, but only for a reader who is there; scrolled up it holds still and offers a button back. `busy` makes screen readers wait for the whole answer.
+- `Message` (user, assistant, system; avatar, time, actions, error, `continued`) and `Bubble` (five tones).
+- `MessageText`: paragraphs, lists, bold, italic, code and links from a string. Never renders HTML, drops `javascript:` and `data:` links, and copes with half-arrived text.
+- `Composer`: grows with its text, Enter sends (not while an IME is composing, and not on touch keyboards), Stop while busy, files by picker, paste or drop.
+- `Attachment` / `AttachmentList`, `formatBytes`, `Trace` (the steps behind an answer, folded to one line), `Suggestions`, and `Questionnaire` (one question at a time: single, multiple, text, "Other").
+- A `Sheet` with a `MessageScroller` inside lets the thread do the scrolling.
+- Docs page 11 / Conversation (Data and Poster are now 12 and 13).
+
 ### Data table and carousel (slice 6)
 - `DataTable`: `Table` with search, checkbox filters, a columns menu (remembered with `storageKey`), row selection with bulk actions, paging and CSV export. `manual` + `total` + `loading` drive a server instead.
 - `toCSV`: quoted, CRLF, and text that looks like a formula is defused, since member names are user input.

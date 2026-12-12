@@ -77,6 +77,7 @@ Accent tokens:
 | **Shell** | `AppShell` `Sidebar` `SidebarTrigger` `useSidebar` `PageHeader` `ResizableGroup` `ResizablePanel` `NavigationMenu` `Menubar` |
 | **Data table** | `DataTable` (search, filters, columns menu, selection, paging, CSV, server mode) `toCSV` |
 | **Carousel** | `Carousel` (native scroll-snap, optional autoplay) |
+| **Conversation** | `Message` `Bubble` `MessageText` (safe markdown subset) `MessageScroller` `Suggestions` `Trace` `Attachment` `Composer` `Questionnaire` |
 | **Dates** | `Calendar` `DatePicker` `RangePicker` `InputOTP` and date helpers (`toISODate`, `formatRange`, …) |
 | **Charts** | `LineChart` `BarChart` `Histogram` `BarList` `Sparkline` `DonutChart` `SegmentedBar` `Heatmap` `ChartLegend` (plain SVG/HTML, no chart library) |
 | **Feedback** | `Alert` `Progress` `Spinner` `SpinnerText` `Tooltip` `Dialog` `ToastProvider` + `useToast()` |

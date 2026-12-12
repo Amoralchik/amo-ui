@@ -25,7 +25,7 @@ Slices, in build order. Each ships with docs, examples and a contrast check.
 5. ✓ **Dates and codes.** Calendar, Date Picker, Range Picker (7d / 30d / custom), Input OTP.
 6. ✓ **Data table.** Table with a column visibility menu, row selection, filter, CSV export hook and
    pagination; Carousel.
-7. **Conversation.** Message, Bubble, Message Scroller, Attachment, Trace, Questionnaire, for the
+7. ✓ **Conversation.** Message, Bubble, Message Scroller, Attachment, Trace, Questionnaire, for the
    Rem Ask panel.
 8. **Direction.** An RTL pass over every component.
 

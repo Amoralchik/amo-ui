@@ -1,0 +1,233 @@
+/* ============================================================
+   Conversation
+   .amo-thread       scroller that stays at the end
+   .amo-message      one turn; --user | --assistant | --system
+   .amo-bubble       surface; --ink | --accent | --muted | --outline | --plain
+   .amo-message-text formatted answer
+   .amo-suggestions  starter questions
+   .amo-trace        steps behind an answer
+   .amo-attachment   file chip
+   .amo-composer     growing input with send / stop
+   .amo-quiz         questions one at a time
+   ============================================================ */
+
+/* ---- scroller ---- */
+.amo-thread { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; min-height: 0; }
+.amo-thread__box { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.amo-thread__box:focus-visible { outline: var(--amo-border-rule) solid var(--amo-focus); outline-offset: -2px; }
+.amo-thread__inner { display: flex; flex-direction: column; gap: var(--amo-space-5); padding: var(--amo-space-4); }
+.amo-thread__jump { position: absolute; bottom: var(--amo-space-3); left: 50%; translate: -50% 0; }
+
+/* In a Sheet the thread does the scrolling; put the Composer in the sheet's footer. */
+.amo-sheet__body:has(> .amo-thread) { display: flex; flex-direction: column; gap: 0; min-height: 0; padding: 0; overflow: hidden; }
+.amo-sheet__body:has(> .amo-thread) > :not(.amo-thread) { flex: none; margin: var(--amo-space-4) var(--amo-space-4) 0; }
+.amo-sheet__body > .amo-thread { margin-top: var(--amo-space-3); border-top: var(--amo-border-hair) solid var(--amo-line); }
+
+/* ---- message ---- */
+.amo-message { display: flex; gap: var(--amo-space-3); min-width: 0; max-width: 100%; }
+.amo-message__main { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; max-width: 100%; }
+.amo-message--assistant .amo-message__main { flex: 1 1 auto; }
+.amo-message--user { flex-direction: row-reverse; }
+.amo-message--user .amo-message__main { align-items: flex-end; max-width: 85%; }
+.amo-message__avatar { flex: none; }
+/* Hidden but there, so the text stays in its column. */
+.amo-message.is-continued .amo-message__avatar { height: 0; visibility: hidden; }
+.amo-message.is-continued { margin-top: calc(var(--amo-space-4) * -1); }
+.amo-message__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.amo-message__name { font-size: var(--amo-fs-sm); font-weight: 700; }
+.amo-message__time,
+.amo-message--system {
+  font-family: var(--amo-font-mono);
+  font-size: var(--amo-fs-micro);
+  letter-spacing: var(--amo-tracking-label);
+  text-transform: uppercase;
+  color: var(--amo-ink-3);
+}
+.amo-message--system { align-items: center; text-align: center; }
+.amo-message--system::before,
+.amo-message--system::after { content: ""; flex: 1 1 0; min-width: 16px; height: var(--amo-border-hair); background: var(--amo-line); }
+.amo-message__error { font-size: var(--amo-fs-sm); color: var(--amo-fault); }
+.amo-message__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+
+/* ---- bubble ---- */
+.amo-bubble { min-width: 0; max-width: 100%; padding: 10px 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.amo-bubble--text { white-space: pre-wrap; }
+.amo-bubble--ink { background: var(--amo-ink); color: var(--amo-paper); }
+.amo-bubble--accent { background: var(--amo-accent); color: var(--amo-on-accent); }
+.amo-bubble--muted { background: var(--amo-paper-2); color: var(--amo-ink); }
+.amo-bubble--outline { border: var(--amo-border-hair) solid var(--amo-line-strong); }
+.amo-bubble--plain { width: 100%; padding: 0; }
+.amo-bubble:is(.amo-bubble--ink, .amo-bubble--accent) a { color: inherit; }
+.amo-bubble:is(.amo-bubble--ink, .amo-bubble--accent) ::selection { background: var(--amo-paper); color: var(--amo-ink); }
+
+/* ---- formatted text ---- */
+.amo-message-text > * { margin: 0; }
+.amo-message-text > * + * { margin-top: 0.75em; }
+.amo-message-text :is(ul, ol) { padding-left: 1.5em; }
+.amo-message-text ul { list-style: square; }
+.amo-message-text ol { list-style: decimal; }
+.amo-message-text li + li { margin-top: 0.3em; }
+.amo-message-text li::marker { color: var(--amo-ink-3); font-family: var(--amo-font-mono); font-size: 0.9em; }
+.amo-message-text :is(p, li) > code { padding: 1px 5px; background: var(--amo-code-bg); color: var(--amo-ink); font-family: var(--amo-font-mono); font-size: 0.88em; }
+
+/* ---- suggestions ---- */
+.amo-suggestions { display: grid; gap: var(--amo-space-2); margin: 0; padding: 0; list-style: none; }
+.amo-suggestions button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--amo-space-3);
+  width: 100%;
+  padding: 12px 14px;
+  border: var(--amo-border-hair) solid var(--amo-line-strong);
+  background: var(--amo-paper);
+  color: var(--amo-ink);
+  font: inherit;
+  font-size: var(--amo-fs-sm);
+  text-align: left;
+  cursor: pointer;
+}
+.amo-suggestions button:hover:not(:disabled) { background: var(--amo-ink); color: var(--amo-paper); }
+.amo-suggestions button:focus-visible { outline: var(--amo-border-rule) solid var(--amo-focus); outline-offset: 2px; }
+.amo-suggestions button:disabled { color: var(--amo-ink-3); cursor: not-allowed; }
+.amo-suggestions button > span { font-family: var(--amo-font-mono); }
+
+/* ---- trace ---- */
+.amo-trace { max-width: 100%; font-size: var(--amo-fs-sm); color: var(--amo-ink-2); }
+.amo-trace__head { display: inline-flex; align-items: center; gap: var(--amo-space-2); max-width: 100%; min-height: 28px; list-style: none; cursor: pointer; }
+.amo-trace__head::-webkit-details-marker { display: none; }
+.amo-trace__head:hover { color: var(--amo-ink); }
+.amo-trace__head:focus-visible { outline: var(--amo-border-rule) solid var(--amo-focus); outline-offset: 2px; }
+.amo-trace__title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.amo-trace__chev { flex: none; font-family: var(--amo-font-mono); transition: rotate var(--amo-motion-base); }
+.amo-trace[open] .amo-trace__chev { rotate: 180deg; }
+.amo-trace__mark { flex: none; width: 1ch; font-family: var(--amo-font-mono); font-weight: 700; color: var(--amo-ink-3); }
+.amo-trace__mark[data-status="done"] { color: var(--amo-ok); }
+.amo-trace__mark[data-status="failed"] { color: var(--amo-fault); }
+.amo-trace__mark[data-status="running"] { color: var(--amo-accent-text); }
+.amo-trace__steps { display: grid; gap: 8px; margin: 6px 0 4px; padding: 4px 0 4px 12px; border-left: var(--amo-border-rule) solid var(--amo-line); list-style: none; }
+.amo-trace__steps > li { display: flex; align-items: baseline; gap: var(--amo-space-2); min-width: 0; }
+.amo-trace__steps > li[data-status="pending"] { color: var(--amo-ink-3); }
+.amo-trace__body { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.amo-trace__detail { margin-top: 2px; color: var(--amo-ink-3); }
+li[data-status="failed"] .amo-trace__detail { color: var(--amo-fault); }
+.amo-trace__meta { flex: none; font-family: var(--amo-font-mono); font-size: var(--amo-fs-micro); font-variant-numeric: tabular-nums; color: var(--amo-ink-3); }
+
+.amo-trace + .amo-message-text:not(:empty) { margin-top: var(--amo-space-3); }
+
+/* ---- attachment ---- */
+.amo-attachments { display: flex; flex-wrap: wrap; gap: var(--amo-space-2); min-width: 0; }
+.amo-attachment {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: 240px;
+  max-width: 100%;
+  min-width: 0;
+  padding: 6px;
+  border: var(--amo-border-hair) solid var(--amo-line-strong);
+  background: var(--amo-paper);
+  color: var(--amo-ink);
+  text-align: left;
+}
+.amo-attachment--error { border-color: var(--amo-fault); }
+.amo-attachment__thumb {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  background: var(--amo-paper-3);
+  color: var(--amo-ink-2);
+  font-family: var(--amo-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+.amo-attachment__thumb > img { width: 100%; height: 100%; object-fit: cover; }
+.amo-attachment__main { display: grid; gap: 3px; flex: 1 1 auto; min-width: 0; }
+.amo-attachment__name { overflow: hidden; color: inherit; font-size: 14px; font-weight: 600; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.amo-attachment__note { font-size: 12px; line-height: 1.3; color: var(--amo-ink-3); }
+.amo-attachment--error .amo-attachment__note { color: var(--amo-fault); }
+.amo-attachment__remove {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--amo-font-mono);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.amo-attachment__remove:hover { background: var(--amo-ink); color: var(--amo-paper); }
+.amo-attachment__remove:focus-visible { outline: var(--amo-border-rule) solid var(--amo-focus); }
+
+/* ---- composer ---- */
+.amo-composer { display: grid; gap: var(--amo-space-2); min-width: 0; }
+.amo-composer__row {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 5px;
+  border: var(--amo-border-hair) solid var(--amo-line-strong);
+  background: var(--amo-paper);
+}
+.amo-composer__row:focus-within { outline: var(--amo-border-rule) solid var(--amo-focus); outline-offset: 1px; }
+/* A focused button draws its own ring; don't ring the whole box as well. */
+.amo-composer__row:has(button:focus-visible) { outline: none; }
+.amo-composer.is-dropping .amo-composer__row { border-style: dashed; background: var(--amo-paper-2); }
+.amo-composer__input.amo-textarea {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 36px;
+  padding: 8px;
+  border: 0;
+  outline: none;
+  box-shadow: none;
+  background: none;
+  line-height: 1.4;
+  resize: none;
+}
+.amo-composer__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--amo-space-3); min-height: 28px; }
+.amo-composer__hint { font-size: 12.5px; line-height: 1.35; color: var(--amo-ink-3); }
+
+/* ---- questionnaire ---- */
+.amo-quiz { width: 100%; padding: var(--amo-space-4); border: var(--amo-border-rule) solid var(--amo-line-strong); background: var(--amo-paper); }
+.amo-quiz:focus, .amo-quiz__title:focus { outline: none; }
+.amo-quiz fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.amo-quiz__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 24px;
+  margin-bottom: var(--amo-space-2);
+  font-family: var(--amo-font-mono);
+  font-size: var(--amo-fs-micro);
+  letter-spacing: var(--amo-tracking-label);
+  text-transform: uppercase;
+  color: var(--amo-ink-3);
+}
+.amo-quiz__dismiss { min-height: 24px; padding: 0 4px; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.amo-quiz__dismiss:hover { color: var(--amo-ink); }
+.amo-quiz__dismiss:focus-visible { outline: var(--amo-border-rule) solid var(--amo-focus); }
+.amo-quiz__title { margin: 0 0 var(--amo-space-3); font-size: var(--amo-fs-body); font-weight: 700; line-height: 1.3; }
+.amo-quiz__desc { margin: calc(var(--amo-space-2) * -1) 0 var(--amo-space-3); font-size: var(--amo-fs-sm); color: var(--amo-ink-2); }
+.amo-quiz__options { display: grid; gap: var(--amo-space-2); }
+.amo-quiz__option { width: 100%; padding: 10px 12px; border: var(--amo-border-hair) solid var(--amo-line); font-size: var(--amo-fs-sm); }
+.amo-quiz__option:hover { border-color: var(--amo-line-strong); }
+.amo-quiz__option:has(> input:checked) { border-color: var(--amo-line-strong); background: var(--amo-paper-2); }
+.amo-quiz__option small { display: block; margin-top: 2px; font-size: 13px; color: var(--amo-ink-2); }
+.amo-quiz__error { margin: var(--amo-space-3) 0 0; font-size: var(--amo-fs-sm); color: var(--amo-fault); }
+.amo-quiz__nav { display: flex; justify-content: flex-end; gap: var(--amo-space-2); margin-top: var(--amo-space-4); }
+.amo-quiz--done { border-width: var(--amo-border-hair); }
+.amo-quiz--done dl { display: grid; gap: var(--amo-space-3); margin: 0; }
+.amo-quiz--done dt { font-size: var(--amo-fs-sm); color: var(--amo-ink-2); }
+.amo-quiz--done dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+
+@media (forced-colors: active) {
+  .amo-bubble:not(.amo-bubble--plain) { border: 1px solid CanvasText; }
+}
