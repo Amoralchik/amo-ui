@@ -4,6 +4,7 @@ import {
 } from "react";
 import { cx, frameClass, inlineKey, px, seededRandom, vars, type Frame, type Length } from "../utils";
 import { useLink } from "../link";
+import { Button } from "./Button";
 import { useWords } from "./Provider";
 import type { Tone } from "./Primitives";
 
@@ -233,30 +234,95 @@ export function Skeleton({ width, height, shape = "rect", lines = 1, className, 
 export interface EmptyProps extends Omit<ComponentPropsWithRef<"div">, "title"> {
   title: ReactNode;
   description?: ReactNode;
-  /** Glyph or small illustration. Default "∅". */
+  /** Glyph or small illustration. Default "∅", and "✕" for a fault. */
   icon?: ReactNode;
   /** Buttons under the text. */
   actions?: ReactNode;
   /** Mono code above the title: "ERR 0 / NO DATA". */
   label?: ReactNode;
   size?: "sm" | "md";
+  /** "fault": something failed, rather than nothing to show. */
+  tone?: "neutral" | "fault";
   /** Dashed frame around it. Default true. */
   framed?: boolean;
   /** "brackets" swaps the dashes for a hairline box with corner brackets. Default: what the skin sets. */
   frame?: Frame;
 }
-/** "Nothing here yet" with one clear next step. */
+/** "Nothing here yet", or "this failed", with one clear next step. */
 export function Empty({
-  title, description, icon = "∅", actions, label, size = "md", framed = true, frame, className, ...rest
+  title, description, tone = "neutral", icon = tone === "fault" ? "✕" : "∅", actions, label, size = "md", framed = true, frame, className, ...rest
 }: EmptyProps) {
   return (
-    <div className={cx("amo-empty", size === "sm" && "amo-empty--sm", framed && "amo-empty--framed", frameClass(frame), className)} {...rest}>
+    <div className={cx("amo-empty", size === "sm" && "amo-empty--sm", tone === "fault" && "amo-empty--fault", framed && "amo-empty--framed", frameClass(frame), className)} {...rest}>
       <span className="amo-empty__icon" aria-hidden="true">{icon}</span>
       {label != null && <span className="amo-empty__label">{label}</span>}
       <p className="amo-empty__title">{title}</p>
       {description != null && <p className="amo-empty__desc">{description}</p>}
       {actions != null && <div className="amo-empty__actions">{actions}</div>}
     </div>
+  );
+}
+
+/* ============================================================
+   Data state
+   ============================================================ */
+export interface DataStateProps<T = unknown> {
+  /** "pending" and "loading" mean the same, so a query's own status fits. */
+  status: "pending" | "loading" | "error" | "success";
+  /**
+   * The loaded data. With it, what is on screen stays through a refetch and through a failed one,
+   * and null or an empty list shows `empty`. Without it, use `isEmpty`.
+   */
+  data?: T;
+  isEmpty?: boolean;
+  /** An Error or a sentence, shown under the title. An element replaces the whole message. */
+  error?: unknown;
+  /** Adds a "Try again" button to the error. */
+  onRetry?: () => void;
+  /** Nothing to show: an <Empty>. */
+  empty?: ReactNode;
+  /** Placeholder for the first load, best in the shape of the content. Default: one skeleton block. */
+  loading?: ReactNode;
+  children: ReactNode | ((data: NonNullable<T>) => ReactNode);
+}
+/**
+ * Loading, then an error, an empty state or the content. Draws no element around them.
+ * ```tsx
+ * <DataState status={query.status} data={query.data} error={query.error} onRetry={query.refetch}
+ *   loading={<MembersSkeleton />} empty={<Empty title="No members yet" />}>
+ *   {(members) => <Table columns={columns} rows={members} />}
+ * </DataState>
+ * ```
+ */
+export function DataState<T = unknown>(props: DataStateProps<T>) {
+  const { status, data, isEmpty, error, onRetry, empty, loading, children } = props;
+  const { labels: { dataState: t } } = useWords();
+  // Without `data`: content was shown, and no new load has started since.
+  const [shown, setShown] = useState(false);
+  const next = status === "success" || (status === "error" && shown);
+  if (next !== shown) setShown(next);
+  const ready = status === "success" || ("data" in props ? data != null : next);
+
+  let view: ReactNode;
+  if (ready) {
+    const none = isEmpty ?? ("data" in props && (data == null || (Array.isArray(data) && data.length === 0 && empty !== undefined)));
+    view = none ? empty : typeof children === "function" ? children(data as NonNullable<T>) : children;
+  } else if (status === "error") {
+    view = isValidElement(error) ? error : (
+      <Empty
+        role="alert"
+        tone="fault"
+        title={t.error}
+        description={error instanceof Error ? error.message : typeof error === "string" ? error : undefined}
+        actions={onRetry && <Button size="sm" onClick={() => onRetry()}>{t.retry}</Button>}
+      />
+    );
+  } else view = loading ?? <Skeleton height={160} />;
+  return (
+    <>
+      <span className="amo-sr-only" role="status">{!ready && status !== "error" ? t.loading : ""}</span>
+      {view}
+    </>
   );
 }
 

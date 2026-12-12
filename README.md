@@ -234,7 +234,7 @@ Create `labels` and `renderLink` outside your component, or every render updates
 | **Containers** | `Card` `SpecCard` `Panel` `Stat` `Terminal` `TerminalComment` `TerminalGlyph` `CodeBlock` `Barcode` |
 | **Navigation** | `TopBar` `Tabs` `Breadcrumb` `Pagination` `CommandPalette` + `useCommandPalette()` `SiteFooter` |
 | **Overlays** | `Popover` `HoverCard` `DropdownMenu` `ContextMenu` `SelectMenu` `Combobox` `Sheet` `Drawer` `AlertDialog` + `place()` |
-| **Display** | `Accordion` `Collapsible` `Avatar` `AvatarGroup` `Badge` `Skeleton` `Empty` `Item` `ItemGroup` `AspectRatio` `ScrollArea` `Toggle` `ToggleGroup` |
+| **Display** | `Accordion` `Collapsible` `Avatar` `AvatarGroup` `Badge` `Skeleton` `Empty` `DataState` `Item` `ItemGroup` `AspectRatio` `ScrollArea` `Toggle` `ToggleGroup` |
 | **Shell** | `AppShell` `Sidebar` `SidebarTrigger` `useSidebar` `PageHeader` `ResizableGroup` `ResizablePanel` `NavigationMenu` `Menubar` |
 | **Data table** | `DataTable` (search, filters, columns menu, selection, paging, CSV, server mode) `toCSV` |
 | **Carousel** | `Carousel` (native scroll-snap, optional autoplay) |

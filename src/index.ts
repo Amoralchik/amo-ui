@@ -77,10 +77,10 @@ export type {
   Side, Align,
 } from "./components/Overlay";
 export {
-  Accordion, Collapsible, Avatar, AvatarGroup, Badge, Skeleton, Empty, Item, ItemGroup, AspectRatio, ScrollArea, Toggle, ToggleGroup,
+  Accordion, Collapsible, Avatar, AvatarGroup, Badge, Skeleton, Empty, DataState, Item, ItemGroup, AspectRatio, ScrollArea, Toggle, ToggleGroup,
 } from "./components/Display";
 export type {
-  AccordionItem, AccordionProps, CollapsibleProps, AvatarProps, AvatarSize, AvatarGroupProps, BadgeProps, SkeletonProps, EmptyProps,
+  AccordionItem, AccordionProps, CollapsibleProps, AvatarProps, AvatarSize, AvatarGroupProps, BadgeProps, SkeletonProps, EmptyProps, DataStateProps,
   ItemProps, ItemGroupProps, AspectRatioProps, ScrollAreaProps, ToggleProps, ToggleGroupItem, ToggleGroupProps,
   ToggleGroupSingleProps, ToggleGroupMultipleProps,
 } from "./components/Display";

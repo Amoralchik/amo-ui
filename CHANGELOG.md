@@ -18,6 +18,8 @@
 - **Marks.** Corner brackets: `frame="brackets"` on `Panel`, `Card`, `Stat`, `Empty` and `Table`, or the `.amo-brackets` class. A skin turns them on everywhere with the new `--amo-bracket-size`. New `SectionTitle`, `<Hl variant="slab">`, `Ground` (a faint pattern behind the page) and `<PageHeader variant="display">` with `bar` and `art`.
 - `Topo` has a `tile` width: it repeats one seamless tile over a large area.
 - **Changed:** `.amo-table-wrap` is now only the frame of a `Table`. The table scrolls in `.amo-table-scroll` inside it, so overrides of the scrolling belong there. Plain HTML with the table directly in `.amo-table-wrap` still works.
+- **Stats and loading.** `Stat` has `loading` (placeholders as tall as the text, so nothing moves), `note`, `compare` with the previous period, and `href`. Long values wrap inside the tile, and the number follows the density. New `DataState` shows loading, an error with a retry button, an empty state or the content. `Empty` has `tone="fault"`.
+- `AutoGrid` takes a fixed number of `cols` per screen size, and `stagger` fades its children in once.
 - **Density.** `data-density="compact"` on the page or any subtree, or `<Theme density>`, makes controls, tables, menus, cards and text smaller for dashboards. Touch screens keep 44px targets and 16px fields. The default sizes have not changed.
 - New `xs` size for `Button` and `IconButton` (28px, 24px in compact).
 - New `data-amo-hover="lift | invert | none"` and `<Theme hover>`, for the page or any subtree.

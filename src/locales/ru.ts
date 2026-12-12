@@ -35,6 +35,7 @@ export const ru: AmoLabels = {
   },
   composer: { send: "Отправить", stop: "Остановить", attach: "Добавить файлы" },
   contextMenu: { label: "Контекстное меню" },
+  dataState: { loading: "Загрузка", error: "Не удалось загрузить", retry: "Попробовать ещё раз" },
   dataTable: {
     search: (label) => `Поиск: ${label}`, searchPlaceholder: "Поиск",
     empty: "Здесь пока ничего нет", noMatch: "Нет подходящих строк", clearFilters: "Очистить фильтры", reset: "Сбросить",
@@ -73,7 +74,7 @@ export const ru: AmoLabels = {
   sheet: { label: "Панель" },
   shell: { navigation: "Навигация", toggleSidebar: "Свернуть или развернуть боковую панель" },
   spinner: { label: "Загрузка" },
-  stat: { up: "Рост", down: "Спад" },
+  stat: { loading: "Загрузка", up: "Рост", down: "Спад" },
   table: { empty: "Нет данных", row: "Строка" },
   toast: { region: "Уведомления", dismiss: "Закрыть уведомление" },
   trace: { pending: "ожидает", running: "выполняется", done: "готово", failed: "ошибка" },

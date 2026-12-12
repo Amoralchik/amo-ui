@@ -82,6 +82,7 @@ export interface AmoLabels {
   };
   composer: { send: string; stop: string; attach: string };
   contextMenu: { label: string };
+  dataState: { loading: string; error: string; retry: string };
   dataTable: {
     search: (label: string) => string;
     searchPlaceholder: string;
@@ -142,7 +143,7 @@ export interface AmoLabels {
   sheet: { label: string };
   shell: { navigation: string; toggleSidebar: string };
   spinner: { label: string };
-  stat: { up: string; down: string };
+  stat: { loading: string; up: string; down: string };
   table: { empty: string; row: string };
   toast: { region: string; dismiss: string };
   trace: Record<TraceStatus, string>;
@@ -181,6 +182,7 @@ export const en: AmoLabels = {
   },
   composer: { send: "Send", stop: "Stop", attach: "Attach files" },
   contextMenu: { label: "Context menu" },
+  dataState: { loading: "Loading", error: "Could not load this", retry: "Try again" },
   dataTable: {
     search: (label) => `Search ${label}`, searchPlaceholder: "Search",
     empty: "Nothing here yet", noMatch: "No rows match", clearFilters: "Clear filters", reset: "Reset",
@@ -219,7 +221,7 @@ export const en: AmoLabels = {
   sheet: { label: "Panel" },
   shell: { navigation: "Navigation", toggleSidebar: "Toggle sidebar" },
   spinner: { label: "Loading" },
-  stat: { up: "Up", down: "Down" },
+  stat: { loading: "Loading", up: "Up", down: "Down" },
   table: { empty: "No data", row: "Row" },
   toast: { region: "Notifications", dismiss: "Dismiss notification" },
   trace: { pending: "waiting", running: "in progress", done: "done", failed: "failed" },

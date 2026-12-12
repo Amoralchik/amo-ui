@@ -45,6 +45,20 @@ export function Containers() {
       <DocBlock id="stat" num="D / Stat" title="Stat"
         intro={<>A big tabular number with a mono caption. A trend colors the delta, and screen readers hear "Up" or "Down", not the arrow. Put several stats in <code>&lt;AutoGrid ruled&gt;</code>.</>}>
         <Demo name="containers/Stats" layout="block" />
+        <Demo name="containers/StatRow" label="Loading, without moving anything" layout="block" />
+        <Demo name="containers/StatExtras" label="Links, notes and the previous period" layout="block" />
+        <ApiTable rows={[
+          { prop: "value / unit / label", type: "ReactNode", note: "A long value wraps inside the tile." },
+          { prop: "delta / trend", type: 'ReactNode / "up" | "down" | "flat"', note: "Change text, with an arrow and a color." },
+          { prop: "note", type: "ReactNode", note: "A plain line under the number." },
+          { prop: "compare", type: "{ value, label, currentLabel? }", note: "The previous period, smaller, beside the current one." },
+          { prop: "spark / sparkLabel", type: "(number | null)[] / string", note: "A small trend line, and its text for screen readers." },
+          { prop: "loading", type: "boolean", note: "Placeholders as tall as the text. delta, note and spark keep their line if you pass the prop, even as undefined; null means there is none." },
+          { prop: "href", type: "string", note: "The whole tile is a link and lifts, like Card." },
+          { prop: "size", type: '"sm" | "md" | "lg"', note: "All three get smaller in compact density." },
+          { prop: "AutoGrid cols", type: "number | { base, md, lg }", note: "A fixed number of columns: up to 760px, up to 1100px, and above. Without it, as many as fit min." },
+          { prop: "AutoGrid stagger", type: "boolean", note: "Children fade in one after another, once, when the grid first appears." },
+        ]} />
       </DocBlock>
 
       <DocBlock id="terminal" num="E / Terminal & code" title="Terminal"

@@ -11,8 +11,8 @@ export function Display() {
         title={<>Dis&shy;<Hl>play</Hl></>}
         lede="The small parts a dashboard is made of: rows, faces, counts, placeholders, empty states and the bits that open and close. Accordion and Collapsible are native <details>, so they work in prerendered pages with no script."
         toc={[["accordion", "A / Accordion"], ["collapsible", "B / Collapsible"], ["avatar", "C / Avatar"], ["badge", "D / Badge"],
-          ["skeleton", "E / Skeleton"], ["empty", "F / Empty"], ["item", "G / Item"], ["ratio", "H / Aspect ratio"],
-          ["scroll-area", "I / Scroll area"], ["toggle", "J / Toggle & group"], ["carousel", "K / Carousel"]]}
+          ["skeleton", "E / Skeleton"], ["empty", "F / Empty"], ["data-state", "G / Data state"], ["item", "H / Item"], ["ratio", "I / Aspect ratio"],
+          ["scroll-area", "J / Scroll area"], ["toggle", "K / Toggle & group"], ["carousel", "L / Carousel"]]}
       />
 
       <DocBlock id="accordion" num="A / Accordion" title="Accordion"
@@ -72,13 +72,27 @@ export function Display() {
         <Demo name="display/EmptyDemo" layout="grid" />
         <ApiTable rows={[
           { prop: "title / description", type: "ReactNode", note: "Condensed caps title, plain sentence below." },
-          { prop: "icon / label", type: "ReactNode", note: "Boxed glyph (default ∅) and a mono code line." },
+          { prop: "icon / label", type: "ReactNode", note: "Boxed glyph (∅, or ✕ for a fault) and a mono code line." },
+          { prop: "tone", type: '"neutral" | "fault"', note: "fault: something failed." },
           { prop: "actions", type: "ReactNode", note: "Buttons." },
           { prop: "size / framed", type: '"sm" | "md" / boolean', note: "Dashed frame by default." },
         ]} />
       </DocBlock>
 
-      <DocBlock id="item" num="G / Item" title="Item"
+      <DocBlock id="data-state" num="G / Data state" title="Data state"
+        intro={<>Loading, then an error, an empty state or the content: the part every data page repeats. It knows no data library; a query's <code>status</code>, <code>data</code>, <code>error</code> and <code>refetch</code> fit as they are. Pass <code>data</code>, and a failed refetch leaves what is on screen alone.</>}>
+        <Demo name="display/DataStateDemo" layout="block" />
+        <ApiTable rows={[
+          { prop: "status", type: '"pending" | "loading" | "error" | "success"', note: "pending and loading mean the same." },
+          { prop: "data / isEmpty", type: "T / boolean", note: "null or an empty list shows empty. isEmpty overrides that." },
+          { prop: "children", type: "ReactNode | (data) => ReactNode", note: "Use a function, so it only runs when there is data." },
+          { prop: "loading / empty", type: "ReactNode", note: "A placeholder in the shape of the content, and an Empty." },
+          { prop: "error", type: "Error | string | element", note: "Text under the title. An element replaces the whole message. Turning status codes into words is up to the app." },
+          { prop: "onRetry", type: "() => void", note: "Adds a Try again button." },
+        ]} />
+      </DocBlock>
+
+      <DocBlock id="item" num="H / Item" title="Item"
         intro={<>The row every list is made of: media, title and description, a mono value, actions. With <code>href</code> the whole row is clickable and the actions still work on their own. <code>ItemGroup</code> puts rows in a ruled list.</>}>
         <Demo name="display/ItemDemo" layout="block" />
         <ApiTable rows={[
@@ -89,13 +103,13 @@ export function Display() {
         ]} />
       </DocBlock>
 
-      <DocBlock id="ratio" num="H / Aspect ratio" title="Aspect ratio"
+      <DocBlock id="ratio" num="I / Aspect ratio" title="Aspect ratio"
         intro={<>A box that keeps its shape. Images, video, iframes and SVG inside fill it.</>}>
         <Demo name="display/RatioDemo" layout="block" />
         <ApiTable rows={[{ prop: "ratio", type: "number", note: "Width / height. Default 16 / 9." }]} />
       </DocBlock>
 
-      <DocBlock id="scroll-area" num="I / Scroll area" title="Scroll area"
+      <DocBlock id="scroll-area" num="J / Scroll area" title="Scroll area"
         intro={<>A named, focusable region, so keyboard users can scroll it. Thin ink scrollbars; a shade appears at an edge only when there is more to see.</>}>
         <Demo name="display/ScrollDemo" layout="block" />
         <ApiTable rows={[
@@ -104,7 +118,7 @@ export function Display() {
         ]} />
       </DocBlock>
 
-      <DocBlock id="toggle" num="J / Toggle & group" title="Toggle & toggle group"
+      <DocBlock id="toggle" num="K / Toggle & group" title="Toggle & toggle group"
         intro={<>Buttons that stay on (<code>aria-pressed</code>). In a group there is one tab stop and the arrow keys move. <code>single</code> allows none; for a required choice inside a form, use <code>Segmented</code>.</>}>
         <Demo name="display/ToggleDemo" layout="block" />
         <ApiTable rows={[
@@ -115,7 +129,7 @@ export function Display() {
         ]} />
       </DocBlock>
 
-      <DocBlock id="carousel" num="K / Carousel" title="Carousel"
+      <DocBlock id="carousel" num="L / Carousel" title="Carousel"
         intro={<>A native scroll-snap track, so swiping and trackpads just work. Buttons, markers and arrow keys move between stops. With several slides in view, the counter counts stops, not slides.</>}>
         <Demo name="display/CarouselDemo" layout="block" />
         <Demo name="display/CarouselCardsDemo" layout="block" />
