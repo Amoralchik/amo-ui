@@ -11,5 +11,11 @@ export default defineConfig({
     alias: { "amo-ui": fileURLToPath(new URL("./src/index.ts", import.meta.url)) },
   },
   server: { port: 5318, strictPort: true },
-  build: { outDir: "../docs-dist", emptyOutDir: true },
+  build: {
+    outDir: "../docs-dist",
+    emptyOutDir: true,
+    // The first browsers with light-dark(). For older ones Vite rewrites it to variables that are
+    // fixed on :root, and nested dark or light scopes stop working.
+    cssTarget: ["chrome123", "edge123", "firefox120", "safari17.5", "ios17.5"],
+  },
 });

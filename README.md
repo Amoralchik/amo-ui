@@ -55,6 +55,15 @@ Now `className="px-2"` on a component wins over its own padding, and Tailwind's 
 - `core.css` doesn't set a page font. Text inside components that has no font of its own uses yours; for the AMO look, add `body { font-family: var(--amo-font-body) }`.
 - The page follows the OS light or dark setting. For a fixed scheme, set `data-theme` or `color-scheme` on `<html>`.
 
+**Building with Vite?** Set the CSS target, with or without Tailwind:
+
+```ts
+// vite.config.ts
+build: { cssTarget: ["chrome123", "edge123", "firefox120", "safari17.5", "ios17.5"] }
+```
+
+By default Vite 8 rewrites `light-dark()` for older browsers in a way that only works for the whole page. `<Theme inverse>`, `<Theme theme="dark">` and terminals then keep the page's colors. It happens only in production builds, not in `vite dev`. The versions above are the first with `light-dark()`, and the oldest the library supports.
+
 ### Static sites
 
 The components render on the server (`renderToStaticMarkup` works). If you ship no React to the browser, load the small vanilla script so the parts that need JavaScript still work (today: the TopBar menu):

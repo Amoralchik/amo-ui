@@ -83,6 +83,9 @@ The docs import `amo-ui` through an alias to `src/index.ts` and load
 - A new stylesheet must be added to `src/styles/index.css` as
   `@import url("./components/x.css") layer(amo.components);`. The build fails on
   a line written differently, but a missing line just ships nothing.
+- `light-dark()` must reach the browser as written. Keep `build.cssTarget` in
+  `vite.config.ts`: with Vite's default, nested dark areas turn light, and only
+  in the built docs. `tests/visual/schemes.spec.ts` guards it.
 - Every rule lives in a cascade layer, so layer order beats specificity: nothing
   in `layout.css` (`amo.base`) can override a component. Put a rule that adjusts
   a component in that component's file.
