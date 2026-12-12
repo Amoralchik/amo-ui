@@ -49,6 +49,7 @@ src/enhance.ts          second entry point: vanilla JS for pages without React
 src/test-setup.ts       third entry point: jsdom stand-ins for tests, ours and apps'
 src/utils.ts            cx, vars, space, px, RTL helpers, seededRandom
 src/position.ts         place(): floating placement, shared by all overlays
+src/layer.ts            useLayer(): top layer, outside clicks, Esc; withTrigger()
 src/accent.ts           any hex → AA-checked accent tokens
 docs/src/pages/         one page per component group
 docs/src/examples/      demos, each rendered *and* shown as source
@@ -151,7 +152,7 @@ The docs import `amo-ui` through an alias to `src/index.ts` and load
   and every file in `src/locales/`, and read them with `useWords()`. A string with
   a number or name in it is a function. Order: prop, provider, English.
 - Numbers, dates and sorting use the `locale` from `useWords()`.
-- Reuse `useLayer()` and `place()` for anything that floats, and native
+- Reuse `useLayer()` and `place()` for anything that floats, `useTip()` for hints, and native
   `<dialog>` for modals. Don't write a second positioning or dismiss routine.
 - Doc comments on exports and props are the editor docs users see. Write them for
   users, and mark shared internals `@internal`.

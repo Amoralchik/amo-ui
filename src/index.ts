@@ -57,11 +57,14 @@ export type {
 } from "./components/Navigation";
 
 export {
-  Alert, Progress, Spinner, SpinnerText, Tooltip, Dialog, ToastProvider, useToast,
+  Alert, Progress, Spinner, SpinnerText, Dialog, ToastProvider, useToast,
 } from "./components/Feedback";
 export type {
-  FeedbackTone, AlertProps, ProgressProps, SpinnerProps, TooltipProps, DialogProps, ToastOptions, ToastProviderProps,
+  FeedbackTone, AlertProps, ProgressProps, SpinnerProps, DialogProps, ToastOptions, ToastProviderProps,
 } from "./components/Feedback";
+
+export { Tooltip, Truncate } from "./components/Tooltip";
+export type { TooltipProps, TruncateProps } from "./components/Tooltip";
 
 export {
   Popover, HoverCard, DropdownMenu, ContextMenu, SelectMenu, Combobox, Sheet, Drawer, AlertDialog,

@@ -113,5 +113,5 @@
    Group: buttons share borders, no gaps.
    ============================================================ */
 .amo-btn-group { display: inline-flex; }
-.amo-btn-group > .amo-btn + .amo-btn { margin-inline-start: calc(var(--amo-control-border) * -1); }
+.amo-btn-group > .amo-btn ~ .amo-btn { margin-inline-start: calc(var(--amo-control-border) * -1); }
 .amo-btn-group > .amo-btn:hover { position: relative; z-index: 1; }

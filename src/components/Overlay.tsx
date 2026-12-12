@@ -1,10 +1,11 @@
 import {
-  cloneElement, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState,
+  useCallback, useEffect, useId, useMemo, useRef, useState,
   type ComponentPropsWithRef, type CSSProperties, type KeyboardEvent, type MouseEvent as ReactMouseEvent,
-  type ReactElement, type ReactNode, type Ref, type RefObject,
+  type ReactElement, type ReactNode,
 } from "react";
 import { cx, inlineKey, isRtl } from "../utils";
-import { place, type Align, type AnchorRect, type PlaceOptions, type Side } from "../position";
+import { FOCUSABLE, rectOf, useLayer, withTrigger } from "../layer";
+import type { Align, AnchorRect, Side } from "../position";
 import { useLink } from "../link";
 import { Button } from "./Button";
 import { Dialog, DialogHead } from "./Feedback";
@@ -27,112 +28,6 @@ function useOpenState(open: boolean | undefined, defaultOpen: boolean | undefine
   }, [open, onOpenChange]);
   return [value, set] as const;
 }
-
-function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
-  if (typeof ref === "function") ref(value);
-  else if (ref) (ref as { current: T | null }).current = value;
-}
-
-type AnyProps = Record<string, unknown>;
-type Handler = (e: { defaultPrevented: boolean }) => void;
-
-/** Clone the trigger element, composing our handlers after its own and merging refs. */
-function withTrigger(trigger: ReactElement, ref: RefObject<HTMLElement | null>, props: AnyProps) {
-  const own = trigger.props as AnyProps;
-  const merged: AnyProps = { ...props };
-  for (const [k, v] of Object.entries(props)) {
-    if (k.startsWith("on") && typeof v === "function" && typeof own[k] === "function") {
-      merged[k] = (e: { defaultPrevented: boolean }) => {
-        (own[k] as Handler)(e);
-        if (!e.defaultPrevented) (v as Handler)(e);
-      };
-    }
-  }
-  const ownRef = own.ref as Ref<HTMLElement> | undefined;
-  merged.ref = (node: HTMLElement | null) => {
-    ref.current = node;
-    assignRef(ownRef, node);
-  };
-  return cloneElement(trigger as ReactElement<AnyProps>, merged);
-}
-
-/** @internal */
-export const rectOf = (el: Element | null | undefined): AnchorRect | null => {
-  if (!el) return null;
-  const r = el.getBoundingClientRect();
-  return { left: r.left, top: r.top, width: r.width, height: r.height };
-};
-
-export interface LayerOptions extends PlaceOptions {
-  open: boolean;
-  floating: RefObject<HTMLElement | null>;
-  /** The box to place against. Read on every reposition. */
-  anchor: () => AnchorRect | null;
-  /** Clicks inside these do not count as "outside". */
-  inside?: () => Array<Element | null>;
-  onDismiss: (reason: "outside" | "escape") => void;
-}
-
-/** Open layers, the newest last. Esc goes to that one only. */
-const layers: HTMLElement[] = [];
-
-/**
- * Show a floating element in the top layer (Popover API, when available),
- * keep it placed while scrolling and resizing, and report outside clicks and Esc.
- */
-/** @internal Shared by the shell parts (menubar, navigation menu, sidebar tips). */
-export function useLayer({ open, floating, anchor, inside, onDismiss, side, align, offset, padding, matchWidth }: LayerOptions) {
-  const dismiss = useRef(onDismiss);
-  dismiss.current = onDismiss;
-
-  useLayoutEffect(() => {
-    const el = floating.current;
-    if (!open || !el) return;
-    try { el.showPopover?.(); } catch { /* already open or unsupported */ }
-    const update = () => {
-      const a = anchor();
-      if (a) place(a, el, { side, align, offset, padding, matchWidth });
-    };
-    update();
-    let frame = 0;
-    const schedule = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(update); };
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(schedule) : null;
-    ro?.observe(el);
-    window.addEventListener("scroll", schedule, true);
-    window.addEventListener("resize", schedule);
-
-    const onPointer = (e: PointerEvent) => {
-      const t = e.target as Node;
-      if (el.contains(t)) return;
-      if (inside?.().some((n) => n?.contains(t))) return;
-      dismiss.current("outside");
-    };
-    const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key !== "Escape" || layers.at(-1) !== el) return;
-      // Preventing the key also keeps the browser from closing a <dialog> this layer sits in.
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      dismiss.current("escape");
-    };
-    layers.push(el);
-    document.addEventListener("pointerdown", onPointer, true);
-    document.addEventListener("keydown", onKey, true);
-    return () => {
-      layers.splice(layers.indexOf(el), 1);
-      cancelAnimationFrame(frame);
-      ro?.disconnect();
-      window.removeEventListener("scroll", schedule, true);
-      window.removeEventListener("resize", schedule);
-      document.removeEventListener("pointerdown", onPointer, true);
-      document.removeEventListener("keydown", onKey, true);
-      try { el.hidePopover?.(); } catch { /* not shown */ }
-    };
-    // anchor / inside are read through closures on purpose: they are fresh per call.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, side, align, offset, padding, matchWidth]);
-}
-
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /* ============================================================
    Popover
@@ -446,7 +341,7 @@ export function DropdownMenu({
     inside: () => [anchorRef.current],
     onDismiss: close,
   });
-  const ownId = (trigger.props as AnyProps).id as string | undefined;
+  const ownId = (trigger.props as { id?: string }).id;
   return (
     <>
       {withTrigger(trigger, anchorRef, {

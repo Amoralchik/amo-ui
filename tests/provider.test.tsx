@@ -14,7 +14,7 @@ import {
   Panel, Popover, Progress, QuarterMark, Questionnaire, Radio, RailLayout, Range, RangePicker, ResizableGroup, ResizablePanel, ScrollArea,
   Section, SectionHead, Segmented, SegmentedBar, Select, SelectMenu, Sheet, Sidebar, SidebarTrigger, SiteFooter, Skeleton, Sparkline,
   SpecCard, Spinner, SpinnerText, Split, Stack, Stat, Status, Steps, Stripes, Suggestions, Surface, Switch, Table, Tabs, Tag, Terminal,
-  TerminalComment, TerminalGlyph, Text, Textarea, Theme, ToastProvider, Toggle, ToggleGroup, Tooltip, TopBar, Topo, Trace, VerticalText,
+  TerminalComment, TerminalGlyph, Text, Textarea, Theme, ToastProvider, Toggle, ToggleGroup, Tooltip, TopBar, Topo, Trace, Truncate, VerticalText,
   en, useAmo, useToast, type AmoLabels, type RenderLink,
 } from "amo-ui";
 import { ru } from "amo-ui/locales/ru";
@@ -111,7 +111,7 @@ const Navigation = () => (
 const Feedback = () => (
   <>
     {(["neutral", "info", "ok", "warn", "fault", "busy"] as const).map((tone) => <Alert key={tone} tone={tone} onDismiss={nothing}>Текст</Alert>)}
-    <Progress value={40} /><Spinner /><SpinnerText /><Tooltip content="Підказка"><Button>Наведіть</Button></Tooltip>
+    <Progress value={40} /><Spinner /><SpinnerText /><Truncate>Довгий текст</Truncate><Tooltip content="Підказка" shortcut="Ж"><Button>Наведіть</Button></Tooltip>
     <ToastProvider><Toasts /></ToastProvider>
   </>
 );

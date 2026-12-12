@@ -1,5 +1,5 @@
 /* ============================================================
-   feedback.css: alert, progress, spinner, tooltip, dialog, toast.
+   feedback.css: alert, progress, spinner, tooltip, truncate, dialog, toast.
    States read like a system log: INITIALIZING / STABLE / FAULT.
    ============================================================ */
 
@@ -160,50 +160,62 @@
 /* ============================================================
    Tooltip
    ============================================================ */
-.amo-tooltip-anchor { position: relative; display: inline-flex; }
+/* In the top layer. place() in src/position.ts sets the position, the physical side and --_arrow. */
 .amo-tooltip {
-  position: absolute;
-  z-index: var(--amo-z-overlay);
-  left: 50%;
-  bottom: calc(100% + 8px);
-  translate: -50% 0;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  overflow: visible;
+  border: 0;
   width: max-content;
-  max-width: 260px;
+  max-width: min(260px, calc(100vw - 16px));
   padding: 6px 9px;
   background: var(--amo-ink);
   color: var(--amo-paper);
   font-family: var(--amo-font-mono);
   font-size: 11px;
+  font-weight: 400;
+  font-style: normal;
   line-height: 1.4;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   text-align: start;
-  pointer-events: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: default;
   box-shadow: var(--amo-shadow-offset) var(--amo-shadow-offset) 0 var(--amo-accent);
 }
+/* The arrow. Also bridges the gap, so the pointer can cross to the tip. */
 .amo-tooltip::after {
+  --_at: clamp(8px, var(--_arrow, 50%), 100% - 8px);
   content: "";
   position: absolute;
-  left: 50%;
+  left: var(--_at);
   top: 100%;
   translate: -50% 0;
   border: 5px solid transparent;
   border-top-color: var(--amo-ink);
 }
-.amo-tooltip[data-side="bottom"] { bottom: auto; top: calc(100% + 8px); }
-.amo-tooltip[data-side="bottom"]::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: var(--amo-ink); }
-.amo-tooltip:is([data-side="left"], [data-side="right"], [data-side="start"], [data-side="end"]),
-.amo-tooltip:is([data-side="left"], [data-side="right"], [data-side="start"], [data-side="end"])::after { inset: 50% auto auto; translate: 0 -50%; }
-.amo-tooltip:is([data-side="left"], [data-side="right"], [data-side="start"], [data-side="end"])::after { border-top-color: transparent; }
-.amo-tooltip[data-side="right"] { left: calc(100% + 8px); }
-.amo-tooltip[data-side="right"]::after { right: 100%; border-right-color: var(--amo-ink); }
-.amo-tooltip[data-side="left"] { right: calc(100% + 8px); }
-.amo-tooltip[data-side="left"]::after { left: 100%; border-left-color: var(--amo-ink); }
-.amo-tooltip[data-side="end"] { inset-inline-start: calc(100% + 8px); }
-.amo-tooltip[data-side="end"]::after { inset-inline-end: 100%; border-inline-end-color: var(--amo-ink); }
-.amo-tooltip[data-side="start"] { inset-inline-end: calc(100% + 8px); }
-.amo-tooltip[data-side="start"]::after { inset-inline-start: 100%; border-inline-start-color: var(--amo-ink); }
+.amo-tooltip[data-side="bottom"]::after { top: auto; bottom: 100%; border-color: transparent transparent var(--amo-ink); }
+.amo-tooltip[data-side="left"]::after { left: 100%; top: var(--_at); translate: 0 -50%; border-color: transparent transparent transparent var(--amo-ink); }
+.amo-tooltip[data-side="right"]::after { left: auto; right: 100%; top: var(--_at); translate: 0 -50%; border-color: transparent var(--amo-ink) transparent transparent; }
+.amo-tooltip__key { margin-inline-start: 4px; font-size: 10px; white-space: nowrap; }
 .amo-tooltip[hidden] { display: none; }
+/* The rest of a cut text, as it was written. */
+.amo-tooltip--text { max-width: min(360px, calc(100vw - 16px)); letter-spacing: 0; text-transform: none; }
+
+/* ============================================================
+   Truncate
+   ============================================================ */
+.amo-truncate { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.amo-truncate--lines {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--_lines);
+  line-clamp: var(--_lines);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
 
 /* ============================================================
    Dialog (native <dialog>)
