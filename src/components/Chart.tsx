@@ -117,7 +117,7 @@ function Tooltip({ x, y, width, title, rows }: { x: number; y: number; width: nu
 
 function DataTable({ caption, head, rows, visible }: { caption: string; head: string[]; rows: (string | number)[][]; visible?: boolean }) {
   const table = (
-    <table className={cx("amo-chart-table", !visible && "amo-sr-only")}>
+    <table className="amo-chart-table">
       <caption className={visible ? "amo-sr-only" : undefined}>{caption}</caption>
       <thead><tr>{head.map((h, i) => (h ? <th key={i} scope="col">{h}</th> : <td key={i} />))}</tr></thead>
       <tbody>
@@ -127,7 +127,8 @@ function DataTable({ caption, head, rows, visible }: { caption: string; head: st
       </tbody>
     </table>
   );
-  if (!visible) return table;
+  // Hide a wrapper: a <table> ignores width: 1px, grows to its content and widens the page.
+  if (!visible) return <div className="amo-sr-only">{table}</div>;
   return (
     <details className="amo-chart-data">
       <summary>Data table</summary>
