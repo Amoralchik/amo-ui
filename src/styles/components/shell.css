@@ -177,16 +177,6 @@
 .amo-sidebar--collapsed .amo-sidebar__group:first-child .amo-sidebar__heading { display: none; }
 .amo-sidebar--collapsed .amo-sidebar__footer { display: flex; justify-content: center; padding-inline: 4px; }
 
-/* Tooltip in the top layer (used by the folded rail). */
-.amo-tooltip.amo-tooltip--layer, .amo-tooltip.amo-tooltip--layer[data-side] {
-  position: fixed;
-  inset: auto;
-  margin: 0;
-  border: 0;
-  translate: none;
-  overflow: visible;
-}
-
 /* ---- page header ---- */
 .amo-page-header { display: grid; gap: 8px; padding: 4px 0 18px; margin-bottom: 20px; }
 .amo-page-header--ruled { border-bottom: var(--amo-border-hair) solid var(--amo-line-strong); }

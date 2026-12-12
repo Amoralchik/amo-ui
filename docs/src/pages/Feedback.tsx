@@ -10,7 +10,7 @@ export function Feedback() {
         index="ENTRY 005"
         title={<>Sta<Hl>tus</Hl></>}
         lede="How the system talks back: alerts, progress, spinners, tooltips, dialogs and toasts. States read like a log: INITIALIZING, STABLE, FAULT."
-        toc={[["alert", "A / Alert"], ["progress", "B / Progress"], ["spinner", "C / Spinner"], ["tooltip", "D / Tooltip"], ["dialog", "E / Dialog"], ["toast", "F / Toast"]]}
+        toc={[["alert", "A / Alert"], ["progress", "B / Progress"], ["spinner", "C / Spinner"], ["tooltip", "D / Tooltip"], ["truncate", "D.2 / Truncate"], ["dialog", "E / Dialog"], ["toast", "F / Toast"]]}
       />
 
       <DocBlock id="alert" num="A / Alert" title="Alert"
@@ -29,8 +29,27 @@ export function Feedback() {
       </DocBlock>
 
       <DocBlock id="tooltip" num="D / Tooltip" title="Tooltip"
-        intro={<>Shows on hover after a short delay, or at once on keyboard focus. Esc hides it. It's wired with <code>aria-describedby</code>, so it adds to the control's name and never replaces it. Don't put anything essential in a tooltip.</>}>
+        intro={<>Shows on hover after a short delay, at once on keyboard focus, and on tap when the trigger isn't a control. Esc hides it. It sits in the top layer, so no scrolling box cuts it off. It's wired with <code>aria-describedby</code>, so it adds to the control's name and never replaces it. Don't put anything essential in a tooltip.</>}>
         <Demo name="feedback/Tooltips" />
+        <ApiTable rows={[
+          { prop: "content", type: "ReactNode", note: "Empty (null, false or \"\") renders the child as it is, so you don't need a condition." },
+          { prop: "children", type: "ReactElement", note: "One element that takes ref and event props. Nothing is wrapped around it." },
+          { prop: "side", type: '"top" | "bottom" | "start" | "end" | "left" | "right"', note: "Default top. Flips when there is no room." },
+          { prop: "delay", type: "number", note: "For hover, in ms. Default 250." },
+          { prop: "shortcut", type: "ReactNode", note: "A keycap after the text." },
+          { prop: "focusable", type: "boolean", note: "Default true: plain text becomes a tab stop, so its hint works by keyboard. false for decoration." },
+          { prop: "className", type: "string", note: "On the tooltip." },
+        ]} />
+      </DocBlock>
+
+      <DocBlock id="truncate" num="D.2 / Truncate" title="Truncate"
+        intro={<>Cuts text to its box and shows the rest in a tooltip, only when something is missing. Screen readers always get the full text. In a table cell set a <code>maxWidth</code>, because cells grow with their text.</>}>
+        <Demo name="feedback/Truncated" layout="block" />
+        <ApiTable rows={[
+          { prop: "lines", type: "number", note: "Lines to keep. Default 1." },
+          { prop: "side / delay", type: "same as Tooltip", note: "Where and when the full text shows." },
+          { prop: "focusable", type: "boolean", note: "Default true: cut text is a tab stop, except inside a link or button. false for long lists." },
+        ]} />
       </DocBlock>
 
       <DocBlock id="dialog" num="E / Dialog" title="Dialog"

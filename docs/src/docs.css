@@ -219,7 +219,7 @@
 .p-poster { border-bottom: var(--amo-border-hair) solid var(--amo-line); }
 .p-sec-head { display: grid; gap: 6px; margin-bottom: var(--amo-space-8); }
 .p-stack { display: grid; gap: var(--amo-space-5); justify-items: start; }
-.p-stack > :not(button, .amo-tooltip-anchor) { justify-self: stretch; }
+.p-stack > :not(button) { justify-self: stretch; }
 
 /* 1. Hero */
 .p-hero {

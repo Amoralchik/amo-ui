@@ -1,14 +1,15 @@
 import {
-  Children, cloneElement, createContext, isValidElement, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo,
+  Children, cloneElement, createContext, isValidElement, useCallback, useContext, useEffect, useId, useMemo,
   useRef, useState,
   type ComponentPropsWithRef, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactElement,
   type ReactNode,
 } from "react";
 import { cx, inlineKey, isRtl } from "../utils";
-import { place } from "../position";
+import { rectOf, useLayer } from "../layer";
 import { useLink, type RenderLink } from "../link";
-import { MenuList, rectOf, Sheet, useLayer, type MenuEntry } from "./Overlay";
+import { MenuList, Sheet, type MenuEntry } from "./Overlay";
 import { useWords } from "./Provider";
+import { useTip } from "./Tooltip";
 
 const readStore = (key: string | undefined): string | null => {
   if (!key || typeof localStorage === "undefined") return null;
@@ -206,6 +207,12 @@ export interface SidebarProps extends Omit<ComponentPropsWithRef<"div">, "childr
   label?: string;
 }
 
+/** A folded link shows its label in a tip. The label is still in the link, so the tip is only for the eyes. */
+function SidebarItem({ tip: content, children, ...rest }: ComponentPropsWithRef<"li"> & { tip: string | null }) {
+  const { on, tip } = useTip({ content, side: "end", delay: 0, offset: 10 });
+  return <li {...rest} {...on}>{children}{tip}</li>;
+}
+
 const monogram = (label: string) => label.replace(/[^\p{L}\p{N}]/gu, "").slice(0, 2).toUpperCase();
 
 /**
@@ -218,35 +225,11 @@ export function Sidebar({
   const { labels: t } = useWords();
   const renderLink = useLink(ownLink);
   const { collapsed, inDrawer, setMobileOpen } = useSidebar();
-  const [tip, setTip] = useState<{ text: string; el: HTMLElement } | null>(null);
-  const tipRef = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const el = tipRef.current;
-    if (!tip || !el) return;
-    try { el.showPopover?.(); } catch { /* unsupported */ }
-    // Follow the link while shown: the rail may still be animating, or the page scrolling.
-    let frame = 0;
-    const follow = () => {
-      const r = rectOf(tip.el);
-      if (r) place(r, el, { side: "end", align: "center", offset: 10 });
-      frame = requestAnimationFrame(follow);
-    };
-    follow();
-    return () => { cancelAnimationFrame(frame); try { el.hidePopover?.(); } catch { /* not shown */ } };
-  }, [tip]);
-  useEffect(() => { if (!collapsed) setTip(null); }, [collapsed]);
-
   const isCurrent = (l: SidebarLink) => l.active ?? (currentHref !== undefined && currentHref === l.href);
   const link = (l: SidebarLink, sub: boolean) => {
     const current = isCurrent(l);
-    const tipProps = collapsed && !sub ? {
-      onPointerEnter: (e: ReactPointerEvent<HTMLElement>) => setTip({ text: l.label, el: e.currentTarget }),
-      onPointerLeave: () => setTip(null),
-      onFocus: (e: { currentTarget: HTMLElement }) => setTip({ text: l.label, el: e.currentTarget }),
-      onBlur: () => setTip(null),
-    } : {};
     return (
-      <li key={l.href} className={cx("amo-sidebar__li", sub && "amo-sidebar__li--sub")} {...tipProps}>
+      <SidebarItem key={l.href} className={cx("amo-sidebar__li", sub && "amo-sidebar__li--sub")} tip={collapsed && !sub ? l.label : null}>
         {renderLink({
           href: l.href,
           className: cx("amo-sidebar__link", current && "is-current") ?? "",
@@ -263,7 +246,7 @@ export function Sidebar({
         {l.items && l.items.length > 0 && !collapsed && (
           <ul role="list" className="amo-sidebar__sub">{l.items.map((s) => link(s, true))}</ul>
         )}
-      </li>
+      </SidebarItem>
     );
   };
 
@@ -292,11 +275,6 @@ export function Sidebar({
         })}
       </nav>
       {footer != null && <div className="amo-sidebar__footer">{footer}</div>}
-      {tip && (
-        <div ref={tipRef} popover="manual" role="tooltip" className="amo-tooltip amo-tooltip--layer">
-          {tip.text}
-        </div>
-      )}
     </div>
   );
 }

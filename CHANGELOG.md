@@ -10,6 +10,10 @@
 - `renderLink` now also reaches `Button`, `Link`, `Card`, `Item`, `BarList`, `IndexRow`, `DropdownMenu`, `Menubar`, `ContextMenu` and `Attachment`, through the provider. Its props can be any `<a>` prop, so pass on everything you get.
 - **Changed:** tables sort text by the provider's locale, `en-US` by default, not by the browser's language. Server and browser now agree on the order.
 - `formatValue()` and `formatBytes()` take a locale.
+- **Tooltip** moved to the top layer: no scrolling box cuts it off, and it flips and stays on screen. It opens on keyboard focus only, so a menu or dialog that closes no longer opens its trigger's tooltip. A tap opens hints on plain text, the pointer can move onto the tip, and a click hides it.
+- **Changed:** `Tooltip` no longer wraps its child. `.amo-tooltip-anchor` is gone, `className` goes on the tooltip itself, and the child must take a `ref` and event props. Plain text in a tooltip becomes a tab stop; turn that off with `focusable={false}`.
+- `Tooltip` has a `shortcut`, renders only its child when `content` is empty, replaces the native title of `IconButton`, and can be the `trigger` of a menu or popover.
+- New `Truncate`: cuts text to one or more `lines` and shows the full text in a tooltip only when it is cut.
 - **Density.** `data-density="compact"` on the page or any subtree, or `<Theme density>`, makes controls, tables, menus, cards and text smaller for dashboards. Touch screens keep 44px targets and 16px fields. The default sizes have not changed.
 - New `xs` size for `Button` and `IconButton` (28px, 24px in compact).
 - New `data-amo-hover="lift | invert | none"` and `<Theme hover>`, for the page or any subtree.

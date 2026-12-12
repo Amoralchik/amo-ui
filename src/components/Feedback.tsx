@@ -1,6 +1,6 @@
 import {
-  cloneElement, createContext, isValidElement, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState,
-  type ComponentPropsWithRef, type FocusEvent, type PointerEvent, type ReactElement, type ReactNode,
+  createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState,
+  type ComponentPropsWithRef, type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
 import { formatPercent } from "../format";
@@ -142,66 +142,6 @@ export function Spinner({ size = "md", tone = "ink", label: labelProp, className
 /** Inline | / – \ text spinner, sized to the surrounding text. Decorative. */
 export function SpinnerText({ className, ...rest }: Omit<ComponentPropsWithRef<"span">, "children">) {
   return <span aria-hidden="true" className={cx("amo-spinner-text", className)} {...rest} />;
-}
-
-/* ============================================================
-   Tooltip
-   ============================================================ */
-type TriggerProps = {
-  "aria-describedby"?: string;
-  onPointerEnter?: (e: PointerEvent<HTMLElement>) => void;
-  onPointerLeave?: (e: PointerEvent<HTMLElement>) => void;
-  onFocus?: (e: FocusEvent<HTMLElement>) => void;
-  onBlur?: (e: FocusEvent<HTMLElement>) => void;
-};
-export interface TooltipProps {
-  content: ReactNode;
-  /** One focusable element (button, link, input). */
-  children: ReactElement<TriggerProps>;
-  /** Default "top". start and end follow the text direction; left and right never flip. */
-  side?: "top" | "bottom" | "start" | "end" | "left" | "right";
-  /** Hover delay in ms. Focus shows it at once. Default 250. */
-  delay?: number;
-  className?: string;
-}
-/**
- * Short hint on hover and keyboard focus; Esc hides it. Wired with aria-describedby,
- * so keep essential information out of it.
- */
-export function Tooltip({ content, children, side = "top", delay = 250, className }: TooltipProps) {
-  const id = useId();
-  const [open, setOpen] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const show = (wait: number) => {
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setOpen(true), wait);
-  };
-  const hide = () => {
-    clearTimeout(timer.current);
-    setOpen(false);
-  };
-  useEffect(() => () => clearTimeout(timer.current), []);
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") hide(); };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
-  if (!isValidElement(children)) return children;
-  const p = children.props;
-  const trigger = cloneElement(children, {
-    "aria-describedby": cx(p["aria-describedby"], id) || undefined,
-    onPointerEnter: (e) => { p.onPointerEnter?.(e); show(delay); },
-    onPointerLeave: (e) => { p.onPointerLeave?.(e); hide(); },
-    onFocus: (e) => { p.onFocus?.(e); show(0); },
-    onBlur: (e) => { p.onBlur?.(e); hide(); },
-  });
-  return (
-    <span className={cx("amo-tooltip-anchor", className)}>
-      {trigger}
-      <span role="tooltip" id={id} className="amo-tooltip" data-side={side} hidden={!open}>{content}</span>
-    </span>
-  );
 }
 
 /* ============================================================

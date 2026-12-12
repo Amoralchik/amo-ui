@@ -60,6 +60,9 @@ export function place(anchor: AnchorRect, el: HTMLElement, opts: PlaceOptions = 
   y = Math.min(Math.max(y, padding), Math.max(padding, vh - h - padding));
   el.style.left = `${Math.round(x)}px`;
   el.style.top = `${Math.round(y)}px`;
+  // Where the anchor's middle is along the edge, for an arrow. Differs from 50% after clamping.
+  const middle = side === "top" || side === "bottom" ? anchor.left + anchor.width / 2 - x : anchor.top + anchor.height / 2 - y;
+  el.style.setProperty("--_arrow", `${Math.round(middle)}px`);
   el.dataset.side = side;
   return side;
 }
