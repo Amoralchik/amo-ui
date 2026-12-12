@@ -16,6 +16,7 @@
 - Fixed: `autoFocus` inside `Dialog` and `Sheet` was ignored and focus landed on the close button. `AlertDialog` now always starts on Cancel.
 - Fixed: `SegmentedBar` percentages were hard to read on most colors (as low as 2.5:1). Each chart color now has its own text color.
 - Fixed: row numbers on selected table rows had low contrast in dark mode.
+- Fixed: charts could make the whole page scroll sideways on phones, because their hidden data table kept its full width.
 - Fixed: the data tables behind charts had an empty column header, and loading `DataTable` rows had empty row headers.
 - Fixed: the close buttons of `Alert`, `Dialog`, `Sheet` and toasts, and the `TopBar` menu button, showed the browser's grey button style.
 - Fixed: `Dialog` lost its centring next to resets that remove the browser's `margin: auto`, such as Tailwind's.

@@ -179,6 +179,8 @@ respects `prefers-reduced-motion`.
   state, data logic. Looks are covered by the screenshots.
 - Query by role and name, and drive with `user-event`. Any `console.error` fails
   the test. `expectAccessible()` runs axe; call it with the overlay open.
+- Wide content scrolls in its own frame, never the page. `tests/visual/phone.spec.ts`
+  checks every docs page at 390px. A new page goes in `tests/visual/pages.ts`.
 - jsdom has no layout and `src/test-setup.ts` only imitates dialogs and popovers.
   For focus, Esc or top-layer behavior, check a real browser too.
 - Esc belongs to the newest layer. A layer must `preventDefault()` it, or the
