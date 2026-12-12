@@ -25,7 +25,10 @@ export async function openDocs(page: Page, slug: string, { theme = "light", acce
     const path = FONTS[name] ?? join("docs-dist", name);
     return existsSync(path) ? route.fulfill({ path, headers: { "access-control-allow-origin": "*" } }) : route.fulfill({ status: 404 });
   });
-  await page.addInitScript((look) => localStorage.setItem("amo-docs", JSON.stringify(look)), { theme, accent, dir, density });
+  await page.addInitScript(([look, choice]) => {
+    localStorage.setItem("amo-docs", JSON.stringify(look));
+    localStorage.setItem("amo-docs-theme", JSON.stringify(choice));
+  }, [{ dir, density }, { v: 1, theme, accent }] as const);
   await page.goto(`${ORIGIN}/#/${slug}`);
   await expect(page.locator("#main h1").first()).toBeVisible();
   await page.evaluate(() => document.fonts.ready);

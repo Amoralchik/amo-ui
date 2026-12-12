@@ -14,7 +14,7 @@ import {
   Panel, Popover, Progress, QuarterMark, Questionnaire, Radio, RailLayout, Range, RangePicker, ResizableGroup, ResizablePanel, ScrollArea,
   Section, SectionHead, Segmented, SegmentedBar, Select, SelectMenu, Sheet, Sidebar, SidebarTrigger, SiteFooter, Skeleton, Sparkline,
   SpecCard, Spinner, SpinnerText, Split, Stack, Stat, Status, Steps, Stripes, Suggestions, Surface, Switch, Table, Tabs, Tag, Terminal,
-  TerminalComment, TerminalGlyph, Text, Textarea, Theme, ToastProvider, Toggle, ToggleGroup, Tooltip, TopBar, Topo, Trace, Truncate, VerticalText,
+  TerminalComment, TerminalGlyph, Text, Textarea, Theme, ThemeProvider, ToastProvider, Toggle, ToggleGroup, Tooltip, TopBar, Topo, Trace, Truncate, VerticalText,
   en, useAmo, useToast, type AmoLabels, type RenderLink,
 } from "amo-ui";
 import { ru } from "amo-ui/locales/ru";
@@ -74,10 +74,10 @@ function Toasts() {
 }
 
 const Layout = () => (
-  <Theme><Container><Section><SectionHead title="Розділ" /><Grid><GridSpan>а</GridSpan></Grid><AutoGrid>б</AutoGrid><Stack>в</Stack><Cluster>г</Cluster>
+  <ThemeProvider storageKey={null}><Theme><Container><Section><SectionHead title="Розділ" /><Grid><GridSpan>а</GridSpan></Grid><AutoGrid>б</AutoGrid><Stack>в</Stack><Cluster>г</Cluster>
     <Split><i>д</i><i>е</i></Split><RailLayout rail="є">ж</RailLayout><Surface>з</Surface><VerticalText>и</VerticalText></Section></Container>
     <Text>і</Text><Heading>Заголовок</Heading><Hl>ї</Hl><Mark>й</Mark>
-    <Checker /><Stripes /><Hatch /><Dots /><GridPaper /><QuarterMark /><Block /></Theme>
+    <Checker /><Stripes /><Hatch /><Dots /><GridPaper /><QuarterMark /><Block /></Theme></ThemeProvider>
 );
 const Primitives = () => (
   <>

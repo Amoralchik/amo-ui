@@ -7,6 +7,7 @@ export default defineConfig({
   resolve: {
     alias: [
       { find: /^amo-ui$/, replacement: fileURLToPath(new URL("./src/index.ts", import.meta.url)) },
+      { find: /^amo-ui\/theme-script$/, replacement: fileURLToPath(new URL("./src/theme-script.ts", import.meta.url)) },
       { find: /^amo-ui\/locales\//, replacement: fileURLToPath(new URL("./src/locales/", import.meta.url)) },
     ],
   },

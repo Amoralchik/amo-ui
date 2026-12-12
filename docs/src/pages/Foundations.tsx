@@ -190,6 +190,24 @@ export function Foundations({ accent, setAccent }: PageProps) {
             { prop: "Order", type: "prop → provider → English", note: "A prop on a component wins. An inner provider changes only what it sets." },
           ]} />
         </Section>
+
+        <Section id="theme-state" aria-labelledby="theme-state-title">
+          <SectionHead split num="07 / Theme state" titleId="theme-state-title" title={<>Picked once,<br />kept.</>}
+            lede={<><code>ThemeProvider</code> remembers the theme and accent and applies them to <code>&lt;html&gt;</code>. <code>themeScript()</code> does the same before the first paint, so a reload doesn't flash. Try it: this picker changes the whole site.</>} />
+          <Demo name="theme/ThemePicker" />
+          <ApiTable rows={[
+            { prop: "storageKey", type: "string | null", note: 'localStorage key. Default "amo-theme"; null remembers nothing. Blocked storage never throws.' },
+            { prop: "accents / defaultAccent", type: "Record<string, hex> / string", note: "Your presets. Text and focus colors are derived. Default: acid, signal, cobalt." },
+            { prop: "defaultTheme", type: '"auto" | "light" | "dark"', note: "Until the user picks one. Default auto." },
+            { prop: "surfaces", type: "{ light, dark }", note: "Your text backgrounds, if a skin or your CSS changes them." },
+            { prop: "themeColor", type: "[light, dark] | false", note: 'For <meta name="theme-color">. Default: the paper colors.' },
+            { prop: "migrate", type: "(stored) => { theme, accent, customAccent }", note: "Runs once when nothing is saved yet, to carry over old keys." },
+            { prop: "transition", type: "boolean", note: "Cross-fades themes and presets. Off under reduced motion, and while a custom color is dragged." },
+            { prop: "useTheme()", type: "state and setters", note: "theme, resolvedTheme, accent, accents, customAccent, setTheme, setAccent, setCustomAccent." },
+            { prop: "themeScript(options)", type: "string", note: "From amo-ui/theme-script, for an inline <script> in <head>. Same options as the provider." },
+            { prop: "themeScriptHash(options)", type: "Promise<string>", note: "The script's hash for a Content-Security-Policy." },
+          ]} />
+        </Section>
       </Container>
     </>
   );

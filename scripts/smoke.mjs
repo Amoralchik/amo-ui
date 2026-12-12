@@ -36,6 +36,7 @@ try {
     import { renderToString } from "react-dom/server";
     import { AmoProvider, Button, Spinner } from "amo-ui";
     import { uk } from "amo-ui/locales/uk";
+    import { themeScript, themeScriptHash } from "amo-ui/theme-script";
     import "amo-ui/enhance";
     import "amo-ui/test-setup";
     for (const path of ${JSON.stringify(Object.keys(pkg.exports))}) {
@@ -44,6 +45,8 @@ try {
     }
     const html = renderToString(createElement(Button, { variant: "accent" }, "Go"));
     if (!html.includes("amo-btn--accent")) throw new Error("unexpected markup: " + html);
+    new Function(themeScript({ accents: { lime: "#c4ff00" } })); // parses
+    if (!/^'sha256-.{44}'$/.test(await themeScriptHash())) throw new Error("no script hash");
     const translated = renderToString(createElement(AmoProvider, { labels: uk }, createElement(Spinner)));
     if (!translated.includes(uk.spinner.label)) throw new Error("not translated: " + translated);
   `);
@@ -52,6 +55,8 @@ try {
   writeFileSync(join(dir, "use.tsx"), `
     import { AmoProvider, Button, type ButtonProps, type RenderLink } from "amo-ui";
     import { ru } from "amo-ui/locales/ru";
+    import { themeScript } from "amo-ui/theme-script";
+    export const script: string = themeScript({ defaultTheme: "dark" });
     import "amo-ui/test-setup";
     const props: ButtonProps = { variant: "accent" };
     export const ok = <Button {...props}>Go</Button>;
