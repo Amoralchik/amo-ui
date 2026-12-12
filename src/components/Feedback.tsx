@@ -42,7 +42,7 @@ export function Alert({
         {title != null && <p className="amo-alert__title">{title}</p>}
       </div>
       {onDismiss && (
-        <button type="button" className="amo-icon-btn amo-btn--sm amo-alert__close" aria-label={dismissLabel} onClick={onDismiss}>
+        <button type="button" className="amo-btn amo-icon-btn amo-btn--sm amo-alert__close" aria-label={dismissLabel} onClick={onDismiss}>
           <span aria-hidden="true">✕</span>
         </button>
       )}
@@ -253,7 +253,7 @@ export function Dialog({
           <div className="amo-dialog__head">
             <span>{label ?? (tone === "fault" ? "[ Fault ]" : "Dialog")}</span>
             {dismissible && (
-              <button type="button" className="amo-icon-btn amo-btn--sm" aria-label="Close" onClick={() => onOpenChange(false)}>
+              <button type="button" className="amo-btn amo-icon-btn amo-btn--sm" aria-label="Close" onClick={() => onOpenChange(false)}>
                 <span aria-hidden="true">✕</span>
               </button>
             )}
@@ -362,7 +362,7 @@ export function ToastProvider({ children, position = "bottom-end", max = 4, labe
                       {t.action.label}
                     </button>
                   )}
-                  <button type="button" className="amo-icon-btn amo-btn--sm amo-btn--ghost amo-toast__close" aria-label="Dismiss notification" onClick={() => dismiss(t.id)}>
+                  <button type="button" className="amo-btn amo-icon-btn amo-btn--sm amo-btn--ghost amo-toast__close" aria-label="Dismiss notification" onClick={() => dismiss(t.id)}>
                     <span aria-hidden="true">✕</span>
                   </button>
                   {Number.isFinite(duration) && !t.leaving && (

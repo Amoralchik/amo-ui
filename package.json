@@ -26,6 +26,7 @@
       "default": "./dist/enhance.js"
     },
     "./styles.css": "./dist/styles.css",
+    "./core.css": "./dist/core.css",
     "./fonts.css": "./dist/fonts.css",
     "./tokens.json": "./tokens/tokens.json",
     "./package.json": "./package.json"

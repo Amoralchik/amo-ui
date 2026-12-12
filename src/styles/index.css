@@ -1,27 +1,34 @@
 /* ============================================================
-   AMO/UI — development entry (no build step needed).
-   Link this file directly while developing, or use dist/amo-ui.css,
-   which is the same files concatenated in this order.
+   AMO/UI: every stylesheet, its cascade layer and its order.
+   The docs load this file directly. scripts/build-css.mjs reads it too:
+     dist/styles.css   everything
+     dist/core.css     everything except amo.reset, for apps that
+                       already have their own document styles
+   Layers keep the library weaker than any unlayered app rule.
    Fonts are separate: link fonts.css yourself, or self-host.
    ============================================================ */
-@import url("./tokens.css");
-@import url("./reset.css");
-@import url("./direction.css");
-@import url("./type.css");
-@import url("./layout.css");
-@import url("./patterns.css");
-@import url("./components/button.css");
-@import url("./components/primitives.css");
-@import url("./components/form.css");
-@import url("./components/containers.css");
-@import url("./components/navigation.css");
-@import url("./components/feedback.css");
-@import url("./components/data.css");
-@import url("./components/overlay.css");
-@import url("./components/display.css");
-@import url("./components/shell.css");
-@import url("./components/chart.css");
-@import url("./components/dates.css");
-@import url("./components/datatable.css");
-@import url("./components/conversation.css");
-@import url("./utilities.css");
+@layer amo.tokens, amo.reset, amo.base, amo.components, amo.utilities;
+
+@import url("./tokens.css") layer(amo.tokens);
+@import url("./scheme.css") layer(amo.tokens);
+@import url("./direction.css") layer(amo.tokens);
+@import url("./reset.css") layer(amo.reset);
+@import url("./base.css") layer(amo.base);
+@import url("./type.css") layer(amo.base);
+@import url("./layout.css") layer(amo.base);
+@import url("./patterns.css") layer(amo.base);
+@import url("./components/button.css") layer(amo.components);
+@import url("./components/primitives.css") layer(amo.components);
+@import url("./components/form.css") layer(amo.components);
+@import url("./components/containers.css") layer(amo.components);
+@import url("./components/navigation.css") layer(amo.components);
+@import url("./components/feedback.css") layer(amo.components);
+@import url("./components/data.css") layer(amo.components);
+@import url("./components/overlay.css") layer(amo.components);
+@import url("./components/display.css") layer(amo.components);
+@import url("./components/shell.css") layer(amo.components);
+@import url("./components/chart.css") layer(amo.components);
+@import url("./components/dates.css") layer(amo.components);
+@import url("./components/datatable.css") layer(amo.components);
+@import url("./components/conversation.css") layer(amo.components);
+@import url("./utilities.css") layer(amo.utilities);

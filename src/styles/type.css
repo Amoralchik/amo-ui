@@ -2,12 +2,11 @@
    type.css — two voices.
    LOUD: Archivo 800–900, slightly condensed, tight, uppercase.
    QUIET: JetBrains Mono labels, 11–12px, uppercase, tracked.
-   Headings get the scale by default; the classes let any element
-   borrow a step (e.g. <p class="amo-h2">).
+   The classes let any element borrow a step (<p class="amo-h2">).
+   reset.css gives bare headings the same scale.
    ============================================================ */
 
 /* ---- display & headings ---- */
-:where(h1, h2, h3, h4),
 .amo-display, .amo-h1, .amo-h2, .amo-h3, .amo-h4 {
   font-family: var(--amo-font-display);
   font-weight: 800;
@@ -24,20 +23,20 @@
   letter-spacing: var(--amo-tracking-display);
   text-transform: uppercase;
 }
-:where(h1), .amo-h1 {
+.amo-h1 {
   font-size: var(--amo-fs-h1);
   font-weight: 900;
   line-height: max(0.84, var(--amo-lh-min));
   letter-spacing: var(--amo-tracking-display);
 }
-:where(h2), .amo-h2 {
+.amo-h2 {
   font-size: var(--amo-fs-h2);
   font-weight: 900;
   line-height: var(--amo-lh-tight);
   letter-spacing: -0.035em;
 }
-:where(h3), .amo-h3 { font-size: var(--amo-fs-h3); line-height: max(0.95, var(--amo-lh-min)); }
-:where(h4), .amo-h4 { font-size: var(--amo-fs-h4); line-height: 1; }
+.amo-h3 { font-size: var(--amo-fs-h3); line-height: max(0.95, var(--amo-lh-min)); }
+.amo-h4 { font-size: var(--amo-fs-h4); line-height: 1; }
 
 /* Uppercase sub-headline, medium weight, condensed: "ZERO LATENCY BETWEEN INTENT AND EXECUTION" */
 .amo-sub {

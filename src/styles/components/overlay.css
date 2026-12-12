@@ -200,6 +200,7 @@
   letter-spacing: -0.025em;
   text-transform: uppercase;
   font-variation-settings: "wdth" var(--amo-wdth-condensed);
+  text-wrap: balance;
 }
 .amo-sheet__foot { border-top: var(--amo-border-hair) solid var(--amo-line); padding-top: 16px; }
 .amo-sheet__handle { align-self: center; width: 48px; height: 4px; margin: 10px 0 8px; background: var(--amo-ink-3); }

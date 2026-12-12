@@ -70,9 +70,17 @@ The docs import `amo-ui` through an alias to `src/index.ts` and load
   `npm run css`, and commit both. A `[light, dark]` array compiles to
   `light-dark()`. The dev server does not watch `tokens.json`.
 - A new stylesheet must be added to `src/styles/index.css` as
-  `@import url("./components/x.css");`. The build reads that list with a regex,
-  so a missing or differently written line ships nothing. `utilities.css` stays
-  last.
+  `@import url("./components/x.css") layer(amo.components);`. The build fails on
+  a line written differently, but a missing line just ships nothing.
+- Every rule lives in a cascade layer, so layer order beats specificity: nothing
+  in `layout.css` (`amo.base`) can override a component. Put a rule that adjusts
+  a component in that component's file.
+- **Bare elements are styled only in `reset.css`, which `core.css` leaves out.**
+  A component must look right without it, also next to Tailwind's reset. Give
+  parts you render an `amo-*` class and `base.css` covers box sizing, margins,
+  fonts and focus. An unclassed part has to be added to the lists there. Set
+  what you need instead of relying on browser defaults (a dialog's
+  `margin: auto`, a button's padding).
 - Some values are repeated in code and nothing checks them. Change them together:
   - space scale ↔ `SpaceKey` in `src/utils.ts`
   - accent presets ↔ `Accent` and `ACCENTS` in `src/components/Theme.tsx`, and

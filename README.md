@@ -33,6 +33,27 @@ export function Example() {
 
 The CSS works on its own too. Every component is a thin typed wrapper over `amo-*` classes, so plain HTML can use `amo-ui/styles.css` directly.
 
+### Adding it to an existing app
+
+| File | Contains |
+|---|---|
+| `amo-ui/styles.css` | Everything, including a reset and styles for bare `h1`–`h4`, `a`, `code`… Use it when AMO/UI owns the page. |
+| `amo-ui/core.css` | Tokens and components only. Your own elements keep their look. |
+
+Both put every rule in a cascade layer named `amo`, so your unlayered CSS always wins, whatever its specificity. If your own CSS uses layers, say where `amo` goes **before** importing anything. With Tailwind 4:
+
+```css
+@layer theme, base, amo, components, utilities;
+@import "tailwindcss";
+@import "amo-ui/core.css";
+```
+
+Now `className="px-2"` on a component wins over its own padding, and Tailwind's reset doesn't touch it. Without that first line the order depends on which file loads first.
+
+- An **unlayered** reset such as `* { margin: 0; padding: 0 }` also beats the components. Put it in a layer before `amo`: `@layer reset, amo;`.
+- `core.css` doesn't set a page font. Text inside components that has no font of its own uses yours; for the AMO look, add `body { font-family: var(--amo-font-body) }`.
+- The page follows the OS light or dark setting. For a fixed scheme, set `data-theme` or `color-scheme` on `<html>`.
+
 ### Static sites
 
 The components render on the server (`renderToStaticMarkup` works). If you ship no React to the browser, load the small vanilla script so the parts that need JavaScript still work (today: the TopBar menu):
@@ -100,14 +121,15 @@ Links in `TopBar`, `Breadcrumb` and `Pagination` render through an optional `ren
 npm run dev        # docs site on :5318 (Vite, imports the library source)
 npm run typecheck  # tsc over src + docs
 npm run contrast   # WCAG check for every theme × accent pair (exits 1 on failure)
-npm run build      # dist/: index.js, .d.ts, styles.css, fonts.css
+npm run build      # dist/: index.js, .d.ts, styles.css, core.css, fonts.css
 ```
 
 To change a token, edit `tokens/tokens.json`. `src/styles/tokens.css` is generated from it.
 
 ```
 tokens/tokens.json      single source of truth
-src/styles/             tokens (generated), reset, type, layout, patterns, components/*.css
+src/styles/             tokens (generated), reset, base, type, layout, patterns, components/*.css;
+                        index.css sets their order and cascade layers
 src/components/         React components (.tsx)
 src/index.ts            public API
 docs/                   docs site; every demo in docs/src/examples is rendered and shown as source;

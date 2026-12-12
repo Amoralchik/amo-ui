@@ -79,7 +79,7 @@ export function TopBar({
         {links.length > 0 && (
           <button
             type="button"
-            className="amo-icon-btn amo-btn--sm amo-topbar__toggle"
+            className="amo-btn amo-icon-btn amo-btn--sm amo-topbar__toggle"
             aria-label="Menu"
             aria-expanded={open}
             aria-controls={menuId}

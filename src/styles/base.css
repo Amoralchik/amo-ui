@@ -1,0 +1,83 @@
+/* ============================================================
+   base.css: what the components need when there is no reset.
+   core.css ships without reset.css, so everything a component
+   relied on from there is here, limited to the library's own
+   elements: those with an amo-* class, and the few unclassed
+   parts listed by name. App markup is never matched, not even
+   inside a Card or a Dialog. All :where(), so any rule wins.
+   ============================================================ */
+:where([class^="amo-"], [class*=" amo-"]),
+:where([class^="amo-"], [class*=" amo-"])::before,
+:where([class^="amo-"], [class*=" amo-"])::after { box-sizing: border-box; }
+
+/* Unclassed parts that carry a size, padding or border. */
+:where(
+  .amo-select > select, .amo-select option, .amo-check > input, .amo-radio > input, .amo-switch > input,
+  .amo-segmented :is(label, input, span), .amo-fieldset > legend, .amo-suggestions button, .amo-composer input,
+  .amo-progress__segments > i, .amo-progress__dots > i, .amo-spinner > i, .amo-terminal__lights > i, .amo-quarter-mark > i,
+  .amo-barlist__track > span, .amo-segbar__bar > span, .amo-chart-legend > li, .amo-donut__legend > li, .amo-chart-data > summary,
+  .amo-table :is(caption, th, td), .amo-chart-table :is(caption, th, td), .amo-calendar__grid :is(th, td),
+  .amo-rangepicker__presets :is(li, button), .amo-carousel__marks > button,
+  .amo-topbar :is(ul, li), .amo-breadcrumb :is(ol, li, a), .amo-pagination :is(ul, li), .amo-sitefoot__row > a,
+  .amo-steps > li, .amo-item-group > li, .amo-item__title > a, .amo-trace__steps > li, .amo-message-text :is(ul, ol, li, code),
+  .amo-avatar > img, .amo-card__media > *, .amo-attachment__thumb > img, .amo-btn > svg, .amo-barcode > svg, .amo-sparkline > svg,
+  .amo-donut__ring > svg, .amo-gauge > svg
+),
+:where(
+  .amo-check > input, .amo-radio > input, .amo-switch > input, .amo-breadcrumb li, .amo-steps > li, .amo-item__title > a, .amo-chart-data > summary
+)::before { box-sizing: border-box; }
+
+/* ---- text blocks: no browser margins ---- */
+:where(h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd, pre):where([class^="amo-"], [class*=" amo-"]) { margin: 0; }
+
+/* ---- controls: take the surrounding font ---- */
+:where(input, button, textarea, select):where([class^="amo-"], [class*=" amo-"]),
+:where(
+  .amo-select > select, .amo-check > input, .amo-radio > input, .amo-switch > input, .amo-segmented input, .amo-composer input,
+  .amo-suggestions button, .amo-carousel__marks > button, .amo-rangepicker__presets button
+) { font: inherit; color: inherit; letter-spacing: inherit; }
+:where(button):where([class^="amo-"], [class*=" amo-"]),
+:where(.amo-suggestions, .amo-carousel__marks, .amo-rangepicker__presets) :where(button) { cursor: pointer; }
+
+/* ---- links ---- */
+:where(a):where([class^="amo-"], [class*=" amo-"]),
+:where(.amo-breadcrumb, .amo-sitefoot__row, .amo-barlist__label, .amo-item__title) :where(a) {
+  color: inherit;
+  text-decoration-line: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+/* ---- code: mono, and left to right inside right-to-left text ---- */
+:where(code, kbd, samp, pre):where([class^="amo-"], [class*=" amo-"]),
+:where(.amo-code__pre, .amo-message-text) :where(code) { font-family: var(--amo-font-mono); direction: ltr; unicode-bidi: isolate; }
+
+/* ---- media and tables ---- */
+:where(img, svg):where([class^="amo-"], [class*=" amo-"]),
+:where(.amo-avatar, .amo-attachment__thumb) > :where(img),
+:where(.amo-barcode, .amo-sparkline, .amo-donut__ring, .amo-gauge) > :where(svg) { display: block; max-width: 100%; }
+:where(table):where([class^="amo-"], [class*=" amo-"]) { border-collapse: collapse; border-spacing: 0; }
+
+/* ---- one focus style for everything. Square, offset, high contrast. ---- */
+:where([class^="amo-"], [class*=" amo-"]):focus-visible,
+:where(
+  .amo-select > select, .amo-check > input, .amo-radio > input, .amo-switch > input, .amo-chart-data > summary,
+  .amo-breadcrumb a, .amo-sitefoot__row a, .amo-barlist__label a
+):focus-visible {
+  outline: var(--amo-border-rule) solid var(--amo-focus);
+  outline-offset: 2px;
+}
+
+:where([class^="amo-"], [class*=" amo-"])[hidden] { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  :where([class^="amo-"], [class*=" amo-"]),
+  :where([class^="amo-"], [class*=" amo-"])::before,
+  :where([class^="amo-"], [class*=" amo-"])::after,
+  :where(.amo-check, .amo-radio, .amo-switch) > :where(input),
+  :where(.amo-check, .amo-radio, .amo-switch) > :where(input)::before {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

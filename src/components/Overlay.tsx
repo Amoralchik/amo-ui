@@ -897,7 +897,7 @@ export function Sheet({
           <div className="amo-dialog__head">
             <span>{label}</span>
             {dismissible && (
-              <button type="button" className="amo-icon-btn amo-btn--sm" aria-label="Close" onClick={() => onOpenChange(false)}>
+              <button type="button" className="amo-btn amo-icon-btn amo-btn--sm" aria-label="Close" onClick={() => onOpenChange(false)}>
                 <span aria-hidden="true">✕</span>
               </button>
             )}

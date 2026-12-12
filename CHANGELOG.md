@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Changed precedence:** all styles now sit in cascade layers (`amo.tokens`, `amo.reset`, `amo.base`, `amo.components`, `amo.utilities`). Any unlayered rule of yours beats the library, even a weak one. Overrides of `.amo-*` keep working and no longer need extra specificity, but an unlayered reset like `* { padding: 0 }` now strips component padding: move it into a layer before `amo`. With Tailwind 4, declare `@layer theme, base, amo, components, utilities;` first. See the README.
+- New `amo-ui/core.css`: tokens and components without the reset or any bare-element styles, for apps that already have their own.
+- Fixed: the close buttons of `Alert`, `Dialog`, `Sheet` and toasts, and the `TopBar` menu button, showed the browser's grey button style.
+- Fixed: `Dialog` lost its centring next to resets that remove the browser's `margin: auto`, such as Tailwind's.
 - Fixed: `Dialog`, `CommandPalette` and toasts felt laggy. Their four-step wipe showed nothing for 60ms and then jumped; they now fade and slide in smoothly over 140ms, like popovers.
 - Fixed: in dark mode, fault dialog headers and highlighted danger menu items had white text on light red (2.8:1). They now use dark text.
 - New token `--amo-on-status`: text on a solid `--amo-fault` or `--amo-ok` fill. `npm run contrast` checks it.

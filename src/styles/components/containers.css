@@ -20,7 +20,9 @@
 }
 .amo-card--strong { border: var(--amo-border-rule) solid var(--amo-line-strong); }
 .amo-card.amo-accent-block,
-.amo-card.amo-inverse { border-color: transparent; }
+.amo-card.amo-inverse,
+/* In a rule grid the rules are the border. */
+.amo-rule-grid > .amo-card { border-color: transparent; }
 
 a.amo-card,
 .amo-card--interactive {

@@ -48,8 +48,6 @@
 .amo-rule-grid > * { outline: var(--_rule) solid var(--_rule-color); background: var(--amo-paper); }
 /* Strong: 2px ink rules, for feature grids and catalogues. */
 .amo-rule-grid--strong { --_rule: var(--amo-border-rule); --_rule-color: var(--amo-line-strong); }
-/* Cards inside a rule grid let the rules be their border. */
-.amo-rule-grid > .amo-card { border-color: transparent; }
 
 /* ---- flow ---- */
 .amo-stack { display: flex; flex-direction: column; gap: var(--gap, var(--amo-space-4)); }

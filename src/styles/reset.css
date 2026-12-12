@@ -1,13 +1,9 @@
 /* ============================================================
    reset.css — modern reset + document defaults.
-   Theme switching: color-scheme drives every light-dark() token.
-     default            follows the OS
-     [data-theme=light] forces light on that element and its subtree
-     [data-theme=dark]  forces dark  on that element and its subtree
+   The only file that styles bare elements, and the only one left
+   out of core.css. Components must not lean on it: what they need
+   from here is repeated for their own elements in base.css.
    ============================================================ */
-:root { color-scheme: light dark; }
-[data-theme="light"] { color-scheme: light; }
-[data-theme="dark"]  { color-scheme: dark; }
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -33,6 +29,30 @@ body {
 }
 
 :where(h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd, pre) { margin: 0; }
+/* Headings get the type scale. The .amo-h1…h4 classes are in type.css: keep the two in step. */
+:where(h1, h2, h3, h4) {
+  font-family: var(--amo-font-display);
+  font-weight: 800;
+  line-height: var(--amo-lh-snug);
+  letter-spacing: var(--amo-tracking-heading);
+  font-variation-settings: "wdth" var(--amo-wdth-display);
+  text-wrap: balance;
+}
+:where(h1) {
+  font-size: var(--amo-fs-h1);
+  font-weight: 900;
+  line-height: max(0.84, var(--amo-lh-min));
+  letter-spacing: var(--amo-tracking-display);
+}
+:where(h2) {
+  font-size: var(--amo-fs-h2);
+  font-weight: 900;
+  line-height: var(--amo-lh-tight);
+  letter-spacing: -0.035em;
+}
+:where(h3) { font-size: var(--amo-fs-h3); line-height: max(0.95, var(--amo-lh-min)); }
+:where(h4) { font-size: var(--amo-fs-h4); line-height: 1; }
+
 :where(ul, ol)[role="list"], :where(ul, ol).amo-list-reset { list-style: none; margin: 0; padding: 0; }
 
 :where(img, picture, video, canvas, svg) { display: block; max-width: 100%; }

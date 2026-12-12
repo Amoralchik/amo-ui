@@ -208,6 +208,8 @@
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.1;
+  font-variation-settings: "wdth" var(--amo-wdth-display);
+  text-wrap: balance;
 }
 .amo-page-header__icon { font-size: 0.85em; }
 .amo-page-header__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

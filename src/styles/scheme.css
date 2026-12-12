@@ -1,0 +1,10 @@
+/* ============================================================
+   scheme.css: light and dark.
+   color-scheme drives every light-dark() token.
+     default            follows the OS
+     [data-theme=light] forces light on that element and its subtree
+     [data-theme=dark]  forces dark  on that element and its subtree
+   ============================================================ */
+:root { color-scheme: light dark; }
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"]  { color-scheme: dark; }

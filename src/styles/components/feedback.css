@@ -206,6 +206,7 @@
    ============================================================ */
 .amo-dialog {
   width: min(var(--dialog-w, 520px), calc(100vw - 32px));
+  margin: auto; /* resets such as Tailwind's take the browser's away */
   max-height: calc(100dvh - 48px);
   padding: 0;
   border: var(--amo-border-rule) solid var(--amo-line-strong);
@@ -253,6 +254,7 @@
   letter-spacing: -0.025em;
   text-transform: uppercase;
   font-variation-settings: "wdth" var(--amo-wdth-condensed);
+  text-wrap: balance;
 }
 .amo-dialog__desc { margin: 0; color: var(--amo-ink-2); }
 .amo-dialog__foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 18px 22px 22px; }
