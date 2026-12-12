@@ -11,7 +11,7 @@
 .amo-datatable__picked,
 .amo-datatable__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--amo-space-2); }
 /* Selection controls take the place of the filters, so ticking a row doesn't move the table. */
-.amo-datatable__bar { min-height: 36px; margin-bottom: var(--amo-space-3); }
+.amo-datatable__bar { min-height: var(--amo-control-h-sm); margin-bottom: var(--amo-space-3); }
 .amo-datatable__picked { flex: 1 1 auto; }
 .amo-datatable__search { flex: 0 1 240px; width: auto; min-width: 140px; }
 .amo-datatable__gap { flex: 1 1 0; }
@@ -28,7 +28,7 @@
 .amo-datatable__foot { gap: var(--amo-space-3) var(--amo-space-5); margin-top: var(--amo-space-3); }
 .amo-datatable__foot .amo-pagination { margin-inline-start: auto; }
 .amo-datatable__size { display: inline-flex; align-items: center; gap: var(--amo-space-2); }
-.amo-datatable__size select { min-height: 36px; padding-block: 6px; font-size: var(--amo-fs-sm); }
+.amo-datatable__size select { min-height: var(--amo-control-h-sm); padding-block: var(--amo-control-py-sm); font-size: var(--amo-control-fs-sm); }
 .amo-datatable__none { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--amo-space-3); }
 .amo-datatable .amo-table tbody { transition: opacity var(--amo-motion-base); }
 .amo-datatable .amo-table.is-stale tbody { opacity: 0.45; }

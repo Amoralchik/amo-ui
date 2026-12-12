@@ -202,7 +202,6 @@
 .d-code summary > span::before { content: "+ "; }
 .d-code[open] summary > span::before { content: "− "; }
 .d-code pre { margin: 0; padding: 16px; border-top: var(--amo-border-hair) solid var(--amo-line); font-size: 12px; max-height: 420px; }
-.d-copy { min-height: 28px; padding: 4px 10px; font-size: 11px; }
 
 .d-block[id] { scroll-margin-top: calc(var(--amo-header-h) + 24px); }
 @media (max-width: 1180px) { .d-block[id] { scroll-margin-top: calc(var(--amo-header-h) + 64px); } }

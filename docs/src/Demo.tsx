@@ -34,7 +34,7 @@ export function Demo({ name, label, layout = "row", surface = "paper" }: DemoPro
       <details className="d-code">
         <summary className="amo-micro">
           <span>TSX</span>
-          <Button size="sm" variant="ghost" className="d-copy" onClick={(e) => { e.preventDefault(); copy(); }}>
+          <Button size="xs" variant="ghost" onClick={(e) => { e.preventDefault(); copy(); }}>
             {copied === "ok" ? "Copied" : copied === "fail" ? "Select + copy" : "Copy"}
           </Button>
         </summary>

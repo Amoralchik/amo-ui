@@ -53,7 +53,7 @@ a.amo-card:focus-visible { outline-offset: 3px; }
 .amo-card__media > .amo-grid-paper,
 .amo-card__media > .amo-hatch { position: absolute; inset: 0; }
 
-.amo-card__body { display: grid; align-content: start; gap: 10px; flex: 1; padding: 20px; }
+.amo-card__body { display: grid; align-content: start; gap: 10px; flex: 1; padding: var(--amo-box-pad); }
 .amo-card__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .amo-card__index {
   font-family: var(--amo-font-mono);
@@ -80,7 +80,7 @@ a.amo-card:focus-visible { outline-offset: 3px; }
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 20px;
+  padding: 12px var(--amo-box-pad);
   border-top: var(--amo-border-hair) solid var(--amo-line);
   font-family: var(--amo-font-mono);
   font-size: var(--amo-fs-micro);
@@ -201,7 +201,7 @@ a.amo-card:hover .amo-card__corner { background: var(--amo-ink); color: var(--am
 }
 .amo-panel__title { display: inline-flex; align-items: center; gap: 8px; margin: 0; font: inherit; color: var(--amo-ink); }
 .amo-panel__meta { display: inline-flex; align-items: center; gap: 10px; color: var(--amo-ink-3); }
-.amo-panel__body { padding: var(--panel-pad, 20px); flex: 1; min-width: 0; }
+.amo-panel__body { padding: var(--panel-pad, var(--amo-box-pad)); flex: 1; min-width: 0; }
 .amo-panel__body--flush { padding: 0; }
 .amo-panel__foot {
   padding: 10px 12px;
@@ -224,7 +224,7 @@ a.amo-card:hover .amo-card__corner { background: var(--amo-ink); color: var(--am
 /* ============================================================
    Stat — big number, mono caption, optional delta.
    ============================================================ */
-.amo-stat { display: grid; align-content: start; gap: 6px; padding: var(--stat-pad, 16px 18px); min-width: 0; }
+.amo-stat { display: grid; align-content: start; gap: 6px; padding: var(--stat-pad, calc(var(--amo-box-pad) - 4px) calc(var(--amo-box-pad) - 2px)); min-width: 0; }
 .amo-stat__label {
   order: -1;
   font-family: var(--amo-font-mono);
@@ -343,7 +343,7 @@ a.amo-card:hover .amo-card__corner { background: var(--amo-ink); color: var(--am
   text-transform: uppercase;
   color: var(--amo-ink-2);
 }
-.amo-code__head .amo-btn { min-height: 28px; padding: 4px 10px; font-size: 11px; }
+.amo-code__head .amo-btn { min-height: max(var(--amo-control-h-xs), var(--amo-control-min)); padding: 2px var(--amo-control-px-xs); font-size: 11px; }
 .amo-code__pre {
   direction: ltr;
   margin: 0;

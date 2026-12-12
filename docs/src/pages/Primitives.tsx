@@ -22,7 +22,7 @@ export function Primitives() {
         <Demo name="button/Group" label="Group & block" layout="stack" />
         <ApiTable rows={[
           { prop: "variant", type: '"default" | "accent" | "ink" | "ghost" | "danger"', note: "Accent is the primary action. Ink's hover shadow uses the accent." },
-          { prop: "size", type: '"sm" | "md" | "lg"', note: "36, 48 or 60px tall." },
+          { prop: "size", type: '"xs" | "sm" | "md" | "lg"', note: "28, 36, 48 or 60px tall; 24, 32, 36 or 40px in compact density." },
           { prop: "block", type: "boolean", note: "Full width." },
           { prop: "arrow", type: "boolean | ReactNode", note: "Trailing glyph that nudges forward on hover. true renders →." },
           { prop: "busy", type: "boolean", note: "Blinking block cursor and aria-busy." },

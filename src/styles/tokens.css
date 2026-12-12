@@ -84,6 +84,24 @@
   --amo-border-heavy: 3px;
   /* control */
   --amo-control-border: 2px;
+  --amo-control-h-xs: 28px;
+  --amo-control-h-sm: 36px;
+  --amo-control-h: 48px;
+  --amo-control-h-lg: 60px;
+  --amo-control-min: 0px;
+  --amo-control-px-xs: 10px;
+  --amo-control-px-sm: 14px;
+  --amo-control-px: 20px;
+  --amo-control-py-sm: 6px;
+  --amo-control-py: 12px;
+  --amo-control-fs-sm: 14px;
+  --amo-control-fs: 16px;
+  /* box */
+  --amo-box-pad: 20px;
+  --amo-box-cell-y: 11px;
+  --amo-box-cell-x: 12px;
+  --amo-box-cell-dense-y: 6px;
+  --amo-box-cell-dense-x: 10px;
   /* hover */
   --amo-hover-lift: var(--amo-shadow-offset);
   --amo-hover-invert: 0;
@@ -129,4 +147,58 @@
   --amo-on-accent: #ffffff;
   --amo-accent-text: light-dark(#1a3cff, #7d93ff);
   --amo-focus: light-dark(#1a3cff, #7d93ff);
+}
+
+[data-density="comfortable"] {
+  --amo-fs-body: 16px;
+  --amo-fs-sm: 14px;
+  --amo-control-h-xs: 28px;
+  --amo-control-h-sm: 36px;
+  --amo-control-h: 48px;
+  --amo-control-h-lg: 60px;
+  --amo-control-min: 0px;
+  --amo-control-px-xs: 10px;
+  --amo-control-px-sm: 14px;
+  --amo-control-px: 20px;
+  --amo-control-py-sm: 6px;
+  --amo-control-py: 12px;
+  --amo-control-fs-sm: 14px;
+  --amo-control-fs: 16px;
+  --amo-box-pad: 20px;
+  --amo-box-cell-y: 11px;
+  --amo-box-cell-x: 12px;
+  --amo-box-cell-dense-y: 6px;
+  --amo-box-cell-dense-x: 10px;
+}
+
+[data-density="compact"] {
+  --amo-fs-body: 14px;
+  --amo-fs-sm: 13px;
+  --amo-control-h-xs: 24px;
+  --amo-control-h-sm: 32px;
+  --amo-control-h: 36px;
+  --amo-control-h-lg: 40px;
+  --amo-control-min: 0px;
+  --amo-control-px-xs: 8px;
+  --amo-control-px-sm: 10px;
+  --amo-control-px: 14px;
+  --amo-control-py-sm: 4px;
+  --amo-control-py: 6px;
+  --amo-control-fs-sm: 13px;
+  --amo-control-fs: 14px;
+  --amo-box-pad: 14px;
+  --amo-box-cell-y: 7px;
+  --amo-box-cell-x: 10px;
+  --amo-box-cell-dense-y: 4px;
+  --amo-box-cell-dense-x: 8px;
+}
+@media (pointer: coarse) {
+[data-density="compact"] {
+  --amo-control-h-sm: 44px;
+  --amo-control-h: 44px;
+  --amo-control-h-lg: 48px;
+  --amo-control-min: 44px;
+  --amo-control-fs-sm: 16px;
+  --amo-control-fs: 16px;
+}
 }

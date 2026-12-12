@@ -275,9 +275,9 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 40px;
-  min-width: 40px;
-  padding: 0 12px;
+  min-height: calc(var(--amo-control-h-sm) + 4px);
+  min-width: calc(var(--amo-control-h-sm) + 4px);
+  padding: 0 calc(var(--amo-control-px-sm) - 2px);
   border: var(--amo-border-hair) solid var(--amo-control-border-color, var(--amo-line-strong));
   background: var(--amo-surface, var(--amo-paper));
   color: var(--amo-ink-2);
@@ -287,7 +287,7 @@
   text-transform: uppercase;
   cursor: pointer;
 }
-.amo-toggle--sm { min-height: 32px; min-width: 32px; padding: 0 9px; }
+.amo-toggle--sm { min-height: max(calc(var(--amo-control-h-sm) - 4px), var(--amo-control-min)); min-width: max(calc(var(--amo-control-h-sm) - 4px), var(--amo-control-min)); padding: 0 9px; }
 .amo-toggle:hover:not(:disabled) { background: var(--amo-paper-2); color: var(--amo-ink); }
 .amo-toggle[aria-pressed="true"] { background: var(--amo-ink); color: var(--amo-paper); font-weight: 700; }
 .amo-toggle:focus-visible { outline: var(--amo-border-rule) solid var(--amo-focus); outline-offset: 2px; position: relative; z-index: 1; }

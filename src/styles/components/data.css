@@ -28,7 +28,7 @@
 }
 .amo-table th,
 .amo-table td {
-  padding: var(--_cell, 11px 12px);
+  padding: var(--_cell, var(--amo-box-cell-y) var(--amo-box-cell-x));
   border-bottom: var(--amo-border-hair) solid var(--amo-line);
   text-align: start;
   vertical-align: middle;
@@ -58,7 +58,7 @@
 .amo-table [data-align="end"] { text-align: end; }
 .amo-table [data-align="center"] { text-align: center; }
 .amo-table :is(td, th)[data-mono] { font-family: var(--amo-font-mono); font-size: 12.5px; }
-.amo-table--dense { --_cell: 6px 10px; }
+.amo-table--dense { --_cell: var(--amo-box-cell-dense-y) var(--amo-box-cell-dense-x); }
 .amo-table--striped tbody tr:nth-child(even) > * { background: var(--amo-paper-2); }
 .amo-table--ruled td + td, .amo-table--ruled th + th { border-inline-start: var(--amo-border-hair) solid var(--amo-line); }
 .amo-table__index { width: 1%; color: var(--amo-ink-3); font-family: var(--amo-font-mono); font-size: var(--amo-fs-micro); }

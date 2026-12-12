@@ -6,6 +6,8 @@
 - New `amo-ui/core.css`: tokens and components without the reset or any bare-element styles, for apps that already have their own.
 - **Skins.** A documented set of tokens an app may change, so it can keep its own look: `--amo-surface`, `--amo-surface-raised`, `--amo-control-border`, `--amo-control-border-color`, `--amo-heading-weight` / `-style` / `-width` / `-transform`, `--amo-hover-lift` and `--amo-hover-invert`, next to the existing colors and fonts. `amo-ui/contract.json` lists them; other `--amo-*` tokens are private. The default look has not changed.
 - New `amo-ui/skins/workspace.css` (dashboards: tinted page, white surfaces, 1px borders, no lift) and `amo-ui/skins/editorial.css` (the default). Turn one on with `data-amo-skin` or `<Theme skin>`.
+- **Density.** `data-density="compact"` on the page or any subtree, or `<Theme density>`, makes controls, tables, menus, cards and text smaller for dashboards. Touch screens keep 44px targets and 16px fields. The default sizes have not changed.
+- New `xs` size for `Button` and `IconButton` (28px, 24px in compact).
 - New `data-amo-hover="lift | invert | none"` and `<Theme hover>`, for the page or any subtree.
 - New `warn` tone and `--amo-warn` for `Alert`, toasts, `Tag`, `Status`, `Dot`, `Badge`, `Avatar`, `Progress`, `ArcGauge` and `Terminal` lines.
 - **Vite apps need a setting:** Vite 8's default CSS target breaks nested themes (`<Theme inverse>`, `<Theme theme>`, terminals) in production builds. Set `build.cssTarget` as shown in the README. The docs site had the same problem and is fixed.

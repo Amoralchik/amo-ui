@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import {
   ACCENTS, CommandPalette, ToastProvider, Container, Hl, Kbd, QuarterMark, Segmented, Stripes, Text, useCommandPalette, useRootTheme,
-  type Accent, type Command, type ThemeMode,
+  type Accent, type Command, type Density, type ThemeMode,
 } from "amo-ui";
 import { Foundations } from "./pages/Foundations";
 import { Primitives } from "./pages/Primitives";
@@ -59,12 +59,12 @@ function useRoute() {
 /* ---------- theme state shared with the inline pre-paint script in index.html ---------- */
 const STORE = "amo-docs";
 type Dir = "ltr" | "rtl";
-function readStore(): { theme: ThemeMode; accent: Accent; dir: Dir } {
+function readStore(): { theme: ThemeMode; accent: Accent; dir: Dir; density: Density } {
   try {
     const s = JSON.parse(localStorage.getItem(STORE) ?? "{}");
-    return { theme: s.theme ?? "auto", accent: s.accent ?? "acid", dir: s.dir === "rtl" ? "rtl" : "ltr" };
+    return { theme: s.theme ?? "auto", accent: s.accent ?? "acid", dir: s.dir === "rtl" ? "rtl" : "ltr", density: s.density === "compact" ? "compact" : "comfortable" };
   } catch {
-    return { theme: "auto", accent: "acid", dir: "ltr" };
+    return { theme: "auto", accent: "acid", dir: "ltr", density: "comfortable" };
   }
 }
 
@@ -72,6 +72,7 @@ export function App() {
   const [prefs, setPrefs] = useState(readStore);
   useRootTheme(prefs.theme, prefs.accent);
   useLayoutEffect(() => { document.documentElement.dir = prefs.dir; }, [prefs.dir]);
+  useLayoutEffect(() => { document.documentElement.dataset.density = prefs.density; }, [prefs.density]);
   useEffect(() => localStorage.setItem(STORE, JSON.stringify(prefs)), [prefs]);
 
   const { page } = useRoute();
@@ -110,6 +111,10 @@ export function App() {
       id: `dir-${dir}`, group: "Theme", label: `Direction: ${dir === "ltr" ? "left to right" : "right to left"}`, icon: "⇄", keywords: ["rtl", "ltr", "arabic", "hebrew"],
       onSelect: () => setPrefs((p) => ({ ...p, dir })),
     })),
+    ...(["comfortable", "compact"] as const).map((density) => ({
+      id: `density-${density}`, group: "Theme", label: `Density: ${density}`, icon: "≡", keywords: ["size", "dense", "dashboard"],
+      onSelect: () => setPrefs((p) => ({ ...p, density })),
+    })),
   ], [current, sections]);
 
   return (
@@ -140,6 +145,12 @@ export function App() {
             value={prefs.dir}
             onChange={(dir) => setPrefs((p) => ({ ...p, dir }))}
             options={[{ value: "ltr", label: "LTR" }, { value: "rtl", label: "RTL" }]}
+          />
+          <Segmented<Density>
+            aria-label="Density"
+            value={prefs.density}
+            onChange={(density) => setPrefs((p) => ({ ...p, density }))}
+            options={[{ value: "comfortable", label: "Comfy" }, { value: "compact", label: "Compact" }]}
           />
           <Segmented<Accent>
             aria-label="Accent"

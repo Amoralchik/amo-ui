@@ -95,6 +95,7 @@ It also adds `ResizeObserver` and scrolling methods, and leaves alone anything y
 | `<Theme accent="acid" \| "signal" \| "cobalt">` | Swaps the accent for a subtree |
 | `<Theme skin="workspace">` / `data-amo-skin` | Changes the look of a subtree, or of the whole app on `<html>` |
 | `<Theme hover="lift" \| "invert" \| "none">` / `data-amo-hover` | What buttons and link cards do on hover |
+| `<Theme density="compact">` / `data-density` | Smaller controls, tables and text, for dashboards |
 | `<Theme accent="#ff2f8e">` / `accentStyle("#ff2f8e")` | Any hex color; text and focus shades are derived to pass AA |
 
 Every theme color is a `light-dark()` pair, so scopes nest without duplicate rules.
@@ -124,6 +125,17 @@ To make your own, copy [`workspace.css`](src/styles/skins/workspace.css) and cha
 ```
 
 [`contract.json`](tokens/contract.json) lists every token a skin may set, and the Skins page of the docs explains them. Those names stay stable. Any other `--amo-*` token is private and may change in a minor version. Corners stay square in every skin.
+
+### Density
+
+`data-density="compact"` on `<html>` or any subtree makes controls, tables, menus, cards and body text smaller together, so you don't pass `size` everywhere. It works with every skin.
+
+| | `xs` (buttons) | `sm` | `md` | `lg` | Body |
+|---|---|---|---|---|---|
+| `comfortable` (default) | 28px | 36px | 48px | 60px | 16px |
+| `compact` | 24px | 32px | 36px | 40px | 14px |
+
+On touch screens, compact controls are at least 44px tall and fields keep 16px text, so iOS doesn't zoom in. The attribute never changes the root font size, so your `rem` values stay put; with `core.css`, set your own body size.
 
 ## Right to left
 
