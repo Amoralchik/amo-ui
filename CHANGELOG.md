@@ -8,6 +8,7 @@
 - New `amo-ui/skins/workspace.css` (dashboards: tinted page, white surfaces, 1px borders, no lift) and `amo-ui/skins/editorial.css` (the default). Turn one on with `data-amo-skin` or `<Theme skin>`.
 - New `data-amo-hover="lift | invert | none"` and `<Theme hover>`, for the page or any subtree.
 - New `warn` tone and `--amo-warn` for `Alert`, toasts, `Tag`, `Status`, `Dot`, `Badge`, `Avatar`, `Progress`, `ArcGauge` and `Terminal` lines.
+- **Vite apps need a setting:** Vite 8's default CSS target breaks nested themes (`<Theme inverse>`, `<Theme theme>`, terminals) in production builds. Set `build.cssTarget` as shown in the README. The docs site had the same problem and is fixed.
 - New `amo-ui/test-setup`: lets app tests open dialogs, menus and popovers in jsdom.
 - Fixed: Esc on an open menu, select, combobox or popover inside a `Dialog` or `Sheet` closed the dialog as well. Esc now closes one layer at a time.
 - Fixed: `autoFocus` inside `Dialog` and `Sheet` was ignored and focus landed on the close button. `AlertDialog` now always starts on Cancel.
