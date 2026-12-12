@@ -5,6 +5,8 @@ export { cx } from "./utils";
 export type { ClassValue, Space, SpaceKey, Length } from "./utils";
 
 export { Theme, useRootTheme, ACCENTS } from "./components/Theme";
+export { ThemeProvider, useTheme } from "./components/ThemeProvider";
+export type { ThemeControls, ThemeOptions, ThemeProviderProps, ThemeState } from "./components/ThemeProvider";
 export { AmoProvider, useAmo } from "./components/Provider";
 export type { AmoProviderProps, AmoSettings } from "./components/Provider";
 export { en } from "./labels";

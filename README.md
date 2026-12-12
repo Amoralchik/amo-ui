@@ -89,7 +89,8 @@ It also adds `ResizeObserver` and scrolling methods, and leaves alone anything y
 | API | Effect |
 |---|---|
 | *(nothing)* | Follows the OS light/dark setting |
-| `useRootTheme(theme, accent)` | Sets `data-theme` / `data-accent` on `<html>` for the whole app |
+| `<ThemeProvider>` + `useTheme()` | Remembers the theme and accent of the whole app: see [Theme state](#theme-state) |
+| `useRootTheme(theme, accent)` | Without storage: sets `data-theme` / `data-accent` on `<html>` for the whole app |
 | `<Theme theme="dark">` | Forces a scheme on a subtree |
 | `<Theme inverse>` | A dark panel inside a light page |
 | `<Theme accent="acid" \| "signal" \| "cobalt">` | Swaps the accent for a subtree |
@@ -108,6 +109,52 @@ Accent tokens:
 | `--amo-on-accent` | Text on an accent fill |
 | `--amo-accent-text` | Accent used as text on paper (AA-safe in each theme) |
 | `--amo-focus` | Focus ring |
+
+### Theme state
+
+`ThemeProvider` saves the theme and accent, applies them to `<html>`, keeps `<meta name="theme-color">` and other tabs in step, and cross-fades the change. `themeScript()` paints the saved choice before anything renders. Give both the same options:
+
+```tsx
+// theme.ts
+import type { ThemeOptions } from "amo-ui";
+
+export const themeOptions: ThemeOptions = {
+  storageKey: "app-theme",
+  accents: { lime: "#c4ff00", blue: "#1463ff" },
+  defaultAccent: "lime",
+};
+
+// the app
+<ThemeProvider {...themeOptions}><App /></ThemeProvider>
+
+// anywhere inside
+const { theme, setTheme, accent, setAccent, accents, customAccent, setCustomAccent } = useTheme();
+```
+
+The script goes in `<head>`, anywhere after `<meta charset>`. With Next.js or any server or prerender step:
+
+```tsx
+import { themeScript } from "amo-ui/theme-script";
+
+<html lang="en" suppressHydrationWarning>
+  <head><script dangerouslySetInnerHTML={{ __html: themeScript(themeOptions) }} /></head>
+```
+
+With a static `index.html` and Vite, let `vite.config.ts` write it in:
+
+```ts
+import { themeScript } from "amo-ui/theme-script";
+
+plugins: [react(), {
+  name: "theme-script",
+  transformIndexHtml: () => [{ tag: "script", children: themeScript(themeOptions), injectTo: "head" }],
+}]
+```
+
+- **Content-Security-Policy:** `await themeScriptHash(themeOptions)` gives the value for `script-src`. It changes only with the options or the library version.
+- **Custom colors:** `setCustomAccent("#ff2f8e")` uses and remembers any hex color, and `setAccent("custom")` goes back to it after a preset. Anything but a hex color throws.
+- **Old storage keys:** `migrate={(stored) => ({ theme: …, accent: …, customAccent: … })}` runs once, when nothing is saved yet. The script can't run it, so that one visit may flash.
+- Server rendering uses the defaults, and `useTheme()` has the saved choice right after hydration.
 
 ### Skins
 
@@ -179,7 +226,7 @@ Create `labels` and `renderLink` outside your component, or every render updates
 
 | Group | Components |
 |---|---|
-| **Layout** | `Container` `Grid` `GridSpan` `AutoGrid` `Stack` `Cluster` `Split` `RailLayout` `Section` `SectionHead` `Surface` `VerticalText` `Theme` `AmoProvider` + `useAmo()` |
+| **Layout** | `Container` `Grid` `GridSpan` `AutoGrid` `Stack` `Cluster` `Split` `RailLayout` `Section` `SectionHead` `Surface` `VerticalText` `Theme` `ThemeProvider` + `useTheme()` `AmoProvider` + `useAmo()` |
 | **Type** | `Text` (display → micro) `Heading` `Hl` `Mark` |
 | **Patterns** | `Checker` `Stripes` `Hatch` `Dots` `GridPaper` `QuarterMark` `Block` |
 | **Primitives** | `Button` `IconButton` `ButtonGroup` `Link` `Tag` `Dot` `Status` `Meta` `KeyValue` `Kbd` `Divider` `Steps` |

@@ -51,6 +51,8 @@ src/utils.ts            cx, vars, space, px, RTL helpers, seededRandom
 src/position.ts         place(): floating placement, shared by all overlays
 src/layer.ts            useLayer(): top layer, outside clicks, Esc; withTrigger()
 src/accent.ts           any hex → AA-checked accent tokens
+src/theme-state.ts      saved theme: format, painting, and the inline script as a string
+src/theme-script.ts     fourth entry point: themeScript(), no React
 docs/src/pages/         one page per component group
 docs/src/examples/      demos, each rendered *and* shown as source
 tests/                  component tests; every docs example is server-rendered,
@@ -104,7 +106,8 @@ The docs import `amo-ui` through an alias to `src/index.ts` and load
   - space scale ↔ `SpaceKey` in `src/utils.ts`
   - accent presets ↔ `Accent` and `ACCENTS` in `src/components/Theme.tsx`, and
     the accent switcher in `docs/src/App.tsx`
-  - paper and ink hexes ↔ the constants at the top of `src/accent.ts`
+  - paper and ink hexes ↔ the constants at the top of `src/accent.ts`, and `PAPER` in
+    `src/theme-state.ts`
   - the 900px shell breakpoint ↔ `SHELL_MOBILE_QUERY` and `shell.css`
 - **Skins set tokens, never `.amo-*` rules**, and only those in `contract.json`.
   Renaming one is a breaking change. Components read surfaces as
@@ -136,6 +139,10 @@ The docs import `amo-ui` through an alias to `src/index.ts` and load
 - Custom properties: `--amo-*` is a token, `--name` is a knob callers may set
   (`--panel-pad`), `--_name` is private to the rule.
 - `d-*` (docs shell) and `p-*` (Poster page) classes never go into `src/`.
+
+- `paintTheme()` and the `SCRIPT` string in `src/theme-state.ts` must do the same.
+  `tests/theme.test.tsx` compares them. No contrast logic in the string: the provider
+  saves finished colors. Nothing compiles it, so write old syntax, and no `<`.
 
 ### Components
 

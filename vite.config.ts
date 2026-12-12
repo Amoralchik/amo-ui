@@ -2,14 +2,20 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
+import { themeOptions } from "./docs/src/theme";
+import { themeScript } from "./src/theme-script";
 
 export default defineConfig({
   root: "docs",
   base: "./",
-  plugins: [react()],
+  plugins: [
+    react(),
+    { name: "theme-script", transformIndexHtml: () => [{ tag: "script", children: themeScript(themeOptions), injectTo: "head" }] },
+  ],
   resolve: {
     alias: [
       { find: /^amo-ui$/, replacement: fileURLToPath(new URL("./src/index.ts", import.meta.url)) },
+      { find: /^amo-ui\/theme-script$/, replacement: fileURLToPath(new URL("./src/theme-script.ts", import.meta.url)) },
       { find: /^amo-ui\/locales\//, replacement: fileURLToPath(new URL("./src/locales/", import.meta.url)) },
     ],
   },

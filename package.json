@@ -30,6 +30,11 @@
       "import": "./dist/test-setup.js",
       "default": "./dist/test-setup.js"
     },
+    "./theme-script": {
+      "types": "./dist/theme-script.d.ts",
+      "import": "./dist/theme-script.js",
+      "default": "./dist/theme-script.js"
+    },
     "./locales/uk": {
       "types": "./dist/locales/uk.d.ts",
       "import": "./dist/locales/uk.js",

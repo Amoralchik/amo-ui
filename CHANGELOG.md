@@ -14,6 +14,7 @@
 - **Changed:** `Tooltip` no longer wraps its child. `.amo-tooltip-anchor` is gone, `className` goes on the tooltip itself, and the child must take a `ref` and event props. Plain text in a tooltip becomes a tab stop; turn that off with `focusable={false}`.
 - `Tooltip` has a `shortcut`, renders only its child when `content` is empty, replaces the native title of `IconButton`, and can be the `trigger` of a menu or popover.
 - New `Truncate`: cuts text to one or more `lines` and shows the full text in a tooltip only when it is cut.
+- **Theme state.** New `ThemeProvider` and `useTheme()`: they remember the theme and accent, take your own named `accents`, bring the last custom color back, cross-fade changes, and keep `theme-color` and other tabs in step. New `amo-ui/theme-script` with `themeScript()`, an inline script that paints the saved choice before anything renders, and `themeScriptHash()` for a Content-Security-Policy. `useRootTheme()` still works for apps without storage.
 - **Density.** `data-density="compact"` on the page or any subtree, or `<Theme density>`, makes controls, tables, menus, cards and text smaller for dashboards. Touch screens keep 44px targets and 16px fields. The default sizes have not changed.
 - New `xs` size for `Button` and `IconButton` (28px, 24px in compact).
 - New `data-amo-hover="lift | invert | none"` and `<Theme hover>`, for the page or any subtree.

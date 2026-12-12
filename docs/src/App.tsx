@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import {
-  ACCENTS, CommandPalette, ToastProvider, Container, Hl, Kbd, QuarterMark, Segmented, Stripes, Text, useCommandPalette, useRootTheme,
+  ACCENTS, CommandPalette, ToastProvider, Container, Hl, Kbd, QuarterMark, Segmented, Stripes, Text, useCommandPalette, useTheme,
   type Accent, type Command, type Density, type ThemeMode,
 } from "amo-ui";
 import { Foundations } from "./pages/Foundations";
@@ -56,21 +56,21 @@ function useRoute() {
   return route;
 }
 
-/* ---------- theme state shared with the inline pre-paint script in index.html ---------- */
+/* ---------- direction and density, shared with the inline script in index.html. ThemeProvider has the rest. ---------- */
 const STORE = "amo-docs";
 type Dir = "ltr" | "rtl";
-function readStore(): { theme: ThemeMode; accent: Accent; dir: Dir; density: Density } {
+function readStore(): { dir: Dir; density: Density } {
   try {
     const s = JSON.parse(localStorage.getItem(STORE) ?? "{}");
-    return { theme: s.theme ?? "auto", accent: s.accent ?? "acid", dir: s.dir === "rtl" ? "rtl" : "ltr", density: s.density === "compact" ? "compact" : "comfortable" };
+    return { dir: s.dir === "rtl" ? "rtl" : "ltr", density: s.density === "compact" ? "compact" : "comfortable" };
   } catch {
-    return { theme: "auto", accent: "acid", dir: "ltr", density: "comfortable" };
+    return { dir: "ltr", density: "comfortable" };
   }
 }
 
 export function App() {
   const [prefs, setPrefs] = useState(readStore);
-  useRootTheme(prefs.theme, prefs.accent);
+  const { theme, setTheme, accent, setAccent } = useTheme();
   useLayoutEffect(() => { document.documentElement.dir = prefs.dir; }, [prefs.dir]);
   useLayoutEffect(() => { document.documentElement.dataset.density = prefs.density; }, [prefs.density]);
   useEffect(() => localStorage.setItem(STORE, JSON.stringify(prefs)), [prefs]);
@@ -101,11 +101,11 @@ export function App() {
     })),
     ...(["light", "dark", "auto"] as const).map((theme) => ({
       id: `theme-${theme}`, group: "Theme", label: `Theme: ${theme}`, icon: "◐", keywords: ["mode", "scheme"],
-      onSelect: () => setPrefs((p) => ({ ...p, theme })),
+      onSelect: () => setTheme(theme),
     })),
     ...ACCENTS.map((accent) => ({
       id: `accent-${accent}`, group: "Theme", label: `Accent: ${accent}`, icon: <i className="d-swatch-dot" data-accent={accent} />,
-      keywords: ["color"], onSelect: () => setPrefs((p) => ({ ...p, accent })),
+      keywords: ["color"], onSelect: () => setAccent(accent),
     })),
     ...(["ltr", "rtl"] as const).map((dir) => ({
       id: `dir-${dir}`, group: "Theme", label: `Direction: ${dir === "ltr" ? "left to right" : "right to left"}`, icon: "⇄", keywords: ["rtl", "ltr", "arabic", "hebrew"],
@@ -115,7 +115,7 @@ export function App() {
       id: `density-${density}`, group: "Theme", label: `Density: ${density}`, icon: "≡", keywords: ["size", "dense", "dashboard"],
       onSelect: () => setPrefs((p) => ({ ...p, density })),
     })),
-  ], [current, sections]);
+  ], [current, sections, setTheme, setAccent]);
 
   return (
     <ToastProvider>
@@ -136,8 +136,8 @@ export function App() {
           </button>
           <Segmented<ThemeMode>
             aria-label="Theme"
-            value={prefs.theme}
-            onChange={(theme) => setPrefs((p) => ({ ...p, theme }))}
+            value={theme}
+            onChange={setTheme}
             options={[{ value: "auto", label: "Auto" }, { value: "light", label: "Light" }, { value: "dark", label: "Dark" }]}
           />
           <Segmented<Dir>
@@ -154,8 +154,8 @@ export function App() {
           />
           <Segmented<Accent>
             aria-label="Accent"
-            value={prefs.accent}
-            onChange={(accent) => setPrefs((p) => ({ ...p, accent }))}
+            value={accent as Accent}
+            onChange={setAccent}
             options={(["acid", "signal", "cobalt"] as const).map((a) => ({
               value: a,
               label: <><i className="d-swatch-dot" data-accent={a} />{a}</>,
@@ -166,7 +166,7 @@ export function App() {
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} commands={commands} placeholder="Jump to a page or section" />
 
       <main id="main" tabIndex={-1}>
-        <current.Page accent={prefs.accent} setAccent={(accent) => setPrefs((p) => ({ ...p, accent }))} />
+        <current.Page accent={accent as Accent} setAccent={setAccent} />
       </main>
 
       <footer className="d-foot amo-inverse">
