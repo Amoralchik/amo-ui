@@ -9,7 +9,9 @@
 .amo-table-wrap { overflow-x: auto; min-width: 0; border: var(--amo-border-hair) solid var(--amo-line-strong); }
 .amo-table {
   width: 100%;
-  border-collapse: collapse;
+  /* separate, not collapse: collapsed borders stay behind when a cell is sticky */
+  border-collapse: separate;
+  border-spacing: 0;
   font-size: var(--amo-fs-sm);
   font-variant-numeric: tabular-nums;
 }
@@ -34,7 +36,7 @@
 .amo-table thead th {
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: 2;
   border-bottom: var(--amo-border-hair) solid var(--amo-line-strong);
   background: var(--amo-paper);
   font-family: var(--amo-font-mono);
@@ -45,6 +47,11 @@
   color: var(--amo-ink-3);
   white-space: nowrap;
 }
+/* Pinned columns stay put while the rest scrolls sideways (the left offset is inline). */
+.amo-table [data-pin] { position: sticky; z-index: 1; background: var(--amo-paper); }
+.amo-table thead th[data-pin] { z-index: 3; }
+/* Marks where the pinned part ends. */
+.amo-table [data-pin]:not(:has(+ [data-pin])) { box-shadow: 1px 0 0 var(--amo-line); }
 .amo-table tbody tr:last-child > * { border-bottom: 0; }
 .amo-table tbody th { font-weight: 600; }
 .amo-table tbody tr:hover > * { background: var(--amo-paper-2); }

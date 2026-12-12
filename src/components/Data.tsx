@@ -26,6 +26,10 @@ export interface TableColumn<T, K extends string = string> {
   width?: Length;
   /** Use a <th scope="row"> for this column's cells. */
   rowHeader?: boolean;
+  /** First click sorts this way. Default "ascending"; "descending" suits counts. */
+  firstSort?: SortDirection;
+  /** Keep the column in view while the table scrolls sideways. A length is its left offset. */
+  pin?: boolean | Length;
 }
 
 export interface TableProps<T, K extends string = string> extends Omit<ComponentPropsWithRef<"table">, "children"> {
@@ -46,6 +50,8 @@ export interface TableProps<T, K extends string = string> extends Omit<Component
   sort?: SortState<K> | null;
   defaultSort?: SortState<K> | null;
   onSortChange?: (sort: SortState<K> | null) => void;
+  /** Rows already come sorted (by a server, say): headers only report the choice. */
+  manualSort?: boolean;
   /** Rows to mark aria-selected. */
   isSelected?: (row: T) => boolean;
   /** Max height before the body scrolls (header stays). */
@@ -53,44 +59,53 @@ export interface TableProps<T, K extends string = string> extends Omit<Component
   wrapperClassName?: string;
 }
 
-const cellValue = <T,>(row: T, key: string): unknown => (row as Record<string, unknown>)[key];
+/** @internal */
+export const cellValue = <T,>(row: T, key: string): unknown => (row as Record<string, unknown>)[key];
 
-/** Data table with sortable columns (aria-sort), sticky header and tabular numbers. */
+/** @internal Rows with their original index, in sort order. Missing values go last either way. */
+export function sortRows<T>(rows: readonly T[], columns: readonly TableColumn<T, string>[], sort: SortState | null): (readonly [T, number])[] {
+  const indexed = rows.map((r, i) => [r, i] as const);
+  const col = sort && columns.find((c) => c.key === sort.key);
+  if (!col) return indexed;
+  const get = col.sortValue ?? ((r: T) => cellValue(r, col.key) as string | number | null | undefined);
+  const dir = sort.direction === "ascending" ? 1 : -1;
+  return indexed.sort(([a], [b]) => {
+    const va = get(a), vb = get(b);
+    if (va == null && vb == null) return 0;
+    if (va == null) return 1;
+    if (vb == null) return -1;
+    if (typeof va === "number" && typeof vb === "number") return (va - vb) * dir;
+    return String(va).localeCompare(String(vb), undefined, { numeric: true }) * dir;
+  });
+}
+
+/** Table with sortable columns (aria-sort), sticky header and tabular numbers. */
 export function Table<T, K extends string = string>({
   columns, rows, rowKey, caption, empty = "No data", dense, striped, ruled, numbered,
-  sort, defaultSort = null, onSortChange, isSelected, maxHeight, wrapperClassName, className, ...rest
+  sort, defaultSort = null, onSortChange, manualSort, isSelected, maxHeight, wrapperClassName, className, ...rest
 }: TableProps<T, K>) {
   const [inner, setInner] = useState<SortState<K> | null>(defaultSort);
   const current = sort === undefined ? inner : sort;
 
-  const sorted = useMemo(() => {
-    if (!current) return rows.map((r, i) => [r, i] as const);
-    const col = columns.find((c) => c.key === current.key);
-    if (!col) return rows.map((r, i) => [r, i] as const);
-    const get = col.sortValue ?? ((r: T) => cellValue(r, col.key) as string | number | null | undefined);
-    const dir = current.direction === "ascending" ? 1 : -1;
-    return rows
-      .map((r, i) => [r, i] as const)
-      .sort(([a], [b]) => {
-        const va = get(a), vb = get(b);
-        if (va == null && vb == null) return 0;
-        if (va == null) return 1;
-        if (vb == null) return -1;
-        if (typeof va === "number" && typeof vb === "number") return (va - vb) * dir;
-        return String(va).localeCompare(String(vb), undefined, { numeric: true }) * dir;
-      });
-  }, [rows, columns, current]);
+  const sorted = useMemo(
+    () => sortRows(rows, columns as readonly unknown[] as readonly TableColumn<T, string>[], manualSort ? null : current),
+    [rows, columns, current, manualSort],
+  );
 
   const toggle = (key: K) => {
+    const first = columns.find((c) => c.key === key)?.firstSort ?? "ascending";
     const next: SortState<K> | null =
-      current?.key !== key ? { key, direction: "ascending" }
-      : current.direction === "ascending" ? { key, direction: "descending" }
+      current?.key !== key ? { key, direction: first }
+      : current.direction === first ? { key, direction: first === "ascending" ? "descending" : "ascending" }
       : null;
     if (sort === undefined) setInner(next);
     onSortChange?.(next);
   };
 
   const pad = String(rows.length).length < 2 ? 2 : String(rows.length).length;
+  const pinned = (c: TableColumn<T, K>): CSSProperties | undefined =>
+    // 1px past the edge: at fractional scaling, scrolled cells would peek through beside it.
+    c.pin ? { left: c.pin === true ? -1 : px(c.pin) } : undefined;
   return (
     <div className={cx("amo-table-wrap", wrapperClassName)} style={maxHeight !== undefined ? { maxHeight: px(maxHeight), overflowY: "auto" } : undefined}>
       <table className={cx("amo-table", dense && "amo-table--dense", striped && "amo-table--striped", ruled && "amo-table--ruled", className)} {...rest}>
@@ -107,7 +122,8 @@ export function Table<T, K extends string = string>({
                   scope="col"
                   data-align={c.align && c.align !== "start" ? c.align : undefined}
                   aria-sort={canSort ? state ?? "none" : undefined}
-                  style={c.width !== undefined ? { width: px(c.width) } : undefined}
+                  data-pin={c.pin ? "" : undefined}
+                  style={c.width !== undefined || c.pin ? { width: px(c.width), ...pinned(c) } : undefined}
                 >
                   {canSort ? <button type="button" className="amo-table__sort" onClick={() => toggle(c.key)}>{c.header}</button> : c.header}
                 </th>
@@ -127,6 +143,8 @@ export function Table<T, K extends string = string>({
                 const props = {
                   "data-align": c.align && c.align !== "start" ? c.align : undefined,
                   "data-mono": c.mono ? "" : undefined,
+                  "data-pin": c.pin ? "" : undefined,
+                  style: pinned(c),
                 };
                 return c.rowHeader
                   ? <th key={c.key} scope="row" {...props}>{content}</th>

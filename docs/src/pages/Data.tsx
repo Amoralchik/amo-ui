@@ -9,8 +9,8 @@ export function Data() {
         page="data"
         index="ENTRY 011"
         title={<>Read<Hl>out</Hl></>}
-        lede="Numbers and ornament: a sortable table, gauges, and the poster details that give the system its texture: tickers, topo lines, circled glyphs and print marks."
-        toc={[["table", "A / Table"], ["gauge", "B / Arc gauge"], ["marquee", "C / Marquee"], ["topo", "D / Topo"], ["circle", "E / Circle icon"], ["corners", "F / Corner meta"], ["index", "G / Index list"]]}
+        lede="Numbers and ornament: a sortable table, a full data table, gauges, and the poster details that give the system its texture: tickers, topo lines, circled glyphs and print marks."
+        toc={[["table", "A / Table"], ["data-table", "B / Data table"], ["gauge", "C / Arc gauge"], ["marquee", "D / Marquee"], ["topo", "E / Topo"], ["circle", "F / Circle icon"], ["corners", "G / Corner meta"], ["index", "H / Index list"]]}
       />
 
       <DocBlock id="table" num="A / Table" title="Table"
@@ -24,35 +24,54 @@ export function Data() {
           { prop: "dense / striped / ruled / numbered", type: "boolean", note: "Density and rules. numbered adds a 01, 02… column." },
           { prop: "isSelected", type: "(row) => boolean", note: "Marks rows aria-selected, with an accent tint." },
           { prop: "maxHeight", type: "number | string", note: "Scrolls the body. The header stays put." },
+          { prop: "column.pin / column.firstSort", type: "boolean | offset / direction", note: "Keep a column in view on sideways scroll; sort counts descending on the first click." },
+          { prop: "manualSort", type: "boolean", note: "Rows come sorted already; headers only report the choice." },
         ]} />
       </DocBlock>
 
-      <DocBlock id="gauge" num="B / Arc gauge" title="Arc gauge"
+      <DocBlock id="data-table" num="B / Data table" title="Data table"
+        intro={<><code>Table</code> with the dashboard around it: search, filters, a columns menu that remembers its choice, row selection with bulk actions, paging and CSV export. It works on the rows you pass; with <code>manual</code> it drives a server instead.</>}>
+        <Demo name="data/DataTableDemo" layout="block" />
+        <Demo name="data/ServerTableDemo" layout="block" />
+        <ApiTable rows={[
+          { prop: "label / columns / rows / rowKey", type: "string / DataTableColumn[] / T[] / (row) => string", note: "Columns take everything Table's do, plus label, searchValue, csvValue, hideable, defaultHidden." },
+          { prop: "filters", type: "{ key, label, options, match? }[]", note: "Checkbox menus. Options in one filter are \"or\"; filters combine with \"and\"." },
+          { prop: "selectable / bulkActions", type: "boolean / ({ keys, rows, clear }) => ReactNode", note: "The header box takes the page, then \"Select all\" offers every match. Selection survives paging and filtering." },
+          { prop: "defaultPageSize / pageSizes", type: "number / number[]", note: "10, and [10, 25, 50]. pageSize={false} shows everything." },
+          { prop: "storageKey / columnMenu", type: "string / boolean", note: "Hidden columns are kept in localStorage under this key." },
+          { prop: "exportName / onExport", type: "string / (csv, rows) => void", note: "Exports visible columns of the selected rows, or of every match. Cells that look like formulas are defused. toCSV is exported too." },
+          { prop: "manual / total / loading", type: "boolean / number / boolean", note: "rows is one page from the server. Skeletons on the first load, dimmed rows after that. Export covers that page only." },
+          { prop: "pinFirst / minWidth / maxHeight", type: "boolean / length / length", note: "For wide tables on small screens." },
+          { prop: "query, sort, page, pageSize, filterValues, selected", type: "+ on…Change", note: "Each can be controlled on its own." },
+        ]} />
+      </DocBlock>
+
+      <DocBlock id="gauge" num="C / Arc gauge" title="Arc gauge"
         intro={<>A radial <code>role="meter"</code>. <code>sweep</code> picks a half arc (180), three-quarters (270) or a full ring (360). Ticks and scale labels are optional, and the value steps rather than glides.</>}>
         <Demo name="data/Gauges" />
       </DocBlock>
 
-      <DocBlock id="marquee" num="C / Marquee" title="Marquee"
+      <DocBlock id="marquee" num="D / Marquee" title="Marquee"
         intro={<>An endless ticker. The copy that makes the loop seamless is <code>aria-hidden</code>, so screen readers hear the items once. It pauses on hover and focus. With reduced motion it stops and wraps.</>}>
         <Demo name="data/Marquees" layout="block" surface="paper" />
       </DocBlock>
 
-      <DocBlock id="topo" num="D / Topo" title="Topo"
+      <DocBlock id="topo" num="E / Topo" title="Topo"
         intro={<>Contour lines generated from a <code>seed</code>: the same seed always draws the same map, so it's stable between renders and on the server. It fills its box and takes on the surface color.</>}>
         <Demo name="data/Topos" layout="block" />
       </DocBlock>
 
-      <DocBlock id="circle" num="E / Circle icon" title="Circle icon"
+      <DocBlock id="circle" num="F / Circle icon" title="Circle icon"
         intro={<>A glyph in a circle. It's decorative unless you pass <code>label</code>.</>}>
         <Demo name="data/CircleIcons" />
       </DocBlock>
 
-      <DocBlock id="corners" num="F / Corner meta" title="Corner meta"
+      <DocBlock id="corners" num="G / Corner meta" title="Corner meta"
         intro="Crop marks and mono labels in the four corners. Wrap a hero, a card or an image with it.">
         <Demo name="data/Corners" layout="block" />
       </DocBlock>
 
-      <DocBlock id="index" num="G / Index list" title="Index list"
+      <DocBlock id="index" num="H / Index list" title="Index list"
         intro={<>One big row per entry, like a portfolio or a catalogue. With <code>href</code> the whole row is a link that fills with its accent on hover. <code>accent</code> takes any hex and works out readable text on it. The thumbnail drops out below 1180px, and the row stacks on phones.</>}>
         <Demo name="data/IndexDemo" layout="block" />
         <ApiTable rows={[

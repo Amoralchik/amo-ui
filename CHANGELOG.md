@@ -2,6 +2,13 @@
 
 ## 0.1.0 — unreleased
 
+### Data table and carousel (slice 6)
+- `DataTable`: `Table` with search, checkbox filters, a columns menu (remembered with `storageKey`), row selection with bulk actions, paging and CSV export. `manual` + `total` + `loading` drive a server instead.
+- `toCSV`: quoted, CRLF, and text that looks like a formula is defused, since member names are user input.
+- `Carousel`: native scroll-snap track with buttons, markers, arrow keys, several slides per view, loop and pausable autoplay.
+- `Table`: `column.pin` keeps a column in view on sideways scroll, `column.firstSort` picks the first click's direction, `manualSort` trusts the given order. Borders are now `separate` so they travel with pinned cells.
+- Docs: Data / B and Display / K.
+
 ### Dates and codes (slice 5)
 - `Calendar`: one day or a range, one or two months, min/max and blocked days, the full ARIA grid keyboard (arrows, Home/End, PageUp/PageDown, Shift for a year). Blocked days stay focusable so the arrow keys can cross them.
 - `DatePicker`: select-style field with a calendar popover; works in `Field`, submits YYYY-MM-DD, optional Clear.

@@ -12,7 +12,7 @@ export function Display() {
         lede="The small parts a dashboard is made of: rows, faces, counts, placeholders, empty states and the bits that open and close. Accordion and Collapsible are native <details>, so they work in prerendered pages with no script."
         toc={[["accordion", "A / Accordion"], ["collapsible", "B / Collapsible"], ["avatar", "C / Avatar"], ["badge", "D / Badge"],
           ["skeleton", "E / Skeleton"], ["empty", "F / Empty"], ["item", "G / Item"], ["ratio", "H / Aspect ratio"],
-          ["scroll-area", "I / Scroll area"], ["toggle", "J / Toggle & group"]]}
+          ["scroll-area", "I / Scroll area"], ["toggle", "J / Toggle & group"], ["carousel", "K / Carousel"]]}
       />
 
       <DocBlock id="accordion" num="A / Accordion" title="Accordion"
@@ -112,6 +112,19 @@ export function Display() {
           { prop: "ToggleGroup type", type: '"single" | "multiple"', note: "value is T | null, or T[]." },
           { prop: "items / label", type: "{ value, label, aria-label?, disabled? }[] / string", note: "label names the group." },
           { prop: "value / defaultValue / onValueChange", type: "T | null  or  T[]", note: "Controlled or uncontrolled." },
+        ]} />
+      </DocBlock>
+
+      <DocBlock id="carousel" num="K / Carousel" title="Carousel"
+        intro={<>A native scroll-snap track, so swiping and trackpads just work. Buttons, markers and arrow keys move between stops. With several slides in view, the counter counts stops, not slides.</>}>
+        <Demo name="display/CarouselDemo" layout="block" />
+        <Demo name="display/CarouselCardsDemo" layout="block" />
+        <ApiTable rows={[
+          { prop: "label", type: "string", note: "Required accessible name. Each child is a slide." },
+          { prop: "slideWidth / gap / align", type: 'length / length / "start" | "center"', note: "Default one full-width slide at a time." },
+          { prop: "loop", type: "boolean", note: "Wraps at the ends." },
+          { prop: "autoplay", type: "number (ms)", note: "Adds a pause button. Waits while hovered or focused; off with reduced motion." },
+          { prop: "markers / counter / onIndexChange", type: "boolean / boolean / (index) => void", note: "" },
         ]} />
       </DocBlock>
     </Container>

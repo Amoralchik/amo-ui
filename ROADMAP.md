@@ -23,7 +23,7 @@ Slices, in build order. Each ships with docs, examples and a contrast check.
    (weekday × hour), Histogram, with a shared axis, legend and tooltip. Stat gains a sparkline and
    a period delta. Rem's trend, share and heatmap cards are the reference.
 5. ✓ **Dates and codes.** Calendar, Date Picker, Range Picker (7d / 30d / custom), Input OTP.
-6. **Data table.** Table with a column visibility menu, row selection, filter, CSV export hook and
+6. ✓ **Data table.** Table with a column visibility menu, row selection, filter, CSV export hook and
    pagination; Carousel.
 7. **Conversation.** Message, Bubble, Message Scroller, Attachment, Trace, Questionnaire, for the
    Rem Ask panel.

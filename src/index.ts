@@ -106,3 +106,7 @@ export type {
   CalendarProps, CalendarSingleProps, CalendarRangeProps, DateRange, DatePickerProps,
   RangePickerProps, RangePreset, RangeValue, InputOTPProps,
 } from "./components/Dates";
+export { DataTable, toCSV } from "./components/DataTable";
+export type { DataTableColumn, DataTableFilter, DataTableProps, DataTableSelection, FilterValues } from "./components/DataTable";
+export { Carousel } from "./components/Carousel";
+export type { CarouselProps } from "./components/Carousel";

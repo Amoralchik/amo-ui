@@ -75,6 +75,8 @@ Accent tokens:
 | **Overlays** | `Popover` `HoverCard` `DropdownMenu` `ContextMenu` `SelectMenu` `Combobox` `Sheet` `Drawer` `AlertDialog` + `place()` |
 | **Display** | `Accordion` `Collapsible` `Avatar` `AvatarGroup` `Badge` `Skeleton` `Empty` `Item` `ItemGroup` `AspectRatio` `ScrollArea` `Toggle` `ToggleGroup` |
 | **Shell** | `AppShell` `Sidebar` `SidebarTrigger` `useSidebar` `PageHeader` `ResizableGroup` `ResizablePanel` `NavigationMenu` `Menubar` |
+| **Data table** | `DataTable` (search, filters, columns menu, selection, paging, CSV, server mode) `toCSV` |
+| **Carousel** | `Carousel` (native scroll-snap, optional autoplay) |
 | **Dates** | `Calendar` `DatePicker` `RangePicker` `InputOTP` and date helpers (`toISODate`, `formatRange`, …) |
 | **Charts** | `LineChart` `BarChart` `Histogram` `BarList` `Sparkline` `DonutChart` `SegmentedBar` `Heatmap` `ChartLegend` (plain SVG/HTML, no chart library) |
 | **Feedback** | `Alert` `Progress` `Spinner` `SpinnerText` `Tooltip` `Dialog` `ToastProvider` + `useToast()` |

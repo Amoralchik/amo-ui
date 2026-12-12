@@ -1,0 +1,83 @@
+/* ============================================================
+   Data table and carousel
+   .amo-datatable   toolbar, table, footer
+   .amo-carousel    scroll-snap track with a control bar
+   ============================================================ */
+
+/* ---- data table ---- */
+.amo-datatable { min-width: 0; width: 100%; }
+.amo-datatable__body:focus { outline: none; }
+.amo-datatable__bar,
+.amo-datatable__picked,
+.amo-datatable__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--amo-space-2); }
+/* Selection controls take the place of the filters, so ticking a row doesn't move the table. */
+.amo-datatable__bar { min-height: 36px; margin-bottom: var(--amo-space-3); }
+.amo-datatable__picked { flex: 1 1 auto; }
+.amo-datatable__search { flex: 0 1 240px; width: auto; min-width: 140px; }
+.amo-datatable__gap { flex: 1 1 0; }
+.amo-datatable__count,
+.amo-datatable__size {
+  font-family: var(--amo-font-mono);
+  font-size: var(--amo-fs-label);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--amo-tracking-label);
+  text-transform: uppercase;
+  color: var(--amo-ink-2);
+}
+.amo-datatable__picked .amo-datatable__count { color: var(--amo-ink); font-weight: 700; }
+.amo-datatable__foot { gap: var(--amo-space-3) var(--amo-space-5); margin-top: var(--amo-space-3); }
+.amo-datatable__foot .amo-pagination { margin-left: auto; }
+.amo-datatable__size { display: inline-flex; align-items: center; gap: var(--amo-space-2); }
+.amo-datatable__size select { min-height: 36px; padding-block: 6px; font-size: var(--amo-fs-sm); }
+.amo-datatable__none { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--amo-space-3); }
+.amo-datatable .amo-table tbody { transition: opacity var(--amo-motion-base); }
+.amo-datatable .amo-table.is-stale tbody { opacity: 0.45; }
+@media (max-width: 640px) {
+  .amo-datatable__search { flex: 1 1 100%; }
+  .amo-datatable__gap { display: none; }
+  /* Prev, current page, next: the readout already says where you are. */
+  .amo-datatable__foot .amo-pagination li:not(:first-child, :last-child, :has([aria-current])) { display: none; }
+}
+
+/* ---- carousel ---- */
+.amo-carousel { min-width: 0; width: 100%; }
+.amo-carousel__track {
+  position: relative; /* offsetLeft of the slides counts from here */
+  display: flex;
+  gap: var(--_gap);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.amo-carousel__track::-webkit-scrollbar { display: none; }
+.amo-carousel__track:focus-visible { outline: var(--amo-border-rule) solid var(--amo-focus); outline-offset: 2px; }
+.amo-carousel__slide { flex: 0 0 var(--_slide); min-width: 0; scroll-snap-align: start; }
+.amo-carousel--center .amo-carousel__slide { scroll-snap-align: center; }
+.amo-carousel__bar { display: flex; align-items: center; gap: var(--amo-space-4); margin-top: var(--amo-space-3); }
+.amo-carousel__count {
+  flex: none;
+  font-family: var(--amo-font-mono);
+  font-size: var(--amo-fs-label);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--amo-tracking-label);
+}
+.amo-carousel__marks { display: flex; flex: 1 1 auto; min-width: 0; }
+/* A 4px bar inside a 24px tall hit area. */
+.amo-carousel__marks button {
+  flex: 0 1 36px;
+  min-width: 8px;
+  height: 24px;
+  padding: 10px 2px;
+  border: 0;
+  background: var(--amo-ink-3) content-box;
+  cursor: pointer;
+}
+.amo-carousel__marks button:hover { background-color: var(--amo-ink); }
+.amo-carousel__marks button[aria-current] { background-color: var(--amo-accent); }
+.amo-carousel__marks button:focus-visible { outline: var(--amo-border-rule) solid var(--amo-focus); outline-offset: -2px; }
+.amo-carousel__nav { display: flex; flex: none; gap: 4px; margin-left: auto; }
+@media (forced-colors: active) {
+  .amo-carousel__marks button { forced-color-adjust: none; background-color: GrayText; }
+  .amo-carousel__marks button[aria-current] { background-color: Highlight; }
+}
