@@ -14,7 +14,7 @@ CSS, tokens or a demo.
 | Docs site, the dev loop (Vite, :5318)     | `npm run dev`                                                |
 | Regenerate `tokens.css`, `dist/*.css`     | `npm run css`                                                |
 | Typecheck (library, docs, tests)          | `npm run typecheck`                                          |
-| WCAG contrast for every theme × accent    | `npm run contrast`                                           |
+| WCAG contrast, every skin, theme, accent  | `npm run contrast`                                           |
 | Component tests (Vitest, jsdom)           | `npm test`, or `npx vitest` to watch                         |
 | Screenshots and on-screen contrast        | `npm run test:visual` (needs Docker)                         |
 | Accept new screenshots                    | `npm run test:visual -- --update-snapshots`                  |
@@ -36,7 +36,9 @@ CSS, tokens or a demo.
 
 ```
 tokens/tokens.json      source of truth for design tokens
+tokens/contract.json    the tokens a skin may set: public API
 src/styles/             tokens.css (generated), base layers, components/*.css
+src/styles/skins/       editorial.css (generated), workspace.css
 src/components/*.tsx    React components, one file per group
 src/index.ts            public API: every export is listed by hand
 src/enhance.ts          second entry point: vanilla JS for pages without React
@@ -75,8 +77,8 @@ The docs import `amo-ui` through an alias to `src/index.ts` and load
 
 ### Tokens and CSS
 
-- **Never edit `src/styles/tokens.css`.** Edit `tokens/tokens.json`, run
-  `npm run css`, and commit both. A `[light, dark]` array compiles to
+- **Never edit `src/styles/tokens.css` or `skins/editorial.css`.** Edit
+  `tokens/tokens.json` or `contract.json`, run `npm run css`, and commit all. A `[light, dark]` array compiles to
   `light-dark()`. The dev server does not watch `tokens.json`.
 - A new stylesheet must be added to `src/styles/index.css` as
   `@import url("./components/x.css") layer(amo.components);`. The build fails on
@@ -96,10 +98,19 @@ The docs import `amo-ui` through an alias to `src/index.ts` and load
     the accent switcher in `docs/src/App.tsx`
   - paper and ink hexes ↔ the constants at the top of `src/accent.ts`
   - the 900px shell breakpoint ↔ `SHELL_MOBILE_QUERY` and `shell.css`
+- **Skins set tokens, never `.amo-*` rules**, and only those in `contract.json`.
+  Renaming one is a breaking change. Components read surfaces as
+  `var(--amo-surface, var(--amo-paper))` (what floats: `--amo-surface-raised`),
+  control outlines as
+  `var(--amo-control-border-color, var(--amo-line-strong))`, and heading type as
+  `var(--amo-heading-weight, 800)`. Keep the fallback in the rule: a default on
+  `:root` would stop following nested themes and accent blocks.
+- Hover motion goes through `--amo-hover-lift` and `--amo-hover-invert`, so
+  `data-amo-hover` reaches it.
 - Chart and heatmap colors live in `src/styles/components/chart.css`, not in
   `tokens.json`. Their order is checked for color-blind separation: don't
   reorder them or swap single values.
-- `npm run contrast` only reads `tokens.json`. It cannot see colors written in
+- `npm run contrast` only reads `tokens.json` and the skins. It cannot see colors written in
   component CSS, so check those pairs yourself, in both themes.
 - Class names: `amo-block`, `amo-block__part`, `amo-block--modifier`, and
   `is-state` for a few states. Prefer styling real attributes

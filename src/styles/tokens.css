@@ -16,6 +16,7 @@
   --amo-line-strong: light-dark(#0c0c0e, #f0f0ea);
   --amo-fault: light-dark(#c4281c, #ff6b5e);
   --amo-ok: light-dark(#1f7a3a, #5fd38a);
+  --amo-warn: light-dark(#845400, #f2b53a);
   --amo-on-status: light-dark(#ffffff, #0c0c0e);
   --amo-code-bg: light-dark(rgba(12,12,14,.07), rgba(240,240,234,.1));
   --amo-scrim: light-dark(rgba(255,255,255,.92), rgba(13,13,16,.88));
@@ -81,6 +82,11 @@
   --amo-border-hair: 1px;
   --amo-border-rule: 2px;
   --amo-border-heavy: 3px;
+  /* control */
+  --amo-control-border: 2px;
+  /* hover */
+  --amo-hover-lift: var(--amo-shadow-offset);
+  --amo-hover-invert: 0;
   /* shadow */
   --amo-shadow-offset: 3px;
   --amo-shadow-hard: 3px 3px 0 var(--amo-ink);

@@ -5,6 +5,7 @@ export default function StatusDots() {
     <>
       <Status tone="accent" live>Initializing</Status>
       <Status tone="ok">Online</Status>
+      <Status tone="warn">Degraded</Status>
       <Status tone="fault">Core offline</Status>
       <Status>Idle</Status>
     </>

@@ -25,7 +25,7 @@
 
 /* Lift on hover — the signature interaction */
 .amo-lift { transition: transform var(--amo-motion-fast) var(--amo-motion-ease), box-shadow var(--amo-motion-fast) var(--amo-motion-ease); }
-.amo-lift:hover { transform: translate(calc(var(--amo-shadow-offset) * -1), calc(var(--amo-shadow-offset) * -1)); box-shadow: var(--amo-shadow-hard); }
+.amo-lift:hover { transform: translate(calc(var(--amo-hover-lift) * -1), calc(var(--amo-hover-lift) * -1)); box-shadow: var(--amo-hover-lift) var(--amo-hover-lift) 0 var(--amo-ink); }
 .amo-lift:active { transform: none; box-shadow: none; }
 
 /* For arrows and other glyphs that point along the text: flips them in right-to-left. */

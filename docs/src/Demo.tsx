@@ -45,11 +45,11 @@ export function Demo({ name, label, layout = "row", surface = "paper" }: DemoPro
 }
 
 export interface ApiRow { prop: string; type?: string; note: string }
-export function ApiTable({ rows }: { rows: ApiRow[] }) {
+export function ApiTable({ rows, columns = ["Prop", "Type"] }: { rows: ApiRow[]; columns?: [string, string] }) {
   return (
     <div className="d-api-wrap">
     <table className="d-api">
-      <thead><tr><th>Prop</th><th>Type</th><th>Notes</th></tr></thead>
+      <thead><tr><th>{columns[0]}</th><th>{columns[1]}</th><th>Notes</th></tr></thead>
       <tbody>
         {rows.map((r) => (
           <tr key={r.prop}><td><code>{r.prop}</code></td><td><code>{r.type ?? "—"}</code></td><td>{r.note}</td></tr>

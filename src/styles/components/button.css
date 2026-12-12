@@ -1,7 +1,7 @@
 /* ============================================================
    button.css — .amo-btn, .amo-icon-btn, .amo-btn-group
    Mono, uppercase, 2px ink border, square. Hover lifts onto a hard
-   shadow; active presses flat. Works on <button> and <a>.
+   shadow, or swaps the colors (--amo-hover-*); active presses flat. Works on <button> and <a>.
 
    Variants   --accent  --ink  --ghost  --danger
    Sizes      --sm  --lg      Layout  --block
@@ -11,8 +11,9 @@
 .amo-btn {
   --_bg: transparent;
   --_fg: var(--amo-ink);
-  --_bd: var(--amo-line-strong);
+  --_bd: var(--amo-control-border-color, var(--amo-line-strong));
   --_shadow: var(--amo-ink);
+  --_hover-fg: var(--amo-paper); /* text once --amo-hover-invert swaps the colors */
 
   display: inline-flex;
   align-items: center;
@@ -20,7 +21,7 @@
   gap: 0.55em;
   min-height: 48px;
   padding: 12px 20px;
-  border: var(--amo-border-rule) solid var(--_bd);
+  border: var(--amo-control-border) solid var(--_bd);
   border-radius: 0;
   background: var(--_bg);
   color: var(--_fg);
@@ -38,11 +39,14 @@
   transition:
     transform var(--amo-motion-fast) var(--amo-motion-ease),
     box-shadow var(--amo-motion-fast) var(--amo-motion-ease),
-    background-color var(--amo-motion-fast) linear;
+    background-color var(--amo-motion-fast) linear,
+    color var(--amo-motion-fast) linear;
 }
 .amo-btn:hover {
-  transform: translate(calc(var(--amo-shadow-offset) * -1), calc(var(--amo-shadow-offset) * -1));
-  box-shadow: var(--amo-shadow-offset) var(--amo-shadow-offset) 0 var(--_shadow);
+  transform: translate(calc(var(--amo-hover-lift) * -1), calc(var(--amo-hover-lift) * -1));
+  box-shadow: var(--amo-hover-lift) var(--amo-hover-lift) 0 var(--_shadow);
+  background: color-mix(in srgb, var(--_fg) calc(var(--amo-hover-invert) * 100%), var(--_bg));
+  color: color-mix(in srgb, var(--_hover-fg) calc(var(--amo-hover-invert) * 100%), var(--_fg));
 }
 .amo-btn:active { transform: none; box-shadow: none; }
 .amo-btn:focus-visible { outline-offset: 3px; }
@@ -50,14 +54,14 @@
 /* Icons / arrows inside: <svg>, <i>, or a text glyph in <span aria-hidden> */
 .amo-btn > svg { width: 1.15em; height: 1.15em; flex: none; }
 .amo-btn__arrow { display: inline-block; transition: translate var(--amo-motion-fast) var(--amo-motion-ease); }
-.amo-btn:hover .amo-btn__arrow { translate: calc(3px * var(--amo-dir)) 0; }
+.amo-btn:hover .amo-btn__arrow { translate: calc(var(--amo-hover-lift) * var(--amo-dir)) 0; }
 
 /* ---- variants ---- */
-.amo-btn--accent { --_bg: var(--amo-accent); --_fg: var(--amo-on-accent); --_bd: var(--amo-line-strong); }
-.amo-btn--ink    { --_bg: var(--amo-ink); --_fg: var(--amo-paper); --_bd: var(--amo-ink); --_shadow: var(--amo-accent); }
+.amo-btn--accent { --_hover-fg: var(--amo-accent); --_bg: var(--amo-accent); --_fg: var(--amo-on-accent); --_bd: var(--amo-control-border-color, var(--amo-line-strong)); }
+.amo-btn--ink    { --_hover-fg: var(--amo-ink); --_bg: var(--amo-ink); --_fg: var(--amo-paper); --_bd: var(--amo-ink); --_shadow: var(--amo-accent); }
 .amo-btn--ghost  { --_bd: transparent; }
-.amo-btn--ghost:hover { --_bd: var(--amo-line-strong); }
-.amo-btn--danger { --_fg: var(--amo-fault); --_bd: var(--amo-fault); --_shadow: var(--amo-fault); }
+.amo-btn--ghost:hover { --_bd: var(--amo-control-border-color, var(--amo-line-strong)); }
+.amo-btn--danger { --_hover-fg: var(--amo-on-status); --_fg: var(--amo-fault); --_bd: var(--amo-fault); --_shadow: var(--amo-fault); }
 
 /* ---- sizes ---- */
 .amo-btn--sm { min-height: 36px; padding: 8px 14px; font-size: 12px; }
@@ -69,6 +73,7 @@
   --_fg: var(--amo-ink-3);
   --_bd: var(--amo-line);
   background: repeating-linear-gradient(-45deg, var(--amo-line) 0 1px, transparent 1px 6px);
+  color: var(--_fg);
   cursor: not-allowed;
   transform: none;
   box-shadow: none;
@@ -105,5 +110,5 @@
    Group: buttons share borders, no gaps.
    ============================================================ */
 .amo-btn-group { display: inline-flex; }
-.amo-btn-group > .amo-btn + .amo-btn { margin-inline-start: calc(var(--amo-border-rule) * -1); }
+.amo-btn-group > .amo-btn + .amo-btn { margin-inline-start: calc(var(--amo-control-border) * -1); }
 .amo-btn-group > .amo-btn:hover { position: relative; z-index: 1; }

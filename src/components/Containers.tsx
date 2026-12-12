@@ -211,7 +211,7 @@ export function Stat({ label, value, unit, delta, trend = "flat", size = "md", l
    ============================================================ */
 export type TerminalLine =
   | string
-  | { type?: "cmd" | "out" | "comment" | "ok" | "fault"; text: ReactNode };
+  | { type?: "cmd" | "out" | "comment" | "ok" | "warn" | "fault"; text: ReactNode };
 
 export interface TerminalProps extends Omit<ComponentPropsWithRef<"div">, "title"> {
   /** Header label. Omit to hide the header. */

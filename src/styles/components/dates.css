@@ -28,8 +28,8 @@
 .amo-calendar__nav {
   width: 32px;
   height: 32px;
-  border: var(--amo-border-hair) solid var(--amo-line-strong);
-  background: var(--amo-paper);
+  border: var(--amo-border-hair) solid var(--amo-control-border-color, var(--amo-line-strong));
+  background: var(--amo-surface, var(--amo-paper));
   color: var(--amo-ink);
   font-family: var(--amo-font-mono);
   cursor: pointer;
@@ -203,8 +203,8 @@
   width: 48px;
   height: 56px;
   margin-inline-start: calc(var(--amo-border-hair) * -1);
-  border: var(--amo-border-hair) solid var(--amo-line-strong);
-  background: var(--amo-paper);
+  border: var(--amo-border-hair) solid var(--amo-control-border-color, var(--amo-line-strong));
+  background: var(--amo-surface, var(--amo-paper));
   color: var(--amo-ink);
   font-family: var(--amo-font-mono);
   font-size: 22px;

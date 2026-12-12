@@ -12,6 +12,7 @@ colors:
   line-strong: "light-dark(#0c0c0e, #f0f0ea)"
   fault: "light-dark(#c4281c, #ff6b5e)"
   ok: "light-dark(#1f7a3a, #5fd38a)"
+  warn: "light-dark(#845400, #f2b53a)"
   on-status: "light-dark(#ffffff, #0c0c0e)"
   accent: "#c8ec2c"
   accent-deep: "#a9cc12"
@@ -163,6 +164,11 @@ cards, pastel tints, glass, soft shadows, gradient fills or emoji icons.
 - Mechanical motion: short, stepped, no bounce.
 - Light and dark are equals, and so are left-to-right and right-to-left.
 
+This file describes `editorial`, the default skin. An app may change the tokens
+in [`tokens/contract.json`](tokens/contract.json), and the shipped `workspace`
+skin does so for dashboards. What no skin changes: square corners, no blur, the
+two voices, one accent, and the contrast floor.
+
 ## Colors
 
 Near-black ink on white paper, warm gray steps, and one color at full volume.
@@ -192,7 +198,7 @@ derives AA-safe text and focus shades.
   around controls, panels and floating layers.
 
 ### Status
-- **Fault** and **OK** report state and nothing else. They always come with a
+- **Fault**, **Warn** and **OK** report state and nothing else. They always come with a
   word or a glyph. On a solid status fill, text is
   `--amo-on-status`: white on the dark-theme fault red is only 2.8:1.
 
@@ -288,7 +294,7 @@ cast an accent shadow instead.
 **The Misprint Rule.** A shadow is a second impression of the shape. If it has
 blur, it is wrong.
 **The Earned Lift Rule.** Only things you can press lift. Static cards and panels
-stay flat.
+stay flat. A skin may trade the lift for swapped colors or no hover at all.
 
 Two small exceptions exist and shouldn't spread: the sticky app header has a 6px
 backdrop blur so content can pass under it, and scroll areas fade at their edges.

@@ -14,7 +14,7 @@ export function Feedback() {
       />
 
       <DocBlock id="alert" num="A / Alert" title="Alert"
-        intro={<>Inline messages. <code>tone</code> sets the bar and the state label: busy (INITIALIZING), ok (STABLE), fault (FAULT), info or neutral. Fault alerts are <code>role="alert"</code> and interrupt screen readers. The others are polite <code>role="status"</code>.</>}>
+        intro={<>Inline messages. <code>tone</code> sets the bar and the state label: busy (INITIALIZING), ok (STABLE), warn (CAUTION), fault (FAULT), info or neutral. Fault alerts are <code>role="alert"</code> and interrupt screen readers. The others are polite <code>role="status"</code>.</>}>
         <Demo name="feedback/Alerts" layout="block" />
       </DocBlock>
 
@@ -51,7 +51,7 @@ export function Feedback() {
         <Demo name="feedback/Toasts" />
         <ApiTable rows={[
           { prop: "title / description", type: "ReactNode", note: "The message." },
-          { prop: "tone", type: '"neutral" | "info" | "ok" | "fault"', note: "Bar color and state label." },
+          { prop: "tone", type: '"neutral" | "info" | "ok" | "warn" | "fault"', note: "Bar color and state label." },
           { prop: "duration", type: "number", note: "In ms. Default 5000. Fault defaults to Infinity." },
           { prop: "action", type: "{ label, onClick }", note: "One button. Clicking it also dismisses the toast." },
           { prop: "id", type: "string", note: "Reuse it to update a toast in place." },

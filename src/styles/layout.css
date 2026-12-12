@@ -45,7 +45,7 @@
   gap: var(--_rule);
   padding: var(--_rule);
 }
-.amo-rule-grid > * { outline: var(--_rule) solid var(--_rule-color); background: var(--amo-paper); }
+.amo-rule-grid > * { outline: var(--_rule) solid var(--_rule-color); background: var(--amo-surface, var(--amo-paper)); }
 /* Strong: 2px ink rules, for feature grids and catalogues. */
 .amo-rule-grid--strong { --_rule: var(--amo-border-rule); --_rule-color: var(--amo-line-strong); }
 
@@ -95,11 +95,12 @@
 .amo-sec-title {
   font-family: var(--amo-font-display);
   font-size: var(--amo-fs-h1);
-  font-weight: 900;
+  font-weight: var(--amo-heading-weight, 900);
+  font-style: var(--amo-heading-style, inherit);
   line-height: max(0.84, var(--amo-lh-min));
   letter-spacing: var(--amo-tracking-display);
-  font-variation-settings: "wdth" var(--amo-wdth-display);
-  text-transform: uppercase;
+  font-variation-settings: "wdth" var(--amo-heading-width, var(--amo-wdth-display));
+  text-transform: var(--amo-heading-transform, uppercase);
 }
 .amo-sec-lede { font-size: var(--amo-fs-lead); line-height: 1.4; color: var(--amo-ink-2); max-width: 560px; }
 .amo-sec-lede :where(b, strong) { color: var(--amo-ink); }
@@ -120,6 +121,9 @@
 .amo-accent-block {
   --amo-paper: var(--amo-accent);
   --amo-paper-2: var(--amo-accent-deep);
+  --amo-surface: initial; /* back to paper, whatever the skin set */
+  --amo-surface-raised: initial;
+  --amo-control-border-color: initial;
   --amo-ink: var(--amo-on-accent);
   --amo-ink-2: var(--amo-on-accent);
   --amo-ink-3: var(--amo-on-accent);

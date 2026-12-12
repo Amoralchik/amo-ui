@@ -114,7 +114,7 @@ export interface AvatarProps extends Omit<ComponentPropsWithRef<"span">, "childr
   /** Square by default, like the rest of the system. */
   shape?: "square" | "round";
   /** Small status square in the corner. */
-  status?: "ok" | "fault" | "accent" | "idle";
+  status?: "ok" | "warn" | "fault" | "accent" | "idle";
   /** Hide from screen readers when the name is already next to it. */
   decorative?: boolean;
 }

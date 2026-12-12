@@ -1,0 +1,33 @@
+/* ============================================================
+   editorial: the default look, as a skin — GENERATED from tokens/.
+   Only needed to get back to it inside another skin.
+   ============================================================ */
+@layer amo.skins {
+  [data-amo-skin="editorial"] {
+    --amo-paper: light-dark(#ffffff, #0d0d10);
+    --amo-paper-2: light-dark(#efefec, #16161a);
+    --amo-paper-3: light-dark(#e3e3df, #202025);
+    --amo-surface: initial;
+    --amo-surface-raised: initial;
+    --amo-ink: light-dark(#0c0c0e, #f0f0ea);
+    --amo-ink-2: light-dark(#3a3a40, #b9b9c0);
+    --amo-ink-3: light-dark(#66666e, #85858e);
+    --amo-line: light-dark(#d9d9d4, #2a2a31);
+    --amo-line-strong: light-dark(#0c0c0e, #f0f0ea);
+    --amo-ok: light-dark(#1f7a3a, #5fd38a);
+    --amo-warn: light-dark(#845400, #f2b53a);
+    --amo-fault: light-dark(#c4281c, #ff6b5e);
+    --amo-on-status: light-dark(#ffffff, #0c0c0e);
+    --amo-font-display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+    --amo-font-body: "Archivo", system-ui, sans-serif;
+    --amo-font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, monospace;
+    --amo-heading-weight: initial;
+    --amo-heading-style: initial;
+    --amo-heading-width: initial;
+    --amo-heading-transform: initial;
+    --amo-control-border: 2px;
+    --amo-control-border-color: initial;
+    --amo-hover-lift: var(--amo-shadow-offset);
+    --amo-hover-invert: 0;
+  }
+}

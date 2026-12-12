@@ -3,7 +3,9 @@
 // 2. src/styles/*.css (order and layers from src/styles/index.css) -> dist/styles.css
 //    and dist/core.css, the same without the amo.reset layer
 // 3. src/styles/fonts.css -> dist/fonts.css
-import { readFile, writeFile, mkdir, copyFile } from "node:fs/promises";
+// 4. tokens/contract.json -> src/styles/skins/editorial.css (generated, committed: the default look as a skin),
+//    then src/styles/skins/*.css -> dist/skins/
+import { readFile, readdir, writeFile, mkdir, copyFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
@@ -71,10 +73,33 @@ const parts = await Promise.all(files.map(async ({ file, layer }) => ({
   layer,
   css: `/* ---- ${file} ---- */\n@layer ${layer} {\n${(await readFile(styles(file), "utf8")).trim()}\n}\n`,
 })));
+// ---------- skins ----------
+const contract = JSON.parse(await readFile(p("tokens", "contract.json"), "utf8"));
+const defaults = new Map(rootLines.filter((l) => l.startsWith("  --")).map((l) => l.trim().slice(0, -1).split(/: (.*)/s)));
+const editorial = Object.entries(contract)
+  .filter(([group]) => !isMeta(group) && group !== "accent")
+  .flatMap(([, list]) => Object.keys(list))
+  .map((key) => `    --amo-${key}: ${defaults.get(`--amo-${key}`) ?? "initial"};`);
+await writeFile(styles("skins", "editorial.css"), `/* ============================================================
+   editorial: the default look, as a skin — GENERATED from tokens/.
+   Only needed to get back to it inside another skin.
+   ============================================================ */
+@layer amo.skins {
+  [data-amo-skin="editorial"] {
+${editorial.join("\n")}
+  }
+}
+`);
+
 const bundle = (list) => `${banner}${order}\n\n${list.map((x) => x.css).join("\n")}`;
 await mkdir(p("dist"), { recursive: true });
 await writeFile(p("dist", "styles.css"), bundle(parts));
 await writeFile(p("dist", "core.css"), bundle(parts.filter((x) => x.layer !== "amo.reset")));
 await copyFile(styles("fonts.css"), p("dist", "fonts.css"));
 
-console.log(`css: tokens.css + dist/styles.css + dist/core.css (${files.length} files)`);
+await mkdir(p("dist", "skins"), { recursive: true });
+const skins = (await readdir(styles("skins"))).filter((f) => f.endsWith(".css"));
+// The order statement comes along, so a skin works whether it loads before or after styles.css.
+for (const f of skins) await writeFile(p("dist", "skins", f), `${banner}${order}\n\n${await readFile(styles("skins", f), "utf8")}`);
+
+console.log(`css: tokens.css + dist/styles.css + dist/core.css (${files.length} files), ${skins.length} skins`);

@@ -32,8 +32,11 @@
     },
     "./styles.css": "./dist/styles.css",
     "./core.css": "./dist/core.css",
+    "./skins/editorial.css": "./dist/skins/editorial.css",
+    "./skins/workspace.css": "./dist/skins/workspace.css",
     "./fonts.css": "./dist/fonts.css",
     "./tokens.json": "./tokens/tokens.json",
+    "./contract.json": "./tokens/contract.json",
     "./package.json": "./package.json"
   },
   "files": [
