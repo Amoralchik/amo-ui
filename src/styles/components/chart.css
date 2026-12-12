@@ -14,9 +14,7 @@
   --amo-chart-6: light-dark(#008a17, #0aac23);
   --amo-chart-7: light-dark(#6a4ce2, #9887ef);
   --amo-chart-8: light-dark(#ec4647, #eb6263);
-  /* A lone series is ink; highlighted columns take the accent, the rest go neutral. */
-  --amo-chart-ink: var(--amo-ink);
-  --amo-chart-accent: light-dark(var(--amo-accent-text), var(--amo-accent));
+  /* With a highlight, the other columns go neutral. */
   --amo-chart-base: light-dark(#b4b4ba, #4a4a52);
   --amo-chart-other: light-dark(#8e8e96, #6a6a73);
   /* Text on those fills (SegmentedBar shares), each at least 4.5:1. */
@@ -28,8 +26,6 @@
   --amo-on-chart-6: light-dark(#ffffff, #0c0c0e);
   --amo-on-chart-7: light-dark(#ffffff, #0c0c0e);
   --amo-on-chart-8: #0c0c0e;
-  --amo-on-chart-ink: var(--amo-paper);
-  --amo-on-chart-accent: light-dark(#ffffff, var(--amo-on-accent));
   --amo-on-chart-base: light-dark(#0c0c0e, #ffffff);
   --amo-on-chart-other: light-dark(#0c0c0e, #ffffff);
   /* Sequential (heatmap): one blue hue, near-zero recedes toward the surface. */
@@ -38,6 +34,26 @@
   --amo-heat-3: light-dark(#338ced, #2370cd);
   --amo-heat-4: light-dark(#1b64be, #519ced);
   --amo-heat-5: light-dark(#0e3d7e, #9dc8f7);
+}
+
+/* A lone series is ink, a highlighted column takes the accent. A variable made from others is
+   resolved where it is declared, so these are declared again on everything that changes them.
+   The last selector is accentStyle() on an element without data-accent. */
+:root,
+[data-accent],
+[data-amo-skin],
+[style*="--amo-accent:"] {
+  --amo-chart-ink: var(--amo-ink);
+  --amo-chart-accent: light-dark(var(--amo-accent-text), var(--amo-accent));
+  --amo-on-chart-ink: var(--amo-paper);
+  --amo-on-chart-accent: light-dark(#ffffff, var(--amo-on-accent));
+}
+/* On the accent itself, everything is drawn in its text color. */
+.amo-accent-block {
+  --amo-chart-ink: var(--amo-on-accent);
+  --amo-chart-accent: var(--amo-on-accent);
+  --amo-on-chart-ink: var(--amo-accent);
+  --amo-on-chart-accent: var(--amo-accent);
 }
 
 /* ---- frame ---- */

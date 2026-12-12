@@ -1,8 +1,11 @@
 // AMO/UI contrast check — WCAG 2.2 ratios for every skin x theme x accent.
 // Exits 1 if any required pair fails. Run: npm run contrast
+// With your own surfaces instead of the skins':
+//   npm run contrast -- --light "#f6f6f4,#ffffff" --dark "#0a0a0b,#101113"
 import { readdir, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { parseArgs } from "node:util";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const t = JSON.parse(await readFile(join(root, "tokens", "tokens.json"), "utf8"));
@@ -43,7 +46,23 @@ for (const file of await readdir(join(root, "src", "styles", "skins"))) {
 /** a over b, `share` of a. */
 const mix = (a, b, share) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * share + parseInt(b.slice(i, i + 2), 16) * (1 - share)).toString(16).padStart(2, "0")).join("")}`;
 
-for (const [skin, own] of Object.entries(skins)) {
+const { values: custom } = parseArgs({ options: { light: { type: "string" }, dark: { type: "string" } } });
+for (const mode of ["light", "dark"]) {
+  if (custom[mode] === undefined) continue;
+  const c = Object.fromEntries(Object.entries(t.color).map(([k, v]) => [k, pick(v, mode)]));
+  for (const bg of custom[mode].split(",").map((s) => s.trim().toLowerCase())) {
+    if (!/^#[0-9a-f]{6}$/.test(bg)) throw new Error(`contrast: write --${mode} as "#rrggbb,#rrggbb", not "${bg}"`);
+    for (const fg of ["ink", "ink-2", "ink-3", "ok", "warn", "fault"]) check(`${mode}: ${fg} on ${bg}`, c[fg], bg, 4.5);
+    check(`${mode}: line-strong on ${bg} (UI)`, c["line-strong"], bg, 3);
+    for (const [name, a] of Object.entries(t.accent)) {
+      if (name.startsWith("$")) continue;
+      check(`${mode}/${name}: accent-text on ${bg}`, pick(a["accent-text"], mode), bg, 4.5);
+      check(`${mode}/${name}: focus ring on ${bg} (UI)`, pick(a.focus, mode), bg, 3);
+    }
+  }
+}
+
+if (!custom.light && !custom.dark) for (const [skin, own] of Object.entries(skins)) {
   for (const mode of ["light", "dark"]) {
     const at = `${skin}${mode}`;
     const c = Object.fromEntries(Object.entries({ ...t.color, ...own }).map(([k, v]) => [k, pick(v, mode)]));

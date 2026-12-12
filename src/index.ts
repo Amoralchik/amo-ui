@@ -6,7 +6,7 @@ export type { ClassValue, Space, SpaceKey, Length } from "./utils";
 
 export { Theme, useRootTheme, ACCENTS } from "./components/Theme";
 export { accentStyle, accentTokens, contrast } from "./accent";
-export type { AccentTokens } from "./accent";
+export type { AccentSurfaces, AccentTokens } from "./accent";
 export type { Accent, AccentValue, Density, HoverMode, ThemeMode, ThemeProps } from "./components/Theme";
 
 export {
