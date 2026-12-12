@@ -46,7 +46,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
+  min-height: var(--amo-control-h-sm);
   padding: 6px 10px;
   color: var(--amo-ink-2);
   font-family: var(--amo-font-mono);
@@ -85,7 +85,7 @@
     background: var(--amo-surface-raised, var(--amo-paper));
   }
   .amo-topbar__menu ul { display: grid; margin: 0; padding: 8px var(--amo-gutter) 16px; list-style: none; }
-  .amo-topbar__menu .amo-navlink { width: 100%; min-height: 44px; border-bottom: var(--amo-border-hair) solid var(--amo-line); }
+  .amo-topbar__menu .amo-navlink { width: 100%; min-height: max(calc(var(--amo-control-h) - 4px), var(--amo-control-min)); border-bottom: var(--amo-border-hair) solid var(--amo-line); }
   .amo-topbar__menu .amo-navlink[aria-current]:not([aria-current="false"])::after { inset-inline-start: 0; inset-inline-end: auto; top: 12px; bottom: 12px; width: 3px; height: auto; background: var(--amo-accent); }
 }
 
@@ -107,8 +107,8 @@
   align-items: center;
   gap: 8px;
   flex: none;
-  min-height: 44px;
-  padding: 8px 16px;
+  min-height: max(calc(var(--amo-control-h) - 4px), var(--amo-control-min));
+  padding: var(--amo-control-py-sm) calc(var(--amo-control-px-sm) + 2px);
   border: 0;
   background: transparent;
   color: var(--amo-ink-2);
@@ -184,8 +184,8 @@
   justify-content: center;
   gap: 0.7ch;
   white-space: nowrap;
-  min-width: 40px;
-  height: 40px;
+  min-width: calc(var(--amo-control-h-sm) + 4px);
+  height: calc(var(--amo-control-h-sm) + 4px);
   padding: 0 10px;
   border: var(--amo-border-hair) solid var(--amo-line);
   background: transparent;
@@ -243,12 +243,12 @@
 .amo-palette__input {
   flex: 1;
   min-width: 0;
-  height: 56px;
+  height: calc(var(--amo-control-h) + 8px);
   border: 0;
   background: transparent;
   color: var(--amo-ink);
   font-family: var(--amo-font-mono);
-  font-size: 16px;
+  font-size: var(--amo-control-fs);
   letter-spacing: 0.02em;
   outline: none;
 }
@@ -266,8 +266,8 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 44px;
-  padding: 8px 10px;
+  min-height: max(calc(var(--amo-control-h) - 4px), var(--amo-control-min));
+  padding: var(--amo-control-py-sm) 10px;
   cursor: pointer;
   border-inline-start: 3px solid transparent;
 }

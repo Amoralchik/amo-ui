@@ -7,14 +7,15 @@
    ============================================================ */
 
 /* ---- calendar ---- */
-.amo-calendar { --_cell: 40px; display: inline-block; color: var(--amo-ink); font-family: var(--amo-font-body); }
+.amo-calendar { --_cell: calc(var(--amo-control-h-sm) + 4px); display: inline-block; color: var(--amo-ink); font-family: var(--amo-font-body); }
 .amo-calendar__months { display: flex; gap: var(--amo-space-6); }
 .amo-calendar__month { width: calc(var(--_cell) * 7); }
 .amo-calendar__head {
   display: grid;
-  grid-template-columns: 32px 1fr 32px;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  height: 32px;
+  --_nav: max(calc(var(--amo-control-h-sm) - 4px), var(--amo-control-min));
+  height: var(--_nav);
   margin-bottom: var(--amo-space-2);
 }
 .amo-calendar__caption {
@@ -26,8 +27,8 @@
   font-weight: 700;
 }
 .amo-calendar__nav {
-  width: 32px;
-  height: 32px;
+  width: var(--_nav);
+  height: var(--_nav);
   border: var(--amo-border-hair) solid var(--amo-control-border-color, var(--amo-line-strong));
   background: var(--amo-surface, var(--amo-paper));
   color: var(--amo-ink);
@@ -65,7 +66,7 @@
   background: none;
   color: inherit;
   font-family: var(--amo-font-mono);
-  font-size: 14px;
+  font-size: var(--amo-fs-sm);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
@@ -89,7 +90,7 @@
 .amo-calendar__day.is-blocked { text-decoration: line-through; }
 
 @media (max-width: 420px) {
-  .amo-calendar { --_cell: 38px; }
+  .amo-calendar { --_cell: min(calc(var(--amo-control-h-sm) + 2px), calc((100vw - 54px) / 7)); }
 }
 
 /* ---- date picker ---- */
@@ -134,12 +135,13 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  padding-block: 10px; padding-inline: 12px 16px;
+  min-height: var(--amo-control-min);
+  padding-block: calc(var(--amo-control-py-sm) + 4px); padding-inline: 12px 16px;
   border: 0;
   background: none;
   color: var(--amo-ink);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--amo-fs-sm);
   text-align: start;
   cursor: pointer;
 }
@@ -200,8 +202,8 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 56px;
+  width: var(--amo-control-h);
+  height: calc(var(--amo-control-h) + 8px);
   margin-inline-start: calc(var(--amo-border-hair) * -1);
   border: var(--amo-border-hair) solid var(--amo-control-border-color, var(--amo-line-strong));
   background: var(--amo-surface, var(--amo-paper));
@@ -218,7 +220,7 @@
 .amo-otp--invalid .amo-otp__slot.is-active { outline-color: var(--amo-fault); }
 .amo-otp--disabled { opacity: 0.5; }
 @media (max-width: 420px) {
-  .amo-otp__slot { width: 40px; height: 50px; font-size: 20px; }
+  .amo-otp__slot { width: min(40px, var(--amo-control-h)); height: min(50px, calc(var(--amo-control-h) + 8px)); font-size: 20px; }
   .amo-otp__sep { margin: 0 6px; width: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {

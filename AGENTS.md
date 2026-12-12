@@ -108,6 +108,12 @@ The docs import `amo-ui` through an alias to `src/index.ts` and load
   `var(--amo-control-border-color, var(--amo-line-strong))`, and heading type as
   `var(--amo-heading-weight, 800)`. Keep the fallback in the rule: a default on
   `:root` would stop following nested themes and accent blocks.
+- **No fixed control heights, paddings or field text sizes in component CSS.** Use
+  `--amo-control-h` (`-xs`, `-sm`, `-lg`), `--amo-control-px` / `-py`,
+  `--amo-control-fs` and `--amo-box-*`, with `calc()` for a size in between. If the
+  result can be under 44px on touch, wrap it in `max(…, var(--amo-control-min))`.
+  `density` in `tokens.json` remaps them; `tests/visual/density.spec.ts` measures
+  the result.
 - Hover motion goes through `--amo-hover-lift` and `--amo-hover-invert`, so
   `data-amo-hover` reaches it.
 - Chart and heatmap colors live in `src/styles/components/chart.css`, not in
@@ -193,7 +199,7 @@ A component isn't done until all of these are:
    `docs/src/App.tsx`.
 5. The component table in `README.md`, and an entry in `CHANGELOG.md`.
 6. `npm run check`, then look at it in the browser: light and dark, all three
-   accents, LTR and RTL, phone width, keyboard only. The docs header has the
+   accents, both densities, LTR and RTL, phone width, keyboard only. The docs header has the
    switches.
 
 For a change to tokens or shared CSS, also check `#/poster`. It puts every

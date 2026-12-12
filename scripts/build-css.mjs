@@ -27,7 +27,7 @@ const rootLines = [];
 const accentBlocks = [];
 
 for (const [group, entries] of Object.entries(tokens)) {
-  if (isMeta(group)) continue;
+  if (isMeta(group) || group === "density") continue;
   if (group === "accent") {
     const def = entries.$default;
     for (const [preset, vars] of Object.entries(entries)) {
@@ -45,6 +45,26 @@ for (const [group, entries] of Object.entries(tokens)) {
   }
 }
 
+// ---------- density: compact remaps some tokens, comfortable puts the defaults back ----------
+const defaults = new Map(rootLines.filter((l) => l.startsWith("  --")).map((l) => l.trim().slice(0, -1).split(/: (.*)/s)));
+const { compact, touch } = tokens.density;
+for (const key of Object.keys({ ...compact, ...touch })) {
+  if (!defaults.has(`--amo-${key}`)) throw new Error(`tokens.json: density sets --amo-${key}, which has no default`);
+}
+const declare = (entries) => entries.map(([k, v]) => `  --amo-${k}: ${v};`).join("\n");
+const densityCss = `[data-density="comfortable"] {
+${declare(Object.keys(compact).map((k) => [k, defaults.get(`--amo-${k}`)]))}
+}
+
+[data-density="compact"] {
+${declare(Object.entries(compact))}
+}
+@media (pointer: coarse) {
+[data-density="compact"] {
+${declare(Object.entries(touch))}
+}
+}`;
+
 const tokensCss = `/* ============================================================
    AMO/UI tokens — GENERATED from tokens/tokens.json.
    Do not edit by hand: run \`npm run css\`.
@@ -56,6 +76,8 @@ ${rootLines.join("\n")}
 }
 
 ${accentBlocks.join("\n\n")}
+
+${densityCss}
 `;
 await writeFile(styles("tokens.css"), tokensCss);
 
@@ -75,7 +97,6 @@ const parts = await Promise.all(files.map(async ({ file, layer }) => ({
 })));
 // ---------- skins ----------
 const contract = JSON.parse(await readFile(p("tokens", "contract.json"), "utf8"));
-const defaults = new Map(rootLines.filter((l) => l.startsWith("  --")).map((l) => l.trim().slice(0, -1).split(/: (.*)/s)));
 const editorial = Object.entries(contract)
   .filter(([group]) => !isMeta(group) && group !== "accent")
   .flatMap(([, list]) => Object.keys(list))

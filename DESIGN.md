@@ -274,6 +274,10 @@ the meta rail moves on top and the top bar folds into a menu. The app sidebar
 becomes a drawer below 900px. Wide things (tables, tabs, code) scroll inside
 their own frame; the page itself never scrolls sideways.
 
+**Density:** tool screens can set `data-density="compact"`: 36px controls, 14px
+body, tighter cards and cells. Posters stay comfortable. Touch targets never go
+under 44px in compact.
+
 **Both directions:** layouts mirror under `dir="rtl"`. Code, terminals, one-time
 codes and chart plots stay left to right.
 
@@ -330,7 +334,7 @@ is waiting for. It reads as dropped frames.
 Square, framed and explicit. A control looks like a control before you touch it.
 
 ### Buttons
-- 48px tall (36px `sm`, 60px `lg`), 2px border, bold 13px mono caps.
+- 48px tall (28px `xs`, 36px `sm`, 60px `lg`), 2px border, bold 13px mono caps.
 - **Default** is outlined. **Accent** is the main action, at most one per view.
   **Ink** is a strong alternative. **Ghost** shows its border on hover.
   **Danger** is fault-colored.

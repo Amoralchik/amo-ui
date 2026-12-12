@@ -26,7 +26,7 @@ export function Skins() {
         index="ENTRY 014"
         title={<>Sk<Hl>in</Hl>s</>}
         lede="The library owns structure, behavior and accessibility. The look is a short list of tokens, and your app may set every one of them. Two skins ship; a third is a file you write."
-        toc={[["screen", "A / One screen, two skins"], ["use", "B / Use a skin"], ["hover", "C / Hover"], ["contract", "D / The contract"]]}
+        toc={[["screen", "A / One screen, two skins"], ["use", "B / Use a skin"], ["hover", "C / Hover"], ["density", "D / Density"], ["contract", "E / The contract"]]}
       />
 
       <DocBlock id="screen" num="A / Comparison" title="One screen, two skins"
@@ -50,7 +50,21 @@ export function Skins() {
         <Demo name="skins/HoverModes" layout="block" />
       </DocBlock>
 
-      <DocBlock id="contract" num="D / Reference" title="The contract"
+      <DocBlock id="density" num="D / Density" title="Density"
+        intro={<>Set <code>data-density="compact"</code> on <code>&lt;html&gt;</code> or any subtree for dashboards: controls, tables, menus, cards and body text get smaller together, so you don't pass <code>size</code> everywhere. It works with every skin.</>}>
+        <Demo name="skins/DensityModes" layout="block" />
+        <p className="amo-body">On <code>&lt;html&gt;</code> the attribute never changes the root font size, so your <code>rem</code> values stay put. With <code>core.css</code>, set your own body size.</p>
+        <ApiTable columns={["Size", "Comfortable / compact"]} rows={[
+          { prop: "xs", type: "28px / 24px", note: "Buttons only." },
+          { prop: "sm", type: "36px / 32px", note: "Also sidebar links and menu rows, give or take 2px." },
+          { prop: "md", type: "48px / 36px", note: "The default for buttons and fields." },
+          { prop: "lg", type: "60px / 40px", note: "Buttons only." },
+          { prop: "Body text", type: "16px / 14px", note: "Small text goes from 14px to 13px. Captions stay at 11px." },
+          { prop: "Touch screens", type: "— / 44px", note: "Compact controls are at least 44px tall, and fields keep 16px text so iOS doesn't zoom in." },
+        ]} />
+      </DocBlock>
+
+      <DocBlock id="contract" num="E / Reference" title="The contract"
         intro={<>Every token a skin may set. These names and meanings stay stable. Every other <code>--amo-*</code> token is private and may change in a minor version. Square corners are a rule, not a token. The list is also in <code>amo-ui/contract.json</code>.</>}>
         {groups.map(([name, tokens]) => (
           <div key={name}>

@@ -2,7 +2,7 @@ import type { ComponentPropsWithRef, MouseEvent, ReactNode } from "react";
 import { cx } from "../utils";
 
 export type ButtonVariant = "default" | "accent" | "ink" | "ghost" | "danger";
-export type ButtonSize = "sm" | "md" | "lg";
+export type ButtonSize = "xs" | "sm" | "md" | "lg";
 
 interface ButtonOwnProps {
   variant?: ButtonVariant;

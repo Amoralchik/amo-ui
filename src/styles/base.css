@@ -63,6 +63,10 @@
 [data-amo-hover="invert"] { --amo-hover-lift: 0px; --amo-hover-invert: 1; }
 [data-amo-hover="none"] { --amo-hover-lift: 0px; --amo-hover-invert: 0; }
 
+/* ---- density for a subtree: text that only inherits its size follows too.
+   Not on <html>, where it would change every rem of the app. ---- */
+[data-density]:not(:root) { font-size: var(--amo-fs-body); }
+
 /* ---- one focus style for everything. Square, offset, high contrast. ---- */
 :where([class^="amo-"], [class*=" amo-"]):focus-visible,
 :where(

@@ -55,7 +55,7 @@ const NEUTRALS = ["paper", "paper-2", "paper-3", "ink", "ink-2", "ink-3", "line"
 const color = tokens.color as unknown as Record<string, [string, string]>;
 const accents = tokens.accent as unknown as Record<Accent, Record<string, string | [string, string]>>;
 const tokenCount = Object.entries(tokens as unknown as Record<string, Record<string, unknown>>)
-  .filter(([g]) => !g.startsWith("$"))
+  .filter(([g]) => !g.startsWith("$") && g !== "density")
   .reduce((n, [g, v]) => {
     const group = g === "accent" ? (v[v.$default as string] as Record<string, unknown>) : v;
     return n + Object.keys(group).filter((k) => !k.startsWith("$")).length;

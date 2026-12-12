@@ -49,14 +49,14 @@
   --_bd: var(--amo-control-border-color, var(--amo-line-strong));
   display: block;
   width: 100%;
-  min-height: 48px;
-  padding: 12px 14px;
+  min-height: var(--amo-control-h);
+  padding: var(--amo-control-py) var(--amo-control-px-sm);
   border: var(--amo-border-hair) solid var(--_bd);
   border-radius: 0;
   background: var(--amo-surface, var(--amo-paper));
   color: var(--amo-ink);
   font-family: var(--amo-font-body);
-  font-size: var(--amo-fs-body);
+  font-size: var(--amo-control-fs);
   line-height: 1.3;
   box-shadow: inset 0 0 0 0 var(--_bd);
   transition: box-shadow var(--amo-motion-fast) linear;
@@ -89,8 +89,8 @@
 }
 .amo-input[readonly] { background: var(--amo-paper-2); }
 
-.amo-input--mono { font-family: var(--amo-font-mono); font-size: var(--amo-fs-sm); letter-spacing: 0.02em; }
-.amo-input--sm { min-height: 36px; padding: 6px 10px; font-size: var(--amo-fs-sm); }
+.amo-input--mono { font-family: var(--amo-font-mono); font-size: var(--amo-control-fs-sm); letter-spacing: 0.02em; }
+.amo-input--sm { min-height: var(--amo-control-h-sm); padding: var(--amo-control-py-sm) var(--amo-control-px-xs); font-size: var(--amo-control-fs-sm); }
 
 .amo-textarea { min-height: 120px; resize: vertical; line-height: var(--amo-lh-body); }
 
@@ -136,9 +136,11 @@
    <label class="amo-check"><input type="checkbox"><span>Label</span></label>  */
 .amo-check,
 .amo-radio {
+  --_box: calc(var(--amo-control-h-xs) - 8px);
   display: inline-flex;
   align-items: flex-start;
   gap: 10px;
+  padding-block: max(0px, calc((var(--amo-control-min) - var(--_box)) / 2)); /* the label is the touch target */
   cursor: pointer;
   font-size: var(--amo-fs-body);
   line-height: 1.35;
@@ -149,8 +151,8 @@
   flex: none;
   display: grid;
   place-content: center;
-  width: 20px;
-  height: 20px;
+  width: var(--_box);
+  height: var(--_box);
   margin: 0.05em 0 0;
   border: var(--amo-control-border) solid var(--amo-control-border-color, var(--amo-line-strong));
   background: var(--amo-surface, var(--amo-paper));
@@ -160,16 +162,16 @@
 .amo-check > input::before,
 .amo-radio > input::before {
   content: "";
-  width: 10px;
-  height: 10px;
+  width: calc(var(--_box) / 2);
+  height: calc(var(--_box) / 2);
   background: var(--amo-on-accent);
   transform: scale(0);
   transition: transform var(--amo-motion-fast) var(--amo-motion-step);
 }
 .amo-check > input::before {
   /* square check mark drawn as a notch */
-  width: 11px;
-  height: 11px;
+  width: calc(var(--_box) / 2 + 1px);
+  height: calc(var(--_box) / 2 + 1px);
   clip-path: polygon(14% 44%, 0 59%, 40% 100%, 100% 22%, 86% 8%, 40% 70%);
 }
 .amo-radio > input::before { border-radius: 50%; }
@@ -193,13 +195,13 @@
 /* ---- switch ----
    <label class="amo-switch"><input type="checkbox" role="switch"><span>Label</span></label>
    Square track, square thumb, ON/OFF readout in mono.            */
-.amo-switch { display: inline-flex; align-items: center; gap: 12px; cursor: pointer; }
+.amo-switch { display: inline-flex; align-items: center; gap: 12px; min-height: var(--amo-control-min); cursor: pointer; }
 .amo-switch > input {
   appearance: none;
   flex: none;
   position: relative;
-  width: 52px;
-  height: 28px;
+  width: calc(var(--amo-control-h-xs) + 24px);
+  height: var(--amo-control-h-xs);
   margin: 0;
   border: var(--amo-control-border) solid var(--amo-control-border-color, var(--amo-line-strong));
   background: var(--amo-surface, var(--amo-paper));
@@ -211,8 +213,8 @@
   position: absolute;
   top: 3px;
   inset-inline-start: 3px;
-  width: 18px;
-  height: 18px;
+  width: calc(var(--amo-control-h-xs) - 10px);
+  height: calc(var(--amo-control-h-xs) - 10px);
   background: var(--amo-ink);
   transition: transform var(--amo-motion-base) var(--amo-motion-ease);
 }
@@ -239,7 +241,7 @@
   --_pct: 50%;
   appearance: none;
   width: 100%;
-  height: 28px;
+  height: max(var(--amo-control-h-xs), var(--amo-control-min));
   margin: 0;
   background: transparent;
   cursor: pointer;
@@ -257,16 +259,16 @@
 .amo-range::-moz-range-progress { height: 4px; background: var(--amo-accent); }
 .amo-range::-webkit-slider-thumb {
   appearance: none;
-  width: 18px;
-  height: 22px;
-  margin-top: -9px;
+  width: calc(var(--amo-control-h-xs) - 10px);
+  height: calc(var(--amo-control-h-xs) - 6px);
+  margin-top: calc(5px - var(--amo-control-h-xs) / 2);
   border: var(--amo-control-border) solid var(--amo-control-border-color, var(--amo-line-strong));
   background: var(--amo-surface, var(--amo-paper));
   border-radius: 0;
 }
 .amo-range::-moz-range-thumb {
-  width: 14px;
-  height: 18px;
+  width: calc(var(--amo-control-h-xs) - 14px);
+  height: calc(var(--amo-control-h-xs) - 10px);
   border: var(--amo-control-border) solid var(--amo-control-border-color, var(--amo-line-strong));
   background: var(--amo-surface, var(--amo-paper));
   border-radius: 0;
@@ -295,7 +297,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 11px;
+  min-height: var(--amo-control-min);
+  padding: calc(var(--amo-control-h-xs) / 4) calc(var(--amo-control-px-xs) + 1px);
   font-family: var(--amo-font-mono);
   font-size: var(--amo-fs-micro);
   letter-spacing: var(--amo-tracking-label);
@@ -308,4 +311,4 @@
 .amo-segmented input:checked + span { background: var(--amo-ink); color: var(--amo-paper); font-weight: 700; }
 .amo-segmented input:focus-visible + span { outline: var(--amo-border-rule) solid var(--amo-focus); outline-offset: 2px; position: relative; z-index: 1; }
 .amo-segmented input:disabled + span { color: var(--amo-ink-3); }
-.amo-segmented--lg span { padding: 11px 16px; font-size: var(--amo-fs-label); }
+.amo-segmented--lg span { padding: calc(var(--amo-control-h-sm) / 4 + 2px) calc(var(--amo-control-px-sm) + 2px); font-size: var(--amo-fs-label); }

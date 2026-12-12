@@ -4,6 +4,8 @@ import { accentStyle } from "../accent";
 
 export type Accent = "acid" | "signal" | "cobalt";
 export type ThemeMode = "auto" | "light" | "dark";
+/** Control heights, padding and text size: for pages, or for dashboards. */
+export type Density = "comfortable" | "compact";
 export type HoverMode = "lift" | "invert" | "none";
 
 export const ACCENTS: readonly Accent[] = ["acid", "signal", "cobalt"];
@@ -23,11 +25,13 @@ export interface ThemeProps extends ComponentPropsWithRef<"div"> {
   skin?: "editorial" | "workspace" | (string & {});
   /** What buttons and link cards do on hover: rise onto a shadow, swap colors, or nothing. Default: what the skin says. */
   hover?: HoverMode;
+  /** `compact` makes controls, tables and text smaller for this subtree. Touch targets stay at 44px. Default: inherits. */
+  density?: Density;
   as?: BlockTag;
 }
 
 /**
- * Scopes theme, accent and skin to a subtree. All tokens are `light-dark()` pairs,
+ * Scopes theme, accent, skin and density to a subtree. All tokens are `light-dark()` pairs,
  * so nested scopes just work:
  *
  * ```tsx
@@ -35,12 +39,13 @@ export interface ThemeProps extends ComponentPropsWithRef<"div"> {
  * <Theme inverse>Dark panel inside a light page</Theme>
  * ```
  */
-export function Theme({ theme, accent, inverse, skin, hover, as = "div", className, style, ...rest }: ThemeProps) {
+export function Theme({ theme, accent, inverse, skin, hover, density, as = "div", className, style, ...rest }: ThemeProps) {
   return createElement(as, {
     "data-theme": theme && theme !== "auto" ? theme : undefined,
     "data-accent": isCustom(accent) ? "custom" : accent,
     "data-amo-skin": skin,
     "data-amo-hover": hover,
+    "data-density": density,
     className: cx(inverse && "amo-inverse", className),
     style: isCustom(accent) ? { ...accentStyle(accent), ...style } : style,
     ...rest,

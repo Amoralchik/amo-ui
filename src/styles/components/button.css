@@ -4,7 +4,7 @@
    shadow, or swaps the colors (--amo-hover-*); active presses flat. Works on <button> and <a>.
 
    Variants   --accent  --ink  --ghost  --danger
-   Sizes      --sm  --lg      Layout  --block
+   Sizes      --xs  --sm  --lg      Layout  --block
    Disabled   [disabled], [aria-disabled="true"]  → hatched, no lift
    ============================================================ */
 
@@ -19,8 +19,8 @@
   align-items: center;
   justify-content: center;
   gap: 0.55em;
-  min-height: 48px;
-  padding: 12px 20px;
+  min-height: var(--amo-control-h);
+  padding: var(--amo-control-py) var(--amo-control-px);
   border: var(--amo-control-border) solid var(--_bd);
   border-radius: 0;
   background: var(--_bg);
@@ -64,8 +64,9 @@
 .amo-btn--danger { --_hover-fg: var(--amo-on-status); --_fg: var(--amo-fault); --_bd: var(--amo-fault); --_shadow: var(--amo-fault); }
 
 /* ---- sizes ---- */
-.amo-btn--sm { min-height: 36px; padding: 8px 14px; font-size: 12px; }
-.amo-btn--lg { min-height: 60px; padding: 16px 28px; font-size: 15px; }
+.amo-btn--xs { min-height: max(var(--amo-control-h-xs), var(--amo-control-min)); padding: 2px var(--amo-control-px-xs); font-size: 11px; }
+.amo-btn--sm { min-height: var(--amo-control-h-sm); padding: calc(var(--amo-control-py-sm) + 2px) var(--amo-control-px-sm); font-size: 12px; }
+.amo-btn--lg { min-height: var(--amo-control-h-lg); padding: calc(var(--amo-control-py) * 4 / 3) calc(var(--amo-control-px) + 8px); font-size: 15px; }
 .amo-btn--block { display: flex; width: 100%; }
 
 /* ---- disabled: hatch fill, no motion ---- */
@@ -95,12 +96,14 @@
    ============================================================ */
 .amo-icon-btn {
   padding: 0;
-  width: 48px;
-  min-height: 48px;
+  width: var(--amo-control-h);
+  min-height: var(--amo-control-h);
   font-size: 18px;
 }
-.amo-icon-btn.amo-btn--sm { width: 36px; min-height: 36px; font-size: 15px; }
-.amo-icon-btn.amo-btn--lg { width: 60px; min-height: 60px; font-size: 22px; }
+.amo-icon-btn:is(.amo-btn--xs, .amo-btn--sm, .amo-btn--lg) { padding: 0; }
+.amo-icon-btn.amo-btn--xs { width: max(var(--amo-control-h-xs), var(--amo-control-min)); font-size: 13px; }
+.amo-icon-btn.amo-btn--sm { width: var(--amo-control-h-sm); min-height: var(--amo-control-h-sm); font-size: 15px; }
+.amo-icon-btn.amo-btn--lg { width: var(--amo-control-h-lg); min-height: var(--amo-control-h-lg); font-size: 22px; }
 
 /* Round variant for circled glyph buttons (→ ← ✱ ⊗), the one curve allowed */
 .amo-icon-btn--round { border-radius: 50%; }
