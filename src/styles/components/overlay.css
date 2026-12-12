@@ -42,6 +42,7 @@
   .amo-pop[data-side="left"] { --_from-x: 4px; }
   .amo-pop[data-side="right"] { --_from-x: -4px; }
 }
+/* Shared by everything that appears: popovers, dialogs, the command palette, toasts. */
 @keyframes amo-pop-in {
   from { opacity: 0; translate: var(--_from-x, 0) var(--_from, -4px); }
 }

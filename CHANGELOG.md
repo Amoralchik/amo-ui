@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fixed: `Dialog`, `CommandPalette` and toasts felt laggy. Their four-step wipe showed nothing for 60ms and then jumped; they now fade and slide in smoothly over 140ms, like popovers.
 - Fixed: in dark mode, fault dialog headers and highlighted danger menu items had white text on light red (2.8:1). They now use dark text.
 - New token `--amo-on-status`: text on a solid `--amo-fault` or `--amo-ok` fill. `npm run contrast` checks it.
 

@@ -225,11 +225,7 @@
     rgba(12, 12, 14, 0.55);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .amo-palette[open] { animation: amo-palette-in var(--amo-motion-slow) var(--amo-motion-step); }
-}
-@keyframes amo-palette-in {
-  from { clip-path: inset(0 0 100% 0); }
-  to { clip-path: inset(0 0 0 0); }
+  .amo-palette[open] { animation: amo-pop-in var(--amo-motion-base) var(--amo-motion-ease); }
 }
 .amo-palette__search {
   display: flex;

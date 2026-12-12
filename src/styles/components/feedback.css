@@ -220,7 +220,7 @@
     rgba(12, 12, 14, 0.55);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .amo-dialog[open] { animation: amo-palette-in var(--amo-motion-slow) var(--amo-motion-step); }
+  .amo-dialog[open] { animation: amo-pop-in var(--amo-motion-base) var(--amo-motion-ease); }
 }
 .amo-dialog--sm { --dialog-w: 400px; }
 .amo-dialog--lg { --dialog-w: 760px; }
@@ -298,12 +298,11 @@
 .amo-toast--ok { --_tone: var(--amo-ok); }
 .amo-toast--fault { --_tone: var(--amo-fault); }
 @media (prefers-reduced-motion: no-preference) {
-  .amo-toast { animation: amo-toast-in var(--amo-motion-slow) var(--amo-motion-step); }
-  .amo-toast[data-leaving] { animation: amo-toast-out var(--amo-motion-base) var(--amo-motion-step) forwards; }
+  .amo-toast { --_from: 8px; animation: amo-pop-in var(--amo-motion-base) var(--amo-motion-ease); }
+  .amo-toaster[data-position^="top"] .amo-toast { --_from: -8px; }
+  .amo-toast[data-leaving] { animation: amo-toast-out var(--amo-motion-fast) linear forwards; }
 }
-/* Wipes in from the end side. */
-@keyframes amo-toast-in { from { clip-path: inset(0 calc(50% - 50% * var(--amo-dir)) 0 calc(50% + 50% * var(--amo-dir))); } to { clip-path: inset(0); } }
-@keyframes amo-toast-out { to { clip-path: inset(0 calc(50% - 50% * var(--amo-dir)) 0 calc(50% + 50% * var(--amo-dir))); } }
+@keyframes amo-toast-out { to { opacity: 0; translate: 0 var(--_from); } }
 .amo-toast__state {
   font-family: var(--amo-font-mono);
   font-size: var(--amo-fs-micro);
