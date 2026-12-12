@@ -32,4 +32,5 @@
 @import url("./components/dates.css") layer(amo.components);
 @import url("./components/datatable.css") layer(amo.components);
 @import url("./components/conversation.css") layer(amo.components);
+@import url("./components/marks.css") layer(amo.components);
 @import url("./utilities.css") layer(amo.utilities);

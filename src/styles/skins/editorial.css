@@ -25,6 +25,7 @@
     --amo-heading-style: initial;
     --amo-heading-width: initial;
     --amo-heading-transform: initial;
+    --amo-bracket-size: initial;
     --amo-control-border: 2px;
     --amo-control-border-color: initial;
     --amo-hover-lift: var(--amo-shadow-offset);

@@ -36,6 +36,9 @@
     "heading-width": { "default": "88–96 by component", "note": "Width axis, 62–125. Only variable fonts with a wdth axis react." },
     "heading-transform": { "default": "uppercase on the largest, and on dialogs", "note": "none, uppercase, capitalize." }
   },
+  "frames": {
+    "bracket-size": { "default": "0px", "note": "Arm length of the corner brackets on panels, cards, tables and framed empty states. 0px draws none, 14px is a good start." }
+  },
   "controls": {
     "control-border": "Border of buttons, checks, switches, menus and dialogs. Text fields stay at 1px.",
     "control-border-color": { "default": "line-strong", "note": "Outline of buttons and form controls. Keep it at 3:1." },

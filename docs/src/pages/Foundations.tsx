@@ -208,6 +208,26 @@ export function Foundations({ accent, setAccent }: PageProps) {
             { prop: "themeScriptHash(options)", type: "Promise<string>", note: "The script's hash for a Content-Security-Policy." },
           ]} />
         </Section>
+
+        <Section id="marks" aria-labelledby="marks-title">
+          <SectionHead split num="08 / Marks" titleId="marks-title" title={<>Signed,<br />not decorated.</>}
+            lede={<>Small identity marks for dashboards. They are drawn with CSS, hidden from screen readers, and follow the theme, the accent and the direction.</>} />
+          <Demo name="marks/Brackets" label="Corner brackets" layout="block" />
+          <Demo name="marks/SectionTitles" label="SectionTitle" layout="block" />
+          <Demo name="marks/Slab" label='Hl variant="slab"' />
+          <Demo name="marks/Grounds" label="Ground" layout="block" />
+          <Demo name="marks/Everywhere" label="Light, dark, a custom accent, right to left" layout="block" />
+          <ApiTable rows={[
+            { prop: "frame", type: '"brackets" | "plain"', note: "On Panel, Card, Stat, Empty and Table. The default comes from the skin." },
+            { prop: ".amo-brackets", type: "class", note: "The same box for your own element. It must not hide its overflow: put a scrolling box inside. --bracket-size and --bracket-color tune it." },
+            { prop: "--amo-bracket-size", type: "14px", note: "Set it in your skin to bracket every panel, card, table and framed empty state. Boxes nested in them and filled ones stay plain." },
+            { prop: "SectionTitle", type: "title, count, mark, level", note: 'h2 by default. Numbers in count follow the locale. mark="none" drops the bars.' },
+            { prop: "Hl variant", type: '"stroke" | "slab"', note: "One word per headline. Its text stays upright and selectable." },
+            { prop: "Ground pattern", type: '"topo" | "dots" | "grid"', note: "Fixed behind the page. Put it once, inside the element that paints the page background." },
+            { prop: "Ground color / opacity / size / seed", type: "string / number", note: "Ink at 0.1 by default. size is the tile or cell in pixels." },
+            { prop: "Ground contained", type: "boolean", note: "Fills the nearest positioned parent. Give that parent isolation: isolate." },
+          ]} />
+        </Section>
       </Container>
     </>
   );

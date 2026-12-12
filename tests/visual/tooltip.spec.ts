@@ -16,7 +16,7 @@ async function expectFullyVisible(page: Page) {
 test("a tooltip in a low scrolling table with a pinned column is fully visible", async ({ page }) => {
   await page.setViewportSize({ width: 500, height: 800 });
   await openDocs(page, "feedback/truncate");
-  const table = page.locator("#truncate .amo-table-wrap");
+  const table = page.locator("#truncate .amo-table-scroll");
   await table.evaluate((el) => { el.style.height = "90px"; el.style.overflow = "auto"; el.scrollLeft = 200; });
   await table.getByText("19:00").hover();
   await expectFullyVisible(page);

@@ -91,6 +91,25 @@
   -webkit-text-stroke: var(--amo-border-heavy) light-dark(var(--amo-on-accent), transparent);
   paint-order: stroke fill;
 }
+/* Slab: a skewed accent block behind one upright word */
+.amo-hl--slab {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  padding-inline: 0.16em;
+  color: var(--amo-on-accent);
+  -webkit-text-stroke: 0;
+}
+.amo-hl--slab::before {
+  content: "";
+  position: absolute;
+  inset: -0.07em 0 -0.13em; /* down to the descenders */
+  z-index: -1;
+  background: var(--amo-accent);
+  transform: skewX(calc(-9deg * var(--amo-dir)));
+}
+.amo-accent-block .amo-hl--slab { color: var(--amo-accent); }
+.amo-accent-block .amo-hl--slab::before { background: var(--amo-on-accent); }
 .amo-accent-text { color: var(--amo-accent-text); }
 
 /* Marker: accent block behind text, like a highlighted spec value */

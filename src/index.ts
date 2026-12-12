@@ -2,7 +2,7 @@
 // Styles are separate: import "amo-ui/styles.css" once at your app root.
 
 export { cx } from "./utils";
-export type { ClassValue, Space, SpaceKey, Length } from "./utils";
+export type { ClassValue, Space, SpaceKey, Length, Frame } from "./utils";
 
 export { Theme, useRootTheme, ACCENTS } from "./components/Theme";
 export { ThemeProvider, useTheme } from "./components/ThemeProvider";
@@ -17,15 +17,15 @@ export type { Accent, AccentValue, Density, HoverMode, ThemeMode, ThemeProps } f
 
 export {
   Container, Grid, GridSpan, AutoGrid, Stack, Cluster, Split,
-  RailLayout, Section, SectionHead, Surface, VerticalText,
+  RailLayout, Section, SectionHead, SectionTitle, Surface, VerticalText,
 } from "./components/Layout";
 export type {
   GridProps, GridSpanProps, AutoGridProps, FlowProps, SplitProps,
-  RailLayoutProps, SectionHeadProps, SurfaceProps,
+  RailLayoutProps, SectionHeadProps, SectionTitleProps, SurfaceProps,
 } from "./components/Layout";
 
 export { Text, Heading, Hl, Mark } from "./components/Typography";
-export type { TextProps, TextVariant, HeadingProps } from "./components/Typography";
+export type { TextProps, TextVariant, HeadingProps, HlProps } from "./components/Typography";
 
 export { Checker, Stripes, Hatch, Dots, GridPaper, QuarterMark, Block } from "./components/Patterns";
 export type { PatternProps, GlyphProps } from "./components/Patterns";
@@ -101,9 +101,9 @@ export type {
 export { place } from "./position";
 export type { PlaceOptions, AnchorRect } from "./position";
 
-export { Table, Marquee, Topo, CircleIcon, ArcGauge, CornerMeta, IndexList, IndexRow } from "./components/Data";
+export { Table, Marquee, Topo, Ground, CircleIcon, ArcGauge, CornerMeta, IndexList, IndexRow } from "./components/Data";
 export type {
-  TableProps, TableColumn, SortState, SortDirection, MarqueeProps, TopoProps, CircleIconProps, ArcGaugeProps, CornerMetaProps,
+  TableProps, TableColumn, SortState, SortDirection, MarqueeProps, TopoProps, GroundProps, CircleIconProps, ArcGaugeProps, CornerMetaProps,
   IndexListProps, IndexRowProps,
 } from "./components/Data";
 export { seededRandom } from "./utils";

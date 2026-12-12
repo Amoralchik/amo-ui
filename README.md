@@ -226,9 +226,9 @@ Create `labels` and `renderLink` outside your component, or every render updates
 
 | Group | Components |
 |---|---|
-| **Layout** | `Container` `Grid` `GridSpan` `AutoGrid` `Stack` `Cluster` `Split` `RailLayout` `Section` `SectionHead` `Surface` `VerticalText` `Theme` `ThemeProvider` + `useTheme()` `AmoProvider` + `useAmo()` |
+| **Layout** | `Container` `Grid` `GridSpan` `AutoGrid` `Stack` `Cluster` `Split` `RailLayout` `Section` `SectionHead` `SectionTitle` `Surface` `VerticalText` `Theme` `ThemeProvider` + `useTheme()` `AmoProvider` + `useAmo()` |
 | **Type** | `Text` (display → micro) `Heading` `Hl` `Mark` |
-| **Patterns** | `Checker` `Stripes` `Hatch` `Dots` `GridPaper` `QuarterMark` `Block` |
+| **Patterns** | `Checker` `Stripes` `Hatch` `Dots` `GridPaper` `QuarterMark` `Block` `Ground` |
 | **Primitives** | `Button` `IconButton` `ButtonGroup` `Link` `Tag` `Dot` `Status` `Meta` `KeyValue` `Kbd` `Divider` `Steps` |
 | **Forms** | `Field` `Fieldset` `Input` `InputGroup` `InputAddon` `Textarea` `Select` `Checkbox` `Radio` `Switch` `Range` `Segmented` |
 | **Containers** | `Card` `SpecCard` `Panel` `Stat` `Terminal` `TerminalComment` `TerminalGlyph` `CodeBlock` `Barcode` |

@@ -1,5 +1,7 @@
 import { createElement, type ComponentPropsWithRef, type CSSProperties, type ReactNode } from "react";
 import { cx, px, space, vars, type BlockTag, type Length, type Space } from "../utils";
+import { formatNumber } from "../format";
+import { useWords } from "./Provider";
 
 type BoxProps = ComponentPropsWithRef<"div"> & { as?: BlockTag };
 
@@ -123,6 +125,29 @@ export function SectionHead({ num, title, lede, split, level = 2, titleId, class
       {split ? <div className="amo-stack" style={{ "--gap": "16px" } as CSSProperties}>{titleBlock}</div> : titleBlock}
       {lede != null && <p className="amo-sec-lede">{lede}</p>}
     </header>
+  );
+}
+
+export interface SectionTitleProps extends Omit<ComponentPropsWithRef<"div">, "title"> {
+  title: ReactNode;
+  /** Number in a small box after the title. Numbers are formatted for the locale. */
+  count?: ReactNode;
+  /** The three slanted bars in front. Default "hatch". */
+  mark?: "hatch" | "none";
+  /** Heading level. Default 2. */
+  level?: 2 | 3 | 4;
+  titleId?: string;
+}
+/** Title of a block on a dashboard page: the tool-sized sibling of SectionHead. */
+export function SectionTitle({ title, count, mark = "hatch", level = 2, titleId, className, ...rest }: SectionTitleProps) {
+  const { locale } = useWords();
+  const H = `h${level}` as const;
+  return (
+    <div className={cx("amo-section-title", className)} {...rest}>
+      {mark === "hatch" && <span className="amo-section-title__mark" aria-hidden="true" />}
+      <H className="amo-section-title__text" id={titleId}>{title}</H>
+      {count != null && <span className="amo-section-title__count">{typeof count === "number" ? formatNumber(count, locale) : count}</span>}
+    </div>
   );
 }
 

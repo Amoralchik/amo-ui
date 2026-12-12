@@ -2,7 +2,7 @@ import {
   Children, isValidElement, useEffect, useId, useRef, useState,
   type ComponentPropsWithRef, type CSSProperties, type KeyboardEvent, type ReactNode,
 } from "react";
-import { cx, px, seededRandom, vars, type Length, inlineKey } from "../utils";
+import { cx, frameClass, inlineKey, px, seededRandom, vars, type Frame, type Length } from "../utils";
 import { useLink } from "../link";
 import { useWords } from "./Provider";
 import type { Tone } from "./Primitives";
@@ -242,13 +242,15 @@ export interface EmptyProps extends Omit<ComponentPropsWithRef<"div">, "title"> 
   size?: "sm" | "md";
   /** Dashed frame around it. Default true. */
   framed?: boolean;
+  /** "brackets" swaps the dashes for a hairline box with corner brackets. Default: what the skin sets. */
+  frame?: Frame;
 }
 /** "Nothing here yet" with one clear next step. */
 export function Empty({
-  title, description, icon = "∅", actions, label, size = "md", framed = true, className, ...rest
+  title, description, icon = "∅", actions, label, size = "md", framed = true, frame, className, ...rest
 }: EmptyProps) {
   return (
-    <div className={cx("amo-empty", size === "sm" && "amo-empty--sm", framed && "amo-empty--framed", className)} {...rest}>
+    <div className={cx("amo-empty", size === "sm" && "amo-empty--sm", framed && "amo-empty--framed", frameClass(frame), className)} {...rest}>
       <span className="amo-empty__icon" aria-hidden="true">{icon}</span>
       {label != null && <span className="amo-empty__label">{label}</span>}
       <p className="amo-empty__title">{title}</p>

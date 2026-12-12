@@ -57,7 +57,7 @@ export function Data() {
       </DocBlock>
 
       <DocBlock id="topo" num="E / Topo" title="Topo"
-        intro={<>Contour lines generated from a <code>seed</code>: the same seed always draws the same map, so it's stable between renders and on the server. It fills its box and takes on the surface color.</>}>
+        intro={<>Contour lines generated from a <code>seed</code>: the same seed always draws the same map, so it's stable between renders and on the server. It fills its box and takes on the surface color. <code>tile</code> repeats a seamless tile instead, for large areas; <code>Ground</code> uses it.</>}>
         <Demo name="data/Topos" layout="block" />
       </DocBlock>
 
