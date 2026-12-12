@@ -2,7 +2,10 @@ import {
   useId, useLayoutEffect, useMemo, useRef, useState,
   type ComponentPropsWithRef, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode,
 } from "react";
+import { formatNumber, formatPercent } from "../format";
+import { useLink } from "../link";
 import { cx } from "../utils";
+import { useWords } from "./Provider";
 
 /* ============================================================
    Shared: colors, numbers, scales, size
@@ -25,11 +28,11 @@ const resolveColor = (c: ChartColor | undefined, index: number, total: number) =
 /** Text color for a fill: the chart colors have a matching one, any other color gets white. */
 const textOn = (fill: string) => (fill.startsWith("var(--amo-chart-") ? fill.replace("--amo-chart-", "--amo-on-chart-") : "#ffffff");
 
-const fullFmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
-const compactFmt = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
+const FULL = { maximumFractionDigits: 2 };
+const COMPACT = { notation: "compact", maximumFractionDigits: 1 } as const;
 /** Full under 10,000 (1,284), compact above (12.9K). Pass the axis maximum to keep one style per axis. */
-export function formatValue(n: number, scaleMax = Math.abs(n)): string {
-  return Math.abs(scaleMax) >= 10000 ? compactFmt.format(n) : fullFmt.format(n);
+export function formatValue(n: number, scaleMax = Math.abs(n), locale?: string): string {
+  return formatNumber(n, locale, Math.abs(scaleMax) >= 10000 ? COMPACT : FULL);
 }
 
 /** Round axis ticks covering [lo, hi]: steps of 1, 2, 2.5 or 5 × 10ⁿ. */
@@ -116,6 +119,7 @@ function Tooltip({ x, y, width, title, rows }: { x: number; y: number; width: nu
 }
 
 function DataTable({ caption, head, rows, visible }: { caption: string; head: string[]; rows: (string | number)[][]; visible?: boolean }) {
+  const { labels: t } = useWords();
   const table = (
     <table className="amo-chart-table">
       <caption className={visible ? "amo-sr-only" : undefined}>{caption}</caption>
@@ -131,7 +135,7 @@ function DataTable({ caption, head, rows, visible }: { caption: string; head: st
   if (!visible) return <div className="amo-sr-only">{table}</div>;
   return (
     <details className="amo-chart-data">
-      <summary>Data table</summary>
+      <summary>{t.chart.table}</summary>
       <div className="amo-chart-data__scroll">{table}</div>
     </details>
   );
@@ -167,6 +171,7 @@ interface CartesianCommon extends Omit<ComponentPropsWithRef<"div">, "children">
 }
 
 function useCartesian(props: CartesianCommon, kind: "line" | "bar", stacked: boolean) {
+  const { locale } = useWords();
   const { data, x, series, height = 220, xFormat, yFormat, referenceLines = [] } = props;
   const n = data.length;
   const colors = series.map((s, i) => resolveColor(s.color, i, series.length));
@@ -186,7 +191,7 @@ function useCartesian(props: CartesianCommon, kind: "line" | "bar", stacked: boo
   if (!Number.isFinite(hi)) { lo = 0; hi = 1; }
   const ticks = niceTicks(Math.min(0, lo), Math.max(0, hi), height < 160 ? 3 : 4);
   const y0 = ticks[0]!, y1 = ticks.at(-1)!;
-  const fmt = yFormat ?? ((v: number) => formatValue(v, Math.max(Math.abs(y0), Math.abs(y1))));
+  const fmt = yFormat ?? ((v: number) => formatValue(v, Math.max(Math.abs(y0), Math.abs(y1)), locale));
   const left = Math.ceil(Math.max(...ticks.map((t) => textW(fmt(t))))) + 10;
   return { n, colors, xs, ticks, y0, y1, fmt, left, height, kind };
 }
@@ -207,6 +212,7 @@ export interface LineChartProps extends CartesianCommon {
  */
 export function LineChart(props: LineChartProps) {
   const { data, series, label, area, endLabel = true, referenceLines = [], showTable, hideLegend, className, x: _x, xFormat: _xf, yFormat: _yf, height: _h, ...rest } = props;
+  const { labels: t } = useWords();
   const c = useCartesian(props, "line", false);
   const [ref, width] = useWidth<HTMLDivElement>(640);
   const [active, setActive] = useState<number | null>(null);
@@ -271,15 +277,15 @@ export function LineChart(props: LineChartProps) {
         className="amo-chart__plot"
         tabIndex={0}
         role="group"
-        aria-label={`${label}. Arrow keys read the values.`}
+        aria-label={t.chart.readValues(label)}
         onKeyDown={onKey}
         onBlur={() => setActive(null)}
       >
         <svg width={width} height={c.height} role="img" aria-label={label} className="amo-chart__svg">
-          {c.ticks.map((t) => (
-            <g key={t}>
-              <line className={cx("amo-chart__grid", t === 0 && "amo-chart__grid--zero")} x1={c.left} x2={c.left + pw} y1={Y(t)} y2={Y(t)} />
-              <text className="amo-chart__tick" x={c.left - 8} y={Y(t)} textAnchor="end" dominantBaseline="middle">{c.fmt(t)}</text>
+          {c.ticks.map((v) => (
+            <g key={v}>
+              <line className={cx("amo-chart__grid", v === 0 && "amo-chart__grid--zero")} x1={c.left} x2={c.left + pw} y1={Y(v)} y2={Y(v)} />
+              <text className="amo-chart__tick" x={c.left - 8} y={Y(v)} textAnchor="end" dominantBaseline="middle">{c.fmt(v)}</text>
             </g>
           ))}
           {c.xs.map((s, i) => xLabels.has(i) ? (
@@ -349,6 +355,7 @@ export function BarChart(props: BarChartProps) {
     data, series, label, stacked = false, valueLabels, highlight, gap = "normal", referenceLines = [], showTable, hideLegend, className,
     x: _x, xFormat: _xf, yFormat: _yf, height: _h, ...rest
   } = props;
+  const { labels: t } = useWords();
   const c = useCartesian(props, "bar", stacked && series.length > 1);
   const [ref, width] = useWidth<HTMLDivElement>(640);
   const [active, setActive] = useState<number | null>(null);
@@ -430,13 +437,13 @@ export function BarChart(props: BarChartProps) {
   return (
     <div className={cx("amo-chart", className)} {...rest}>
       {!lone && !hideLegend && <ChartLegend items={series.map((s, i) => ({ label: s.label, color: c.colors[i]!, kind: "rect" }))} />}
-      <div ref={ref} className="amo-chart__plot" tabIndex={0} role="group" aria-label={`${label}. Arrow keys read the values.`} onKeyDown={onKey} onBlur={() => setActive(null)}>
+      <div ref={ref} className="amo-chart__plot" tabIndex={0} role="group" aria-label={t.chart.readValues(label)} onKeyDown={onKey} onBlur={() => setActive(null)}>
         <svg width={width} height={c.height} role="img" aria-label={label} className="amo-chart__svg">
           {active !== null && <rect className="amo-chart__band" x={c.left + band * active} y={top} width={band} height={ph} />}
-          {c.ticks.map((t) => (
-            <g key={t}>
-              <line className={cx("amo-chart__grid", t === 0 && "amo-chart__grid--zero")} x1={c.left} x2={c.left + pw} y1={Y(t)} y2={Y(t)} />
-              <text className="amo-chart__tick" x={c.left - 8} y={Y(t)} textAnchor="end" dominantBaseline="middle">{c.fmt(t)}</text>
+          {c.ticks.map((v) => (
+            <g key={v}>
+              <line className={cx("amo-chart__grid", v === 0 && "amo-chart__grid--zero")} x1={c.left} x2={c.left + pw} y1={Y(v)} y2={Y(v)} />
+              <text className="amo-chart__tick" x={c.left - 8} y={Y(v)} textAnchor="end" dominantBaseline="middle">{c.fmt(v)}</text>
             </g>
           ))}
           {c.xs.map((s, i) => (i % every === 0 ? (
@@ -472,8 +479,9 @@ export interface HistogramProps extends Omit<BarChartProps, "data" | "x" | "seri
   valueLabel?: string;
 }
 /** Touching columns for a distribution (activity by hour, sizes by range). */
-export function Histogram({ bins, valueLabel = "Count", ...rest }: HistogramProps) {
-  return <BarChart data={bins} x="label" series={[{ key: "value", label: valueLabel }]} gap="touch" {...rest} />;
+export function Histogram({ bins, valueLabel, ...rest }: HistogramProps) {
+  const { labels: t } = useWords();
+  return <BarChart data={bins} x="label" series={[{ key: "value", label: valueLabel ?? t.chart.count }]} gap="touch" {...rest} />;
 }
 
 /* ============================================================
@@ -498,9 +506,11 @@ export interface BarListProps extends Omit<ComponentPropsWithRef<"ol">, "childre
 }
 /** Ranked rows: name, bar, value. Plain HTML, so it prerenders and every value is readable text. */
 export function BarList({ items, highlight, valueFormat, max, className, ...rest }: BarListProps) {
+  const { locale } = useWords();
+  const link = useLink();
   const top = max ?? Math.max(0, ...items.map((i) => i.value));
   const lit = new Set(typeof highlight === "number" ? [highlight] : highlight ?? []);
-  const fmt = valueFormat ?? ((n: number) => formatValue(n, top));
+  const fmt = valueFormat ?? ((n: number) => formatValue(n, top, locale));
   return (
     <ol className={cx("amo-barlist", className)} {...rest}>
       {items.map((it, i) => {
@@ -509,7 +519,7 @@ export function BarList({ items, highlight, valueFormat, max, className, ...rest
           <li key={i} className={cx("amo-barlist__row", lit.has(i) && "is-highlight")}>
             <span className="amo-barlist__label">
               {it.icon != null && <span className="amo-barlist__icon" aria-hidden="true">{it.icon}</span>}
-              {it.href ? <a href={it.href}>{it.label}</a> : it.label}
+              {it.href ? link({ href: it.href, className: "", children: it.label }) : it.label}
             </span>
             <span className="amo-barlist__track" aria-hidden="true"><span style={{ width: `${share}%` }} /></span>
             <span className="amo-barlist__value">{it.hint ?? fmt(it.value)}</span>
@@ -591,21 +601,22 @@ export interface DonutChartProps extends Omit<ComponentPropsWithRef<"div">, "chi
   legend?: "side" | "below";
 }
 
-function foldParts(parts: readonly ChartPart[], max: number): ChartPart[] {
+function foldParts(parts: readonly ChartPart[], max: number, other: string): ChartPart[] {
   const sorted = [...parts].filter((p) => p.value > 0);
   if (sorted.length <= max) return sorted;
   const keep = [...sorted].sort((a, b) => b.value - a.value).slice(0, max - 1);
   const rest = sorted.filter((p) => !keep.includes(p)).reduce((s, p) => s + p.value, 0);
-  return [...sorted.filter((p) => keep.includes(p)), { label: "Other", value: rest, color: "var(--amo-chart-other)" }];
+  return [...sorted.filter((p) => keep.includes(p)), { label: other, value: rest, color: "var(--amo-chart-other)" }];
 }
 
 /** Shares of one whole, with 2px gaps between parts. The legend carries every value and share. */
 export function DonutChart({
   parts, label, size = 168, thickness = 22, center, centerLabel, valueFormat, maxParts = 6, legend = "side", className, ...rest
 }: DonutChartProps) {
-  const shown = foldParts(parts, Math.min(8, maxParts));
+  const { labels: t, locale } = useWords();
+  const shown = foldParts(parts, Math.min(8, maxParts), t.chart.other);
   const total = shown.reduce((s, p) => s + p.value, 0);
-  const fmt = valueFormat ?? ((n: number) => formatValue(n, total));
+  const fmt = valueFormat ?? ((n: number) => formatValue(n, total, locale));
   const [hover, setHover] = useState<number | null>(null);
   const r = size / 2 - thickness / 2 - 1;
   const cxy = size / 2;
@@ -618,7 +629,7 @@ export function DonutChart({
     return { p, i, a0, a1, color: resolveColor(p.color, i, Math.max(2, shown.length)) };
   });
   const pt = (a: number) => [cxy + r * Math.sin(a), cxy - r * Math.cos(a)] as const;
-  const pct = (v: number) => `${total ? Math.round((v / total) * 1000) / 10 : 0}%`;
+  const pct = (v: number) => formatPercent(total ? v / total : 0, locale, 1);
   return (
     <div className={cx("amo-donut", legend === "below" && "amo-donut--below", className)} {...rest}>
       <div className="amo-donut__ring" style={{ width: size, height: size }}>
@@ -683,10 +694,11 @@ export interface SegmentedBarProps extends Omit<ComponentPropsWithRef<"div">, "c
 }
 /** Shares as one bar (text vs voice, roles in a server). The legend names the parts in order. */
 export function SegmentedBar({ parts, label, size = "thin", valueFormat, legend = true, className, ...rest }: SegmentedBarProps) {
+  const { locale } = useWords();
   const shown = parts.filter((p) => p.value > 0);
   const total = shown.reduce((s, p) => s + p.value, 0);
-  const fmt = valueFormat ?? ((n: number) => formatValue(n, total));
-  const pct = (v: number) => `${total ? Math.round((v / total) * 100) : 0}%`;
+  const fmt = valueFormat ?? ((n: number) => formatValue(n, total, locale));
+  const pct = (v: number) => formatPercent(total ? v / total : 0, locale);
   const colors = shown.map((p, i) => resolveColor(p.color, i, Math.max(2, shown.length)));
   return (
     <div className={cx("amo-segbar", `amo-segbar--${size}`, className)} {...rest}>
@@ -730,10 +742,11 @@ export interface HeatmapProps extends Omit<ComponentPropsWithRef<"div">, "childr
  * read a cell. HTML grid, so it prerenders and fits any width.
  */
 export function Heatmap({
-  rows, columns, values, label, valueFormat, columnLabelEvery, scaleLabels = ["Less", "More"], showTable, className, style, ...rest
+  rows, columns, values, label, valueFormat, columnLabelEvery, scaleLabels, showTable, className, style, ...rest
 }: HeatmapProps) {
+  const { labels: t, locale } = useWords();
   const max = Math.max(0, ...values.flat());
-  const fmt = valueFormat ?? ((n: number) => formatValue(n, max));
+  const fmt = valueFormat ?? ((n: number) => formatValue(n, max, locale));
   const step = (v: number) => (v <= 0 || max <= 0 ? 0 : Math.min(5, Math.max(1, Math.ceil((v / max) * 5))));
   const every = columnLabelEvery ?? Math.max(1, Math.ceil(columns.length / 12));
   const [active, setActive] = useState<[number, number] | null>(null);
@@ -767,7 +780,7 @@ export function Heatmap({
         className="amo-heatmap__grid"
         tabIndex={0}
         role="group"
-        aria-label={`${label}. Arrow keys read the cells.`}
+        aria-label={t.chart.readCells(label)}
         aria-describedby={`${id}-scale`}
         onKeyDown={onKey}
         onBlur={() => setActive(null)}
@@ -800,10 +813,10 @@ export function Heatmap({
         <Live text={activeText} />
       </div>
       <div className="amo-heatmap__scale" id={`${id}-scale`}>
-        <span>{scaleLabels[0]}</span>
+        <span>{scaleLabels?.[0] ?? t.chart.less}</span>
         {[0, 1, 2, 3, 4, 5].map((s) => <span key={s} className={cx("amo-heatmap__cell", `amo-heat-${s}`)} aria-hidden="true" />)}
-        <span>{scaleLabels[1]}</span>
-        <span className="amo-sr-only">: five shades of one color, darker means more. Max {fmt(max)}.</span>
+        <span>{scaleLabels?.[1] ?? t.chart.more}</span>
+        <span className="amo-sr-only">{t.chart.scale(fmt(max))}</span>
       </div>
       <DataTable
         caption={label}

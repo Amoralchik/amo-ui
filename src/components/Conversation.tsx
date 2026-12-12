@@ -2,12 +2,15 @@ import {
   Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState,
   type ClipboardEvent, type ComponentPropsWithRef, type DragEvent, type FormEvent, type KeyboardEvent, type ReactNode,
 } from "react";
+import { formatNumber } from "../format";
+import { en, type AmoLabels } from "../labels";
+import { useLink, type RenderLink } from "../link";
 import { cx, px, type Length } from "../utils";
 import { Button, IconButton } from "./Button";
 import { CodeBlock } from "./Containers";
 import { Progress, SpinnerText } from "./Feedback";
 import { Input, Textarea } from "./Form";
-import type { RenderLink } from "./Navigation";
+import { useWords } from "./Provider";
 
 /* ============================================================
    Message and bubble
@@ -49,10 +52,11 @@ export interface MessageProps extends ComponentPropsWithRef<"div"> {
 export function Message({
   from, name, hideName, avatar, time, tone, continued, actions, error, className, children, ...rest
 }: MessageProps) {
+  const { labels: t } = useWords();
   if (from === "system") {
     return <div className={cx("amo-message amo-message--system", className)} {...rest}><span>{children}</span></div>;
   }
-  const who = name ?? (from === "user" ? "You" : "Assistant");
+  const who = name ?? (from === "user" ? t.message.user : t.message.assistant);
   const showName = name !== undefined && !hideName && !continued;
   const showHead = showName || (time != null && !continued);
   return (
@@ -153,6 +157,8 @@ export interface MessageTextProps extends Omit<ComponentPropsWithRef<"div">, "ch
  * shown as text, so model output can't inject markup. Half-arrived text renders too.
  */
 export function MessageText({ children, allowLink = () => true, renderLink, className, ...rest }: MessageTextProps) {
+  const { labels: t } = useWords();
+  const link = useLink();
   const blocks = useMemo(() => parseBlocks(children), [children]);
   const inline = (line: string): ReactNode[] => parseInline(line).map((p, i) => {
     if (p.t === "bold") return <strong key={i}>{inline(p.s)}</strong>;
@@ -164,7 +170,7 @@ export function MessageText({ children, allowLink = () => true, renderLink, clas
         <Fragment key={i}>
           {renderLink && !external
             ? renderLink({ href: p.href, className: "amo-link", children: p.s })
-            : <a className="amo-link" href={p.href} {...(external && { target: "_blank", rel: "noopener noreferrer" })}>{p.s}</a>}
+            : link({ href: p.href, className: "amo-link", ...(external && { target: "_blank", rel: "noopener noreferrer" }), children: p.s })}
         </Fragment>
       );
     }
@@ -173,7 +179,7 @@ export function MessageText({ children, allowLink = () => true, renderLink, clas
   return (
     <div className={cx("amo-message-text", className)} {...rest}>
       {blocks.map((b, i) => {
-        if (b.t === "code") return <CodeBlock key={i} code={b.code} label={b.lang || "text"} />;
+        if (b.t === "code") return <CodeBlock key={i} code={b.code} label={b.lang || t.code.text} />;
         if (b.t === "p") return <p key={i} dir="auto">{inline(b.line)}</p>;
         const items = b.items.map((it, j) => <li key={j}>{inline(it)}</li>);
         return b.ordered ? <ol key={i} dir="auto" start={b.start}>{items}</ol> : <ul key={i} dir="auto">{items}</ul>;
@@ -203,8 +209,9 @@ export interface MessageScrollerProps extends ComponentPropsWithRef<"div"> {
  * Scroll up and it holds still; a button leads back.
  */
 export function MessageScroller({
-  label, busy, followKey, maxHeight, latestLabel = "Latest", newLabel = "New messages", className, style, children, ...rest
+  label, busy, followKey, maxHeight, latestLabel, newLabel, className, style, children, ...rest
 }: MessageScrollerProps) {
+  const { messageScroller: t } = useWords().labels;
   const box = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const pinned = useRef(true);
@@ -260,7 +267,7 @@ export function MessageScroller({
           className="amo-thread__jump"
           onClick={() => { toEnd(); box.current?.focus({ preventScroll: true }); }}
         >
-          <span aria-hidden="true">↓</span> {away === "new" ? newLabel : latestLabel}
+          <span aria-hidden="true">↓</span> {away === "new" ? newLabel ?? t.new : latestLabel ?? t.latest}
         </Button>
       )}
     </div>
@@ -308,11 +315,11 @@ export interface TraceProps extends Omit<ComponentPropsWithRef<"details">, "chil
   /** Words for screen readers. */
   statusLabels?: Partial<Record<TraceStatus, string>>;
 }
-const TRACE_WORDS: Record<TraceStatus, string> = { pending: "waiting", running: "in progress", done: "done", failed: "failed" };
 const TRACE_MARKS: Record<Exclude<TraceStatus, "running">, string> = { pending: "·", done: "✓", failed: "×" };
 
 /** Steps and tool calls behind an answer, folded to one line. */
 export function Trace({ steps, summary, defaultOpen, statusLabels, className, ...rest }: TraceProps) {
+  const { labels: t } = useWords();
   const running = steps.find((s) => s.status === "running");
   const failed = steps.some((s) => s.status === "failed");
   const mark = (s: TraceStatus) => (s === "running" ? <SpinnerText /> : <span aria-hidden="true">{TRACE_MARKS[s]}</span>);
@@ -333,7 +340,7 @@ export function Trace({ steps, summary, defaultOpen, statusLabels, className, ..
               <span className="amo-trace__mark" data-status={status}>{mark(status)}</span>
               <div className="amo-trace__body">
                 <span>{s.label}</span>
-                <span className="amo-sr-only"> ({statusLabels?.[status] ?? TRACE_WORDS[status]})</span>
+                <span className="amo-sr-only"> ({statusLabels?.[status] ?? t.trace[status]})</span>
                 {s.detail != null && <div className="amo-trace__detail">{s.detail}</div>}
               </div>
               {s.meta != null && <span className="amo-trace__meta">{s.meta}</span>}
@@ -348,12 +355,11 @@ export function Trace({ steps, summary, defaultOpen, statusLabels, className, ..
 /* ============================================================
    Attachment
    ============================================================ */
-/** 1536 → "1.5 KB". */
-export function formatBytes(n: number): string {
-  const units = ["B", "KB", "MB", "GB", "TB"];
+/** 1536 → "1.5 KB". Pass a locale and units to write it in another language. */
+export function formatBytes(n: number, locale?: string, units: AmoLabels["attachment"]["units"] = en.attachment.units): string {
   let i = 0;
   while (n >= 999.5 && i < units.length - 1) { n /= 1024; i++; }
-  return `${i === 0 || n >= 100 ? Math.round(n) : Number(n.toFixed(1))} ${units[i]}`;
+  return `${formatNumber(n, locale, { maximumFractionDigits: i === 0 || n >= 100 ? 0 : 1, useGrouping: false })} ${units[i]}`;
 }
 
 export interface AttachmentProps extends Omit<ComponentPropsWithRef<"div">, "children"> {
@@ -376,25 +382,27 @@ export interface AttachmentProps extends Omit<ComponentPropsWithRef<"div">, "chi
 }
 /** A file in a message or waiting in the composer. */
 export function Attachment({
-  name, size, src, href, progress, error, onRetry, retryLabel = "Retry", onRemove, removeLabel, className, ...rest
+  name, size, src, href, progress, error, onRetry, retryLabel, onRemove, removeLabel, className, ...rest
 }: AttachmentProps) {
+  const { labels: { attachment: t }, locale } = useWords();
+  const link = useLink();
   const dot = name.lastIndexOf(".");
-  const ext = dot > 0 ? name.slice(dot + 1, dot + 5).toUpperCase() : "FILE";
+  const ext = dot > 0 ? name.slice(dot + 1, dot + 5).toUpperCase() : t.file;
   const uploading = error == null && progress !== undefined && progress < 100;
   return (
     <div className={cx("amo-attachment", error != null && "amo-attachment--error", className)} {...rest}>
       <span className="amo-attachment__thumb" aria-hidden="true">{src ? <img src={src} alt="" /> : ext}</span>
       <div className="amo-attachment__main">
         {href
-          ? <a className="amo-attachment__name" href={href} title={name}>{name}</a>
+          ? link({ href, title: name, className: "amo-attachment__name", children: name })
           : <span className="amo-attachment__name" title={name}>{name}</span>}
         {error != null ? <span className="amo-attachment__note" role="alert">{error}</span>
-          : uploading ? <Progress value={progress} aria-label={`Uploading ${name}`} className="amo-attachment__bar" />
-          : size !== undefined && <span className="amo-attachment__note"><bdi>{formatBytes(size)}</bdi></span>}
+          : uploading ? <Progress value={progress} aria-label={t.uploading(name)} className="amo-attachment__bar" />
+          : size !== undefined && <span className="amo-attachment__note"><bdi>{formatBytes(size, locale, t.units)}</bdi></span>}
       </div>
-      {error != null && onRetry && <Button size="sm" variant="ghost" onClick={onRetry}>{retryLabel}</Button>}
+      {error != null && onRetry && <Button size="sm" variant="ghost" onClick={onRetry}>{retryLabel ?? t.retry}</Button>}
       {onRemove && (
-        <button type="button" className="amo-attachment__remove" aria-label={removeLabel ?? `Remove ${name}`} onClick={onRemove}>
+        <button type="button" className="amo-attachment__remove" aria-label={removeLabel ?? t.remove(name)} onClick={onRemove}>
           <span aria-hidden="true">×</span>
         </button>
       )}
@@ -448,9 +456,10 @@ export interface ComposerProps extends Omit<ComponentPropsWithRef<"form">, "onSu
  */
 export function Composer({
   label, placeholder, value: valueProp, defaultValue = "", onValueChange, onSend, busy, onStop, disabled, canSendEmpty,
-  onFiles, accept, attachments, hint, actions, maxLength, maxRows = 6, sendLabel = "Send", stopLabel = "Stop",
-  attachLabel = "Attach files", className, ...rest
+  onFiles, accept, attachments, hint, actions, maxLength, maxRows = 6, sendLabel, stopLabel, attachLabel,
+  className, ...rest
 }: ComposerProps) {
+  const { composer: t } = useWords().labels;
   const [inner, setInner] = useState(defaultValue);
   const value = valueProp ?? inner;
   const field = useRef<HTMLTextAreaElement>(null);
@@ -519,7 +528,7 @@ export function Composer({
               accept={accept}
               onChange={(e) => { take(e.target.files); e.target.value = ""; }}
             />
-            <IconButton size="sm" variant="ghost" icon="+" label={attachLabel} disabled={disabled} onClick={() => picker.current?.click()} />
+            <IconButton size="sm" variant="ghost" icon="+" label={attachLabel ?? t.attach} disabled={disabled} onClick={() => picker.current?.click()} />
           </>
         )}
         <Textarea
@@ -538,8 +547,8 @@ export function Composer({
           onPaste={(e: ClipboardEvent) => { if (onFiles && take(e.clipboardData.files)) e.preventDefault(); }}
         />
         {busy && onStop
-          ? <IconButton size="sm" icon="■" label={stopLabel} onClick={() => { onStop(); field.current?.focus(); }} />
-          : <IconButton size="sm" type="submit" variant={ready ? "accent" : "default"} icon="↑" label={sendLabel} aria-disabled={!ready || undefined} />}
+          ? <IconButton size="sm" icon="■" label={stopLabel ?? t.stop} onClick={() => { onStop(); field.current?.focus(); }} />
+          : <IconButton size="sm" type="submit" variant={ready ? "accent" : "default"} icon="↑" label={sendLabel ?? t.send} aria-disabled={!ready || undefined} />}
       </div>
       {(hint != null || actions != null) && (
         <div className="amo-composer__foot"><span className="amo-composer__hint">{hint}</span>{actions}</div>
@@ -573,11 +582,6 @@ export interface QuestionnaireLabels {
   required: string; dismiss: string; none: string;
   progress: (step: number, total: number) => string;
 }
-const QUESTION_WORDS: QuestionnaireLabels = {
-  next: "Next", back: "Back", submit: "Submit", other: "Other", otherInput: "Your answer",
-  required: "Pick an answer to go on.", dismiss: "Skip all", none: "No answer",
-  progress: (step, total) => `${step} of ${total}`,
-};
 export interface QuestionnaireProps extends Omit<ComponentPropsWithRef<"div">, "onSubmit" | "children"> {
   /** Accessible name: "Rem has 3 questions". */
   label: string;
@@ -592,7 +596,8 @@ const OTHER = "\u0000other";
 
 /** A few questions asked one at a time, inside the conversation. */
 export function Questionnaire({ label, questions, onSubmit, onDismiss, labels, className, ...rest }: QuestionnaireProps) {
-  const words = { ...QUESTION_WORDS, ...labels };
+  const { questionnaire } = useWords().labels;
+  const words = { ...questionnaire, ...labels };
   const uid = useId();
   const root = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(0);

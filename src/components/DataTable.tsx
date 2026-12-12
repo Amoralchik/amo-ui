@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type ComponentPropsWithRef, type ReactNode } from "react";
+import { formatNumber } from "../format";
 import { cx, px, type Length } from "../utils";
 import { Button } from "./Button";
 import { Table, cellValue, sortRows, type SortState, type TableColumn } from "./Data";
@@ -6,6 +7,7 @@ import { Skeleton } from "./Display";
 import { Checkbox, Input, Select } from "./Form";
 import { Pagination } from "./Navigation";
 import { DropdownMenu, type MenuEntry } from "./Overlay";
+import { useWords } from "./Provider";
 
 export interface DataTableColumn<T, K extends string = string> extends TableColumn<T, K> {
   /** Plain-text name for the columns menu and CSV header, when `header` is not a string. */
@@ -150,7 +152,6 @@ function useControlled<V>(value: V | undefined, initial: V, onChange?: (v: V) =>
 }
 
 const SELECT_WIDTH = 44;
-const num = (n: number) => n.toLocaleString("en-US");
 
 /**
  * Table with search, filters, a columns menu, row selection with bulk actions, paging and CSV
@@ -158,13 +159,16 @@ const num = (n: number) => n.toLocaleString("en-US");
  */
 export function DataTable<T, K extends string = string>({
   label, columns, rows, rowKey, rowLabel, sort: sortProp, defaultSort = null, onSortChange,
-  searchable = true, searchPlaceholder = "Search", query: queryProp, onQueryChange,
+  searchable = true, searchPlaceholder, query: queryProp, onQueryChange,
   filters, filterValues: filterProp, onFilterValuesChange,
   pageSize: sizeProp, defaultPageSize = 10, onPageSizeChange, pageSizes = [10, 25, 50], page: pageProp, onPageChange,
   selectable, selected: selectedProp, defaultSelected = [], onSelectedChange, bulkActions,
-  columnMenu = true, storageKey, pinFirst, exportName, onExport, manual, total, loading, empty = "Nothing here yet",
+  columnMenu = true, storageKey, pinFirst, exportName, onExport, manual, total, loading, empty: emptyProp,
   toolbar, dense, striped, maxHeight, minWidth, className, ...rest
 }: DataTableProps<T, K>) {
+  const { labels: { dataTable: t }, locale } = useWords();
+  const num = (n: number) => formatNumber(n, locale);
+  const empty = emptyProp === undefined ? t.empty : emptyProp;
   // Inside, keys are plain strings: the checkbox column adds one of its own.
   const cols = columns as readonly unknown[] as readonly DataTableColumn<T>[];
   type Col = DataTableColumn<T>;
@@ -211,12 +215,12 @@ export function DataTable<T, K extends string = string>({
       const text = cols
         .map((c) => (c.searchValue === false ? "" : plain(c.searchValue ? c.searchValue(row) : cellValue(row, c.key))))
         .join("\n").toLowerCase();
-      return terms.every((t) => text.includes(t));
+      return terms.every((term) => text.includes(term));
     });
   }, [rows, cols, query, values, filters, manual]);
   const ordered = useMemo(
-    () => (manual ? matched : sortRows(matched, cols, sort).map(([r]) => r)),
-    [matched, cols, sort, manual],
+    () => (manual ? matched : sortRows(matched, cols, sort, locale).map(([r]) => r)),
+    [matched, cols, sort, manual, locale],
   );
   const count = manual ? total ?? rows.length : ordered.length;
   const pages = size ? Math.max(1, Math.ceil(count / size)) : 1;
@@ -257,7 +261,7 @@ export function DataTable<T, K extends string = string>({
   const canSelectAll = allKeys.some((k) => !picked.has(k));
 
   const doExport = () => {
-    const out = selected.length ? sortRows(selectedRows, cols, manual ? null : sort).map(([r]) => r) : ordered;
+    const out = selected.length ? sortRows(selectedRows, cols, manual ? null : sort, locale).map(([r]) => r) : ordered;
     const csv = toCSV(visible, out);
     if (onExport) onExport(csv, out);
     else download(exportName ?? label, csv);
@@ -276,7 +280,7 @@ export function DataTable<T, K extends string = string>({
       pin: pinFirst,
       header: (
         <Checkbox
-          aria-label="Select all rows on this page"
+          aria-label={t.selectPage}
           checked={onPage > 0 && onPage === pageKeys.length}
           indeterminate={onPage > 0 && onPage < pageKeys.length}
           disabled={skeleton || pageKeys.length === 0}
@@ -284,7 +288,7 @@ export function DataTable<T, K extends string = string>({
         />
       ),
       render: skeleton ? () => null : (row) => (
-        <Checkbox aria-label={`Select ${nameOf(row)}`} checked={picked.has(rowKey(row))} onChange={(e) => toggle([rowKey(row)], e.target.checked)} />
+        <Checkbox aria-label={t.selectRow(nameOf(row))} checked={picked.has(rowKey(row))} onChange={(e) => toggle([rowKey(row)], e.target.checked)} />
       ),
     });
   }
@@ -303,14 +307,14 @@ export function DataTable<T, K extends string = string>({
       };
     }),
     { type: "separator" },
-    { key: "__reset", label: "Reset columns", onSelect: () => setHidden(null) },
+    { key: "__reset", label: t.resetColumns, onSelect: () => setHidden(null) },
   ];
 
   const canExport = exportName !== undefined || !!onExport;
   const sizes = size ? [...new Set([...pageSizes, size])].sort((a, b) => a - b) : [];
-  const readout = count === 0 ? "0 rows"
-    : size ? `${num(start + 1)}–${num(Math.min(start + shown.length, count))} of ${num(count)}`
-    : `${num(count)} ${count === 1 ? "row" : "rows"}`;
+  const readout = size && count > 0
+    ? t.range(start + 1, Math.min(start + shown.length, count), count, num)
+    : t.rows(count, num);
 
   return (
     <div className={cx("amo-datatable", className)} {...rest}>
@@ -320,20 +324,20 @@ export function DataTable<T, K extends string = string>({
             type="search"
             size="sm"
             className="amo-datatable__search"
-            aria-label={`Search ${label}`}
-            placeholder={searchPlaceholder}
+            aria-label={t.search(label)}
+            placeholder={searchPlaceholder ?? t.searchPlaceholder}
             value={query}
             onChange={(e) => { setQuery(e.target.value); toFirst(); }}
           />
         )}
         {selected.length > 0 ? (
           <div className="amo-datatable__picked">
-            <span className="amo-datatable__count">{num(selected.length)} selected</span>
-            {canSelectAll && <Button size="sm" variant="ghost" onClick={() => toggle(allKeys, true)}>Select all {num(allKeys.length)}</Button>}
-            <Button size="sm" variant="ghost" onClick={clearSelection}>Clear</Button>
+            <span className="amo-datatable__count">{t.selected(selected.length, num)}</span>
+            {canSelectAll && <Button size="sm" variant="ghost" onClick={() => toggle(allKeys, true)}>{t.selectAll(allKeys.length, num)}</Button>}
+            <Button size="sm" variant="ghost" onClick={clearSelection}>{t.clearSelection}</Button>
             <span className="amo-datatable__gap" />
             {bulkActions?.({ keys: selected, rows: selectedRows, clear: clearSelection })}
-            {canExport && <Button size="sm" onClick={doExport} disabled={selectedRows.length === 0}>Export {num(selectedRows.length)}</Button>}
+            {canExport && <Button size="sm" onClick={doExport} disabled={selectedRows.length === 0}>{t.exportSelected(selectedRows.length, num)}</Button>}
           </div>
         ) : (
           <>
@@ -353,13 +357,13 @@ export function DataTable<T, K extends string = string>({
                 />
               );
             })}
-            {filtering && <Button size="sm" variant="ghost" onClick={clearFilters}>Reset</Button>}
+            {filtering && <Button size="sm" variant="ghost" onClick={clearFilters}>{t.reset}</Button>}
             <span className="amo-datatable__gap" />
             {toolbar}
             {columnMenu && hideables.length > 0 && (
-              <DropdownMenu align="end" trigger={<Button size="sm">Columns</Button>} items={columnItems} />
+              <DropdownMenu align="end" trigger={<Button size="sm">{t.columns}</Button>} items={columnItems} />
             )}
-            {canExport && <Button size="sm" onClick={doExport} disabled={skeleton || ordered.length === 0}>Export</Button>}
+            {canExport && <Button size="sm" onClick={doExport} disabled={skeleton || ordered.length === 0}>{t.export}</Button>}
           </>
         )}
       </div>
@@ -382,18 +386,18 @@ export function DataTable<T, K extends string = string>({
           style={minWidth !== undefined ? { minWidth: px(minWidth) } : undefined}
           empty={filtering ? (
             <span className="amo-datatable__none">
-              No rows match
-              <Button size="sm" onClick={clearFilters}>Clear filters</Button>
+              {t.noMatch}
+              <Button size="sm" onClick={clearFilters}>{t.clearFilters}</Button>
             </span>
           ) : empty}
         />
       </div>
 
       <div className="amo-datatable__foot">
-        <span role="status" className="amo-datatable__count">{skeleton ? "Loading…" : <bdi>{readout}</bdi>}</span>
+        <span role="status" className="amo-datatable__count">{skeleton ? t.loading : <bdi>{readout}</bdi>}</span>
         {size !== false && pageSizes.length > 0 && sizes.length > 1 && (
           <span className="amo-datatable__size">
-            <label htmlFor={sizeId}>Rows</label>
+            <label htmlFor={sizeId}>{t.pageSize}</label>
             <Select
               id={sizeId}
               value={String(size)}
@@ -408,7 +412,7 @@ export function DataTable<T, K extends string = string>({
             />
           </span>
         )}
-        {pages > 1 && <Pagination page={page} count={pages} onPageChange={setPage} aria-label={`${label} pages`} />}
+        {pages > 1 && <Pagination page={page} count={pages} onPageChange={setPage} aria-label={t.pages(label)} />}
       </div>
     </div>
   );

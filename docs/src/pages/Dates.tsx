@@ -22,7 +22,7 @@ export function Dates() {
           { prop: "min / max / isDisabled", type: "Date / Date / (d) => boolean", note: "Keyboard stops at min and max; disabled days can't be picked." },
           { prop: "month / defaultMonth / onMonthChange", type: "Date", note: "Shown month, if you need to control it." },
           { prop: "numberOfMonths", type: "1 | 2", note: "Two months side by side." },
-          { prop: "weekStartsOn / locale / today", type: "0 | 1 | 6 / string / Date", note: "Default Monday, en-US, the real today." },
+          { prop: "weekStartsOn / locale / today", type: "0 | 1 | 6 / string / Date", note: "Default Monday, the locale of AmoProvider (else en-US), the real today." },
         ]} />
       </DocBlock>
 

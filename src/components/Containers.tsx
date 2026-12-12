@@ -1,9 +1,11 @@
 import { createElement, useMemo, useState, type ComponentPropsWithRef, type ReactNode } from "react";
 import { cx, isolate, px, vars, type BlockTag, type Length } from "../utils";
+import { useLink } from "../link";
 import { Sparkline } from "./Chart";
 import { QuarterMark } from "./Patterns";
 import { KeyValue, type KeyValueProps } from "./Primitives";
 import { Button } from "./Button";
+import { useWords } from "./Provider";
 
 export type SurfaceTone = "paper" | "accent" | "inverse";
 const toneClass = (tone: SurfaceTone | undefined) =>
@@ -47,6 +49,7 @@ export type CardProps = CardAsDiv | CardAsLink;
  */
 export function Card(props: CardProps) {
   const { index, title, titleAs: T = "h3", text, media, ratio, footer, corner, tone, strong, size, className, style, children, ...rest } = props;
+  const link = useLink();
   const external = "target" in rest && rest.target === "_blank";
   const glyph = corner === true ? <span className="amo-mirror">{external ? "↗" : "→"}</span> : corner;
   const inner = (
@@ -71,11 +74,7 @@ export function Card(props: CardProps) {
   const cls = cx("amo-card", strong && "amo-card--strong", size === "lg" && "amo-card--lg", toneClass(tone), className);
   if (rest.href !== undefined) {
     const a = rest as Omit<CardAsLink, keyof CardOwnProps>;
-    return (
-      <a {...a} rel={a.rel ?? (external ? "noopener noreferrer" : undefined)} className={cls} style={style}>
-        {inner}
-      </a>
-    );
+    return link({ ...a, rel: a.rel ?? (external ? "noopener noreferrer" : undefined), className: cls ?? "", style, children: inner });
   }
   return <article {...(rest as Omit<CardAsDiv, keyof CardOwnProps>)} className={cls} style={style}>{inner}</article>;
 }
@@ -188,6 +187,7 @@ export interface StatProps extends ComponentPropsWithRef<"div"> {
 }
 /** Big number with a mono caption. Put several in <AutoGrid ruled>. */
 export function Stat({ label, value, unit, delta, trend = "flat", size = "md", labelBelow, spark, sparkLabel, className, ...rest }: StatProps) {
+  const { labels: t } = useWords();
   return (
     <div className={cx("amo-stat", size !== "md" && `amo-stat--${size}`, labelBelow && "amo-stat--label-below", className)} {...rest}>
       <p className="amo-stat__value">
@@ -197,7 +197,7 @@ export function Stat({ label, value, unit, delta, trend = "flat", size = "md", l
       <span className="amo-stat__label">{label}</span>
       {delta != null && (
         <span className={cx("amo-stat__delta", trend !== "flat" && `amo-stat__delta--${trend}`)}>
-          {trend !== "flat" && <span className="amo-sr-only">{trend === "up" ? "Up" : "Down"}: </span>}
+          {trend !== "flat" && <span className="amo-sr-only">{trend === "up" ? t.stat.up : t.stat.down}: </span>}
           {isolate(delta)}
         </span>
       )}
@@ -274,6 +274,7 @@ export interface CodeBlockProps extends ComponentPropsWithRef<"div"> {
 }
 /** Preformatted code with a label bar and copy button. No highlighting: zero dependencies. */
 export function CodeBlock({ code, label, copy = true, numbered, className, ...rest }: CodeBlockProps) {
+  const { labels: t } = useWords();
   const [state, setState] = useState<"idle" | "ok" | "fail">("idle");
   const text = code.replace(/\n$/, "");
   const onCopy = async () => {
@@ -292,7 +293,7 @@ export function CodeBlock({ code, label, copy = true, numbered, className, ...re
           <span>{label}</span>
           {copy && (
             <Button size="sm" variant="ghost" onClick={onCopy} aria-live="polite">
-              {state === "ok" ? "Copied" : state === "fail" ? "Copy failed" : "Copy"}
+              {state === "ok" ? t.code.copied : state === "fail" ? t.code.failed : t.code.copy}
             </Button>
           )}
         </div>

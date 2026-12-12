@@ -1,4 +1,5 @@
 import { Children, Fragment, isValidElement, type ComponentPropsWithRef, type CSSProperties, type ReactNode } from "react";
+import { useLink } from "../link";
 import { cx, space, vars, type Space } from "../utils";
 
 /* ---------------- Link ---------------- */
@@ -12,17 +13,17 @@ export interface LinkProps extends ComponentPropsWithRef<"a"> {
 }
 
 /** Underlined link. External links (`target="_blank"`) get ↗ and rel="noopener noreferrer". */
-export function Link({ kind, quiet, accent, className, target, rel, ...rest }: LinkProps) {
+export function Link({ kind, quiet, accent, className, target, rel, href, ...rest }: LinkProps) {
+  const link = useLink();
   const external = target === "_blank";
   const k = kind ?? (external ? "ext" : "plain");
-  return (
-    <a
-      target={target}
-      rel={rel ?? (external ? "noopener noreferrer" : undefined)}
-      className={cx("amo-link", k !== "plain" && `amo-link--${k}`, quiet && "amo-link--quiet", accent && "amo-link--accent", className)}
-      {...rest}
-    />
-  );
+  const props = {
+    target,
+    rel: rel ?? (external ? "noopener noreferrer" : undefined),
+    className: cx("amo-link", k !== "plain" && `amo-link--${k}`, quiet && "amo-link--quiet", accent && "amo-link--accent", className) ?? "",
+    ...rest,
+  };
+  return href === undefined ? <a {...props} /> : link({ href, ...props });
 }
 
 /* ---------------- Tag & Dot ---------------- */

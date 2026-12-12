@@ -2,9 +2,12 @@ import {
   useEffect, useId, useMemo, useRef, useState,
   type ComponentPropsWithRef, type KeyboardEvent, type ReactNode, type Ref,
 } from "react";
+import { DEFAULT_LOCALE } from "../format";
+import type { AmoLabels } from "../labels";
 import { cx, inlineKey } from "../utils";
 import { useFieldProps } from "./Form";
 import { Popover, type Align, type Side } from "./Overlay";
+import { useWords } from "./Provider";
 
 /* ============================================================
    Date helpers (local calendar dates; time of day is ignored)
@@ -36,13 +39,13 @@ export function parseISODate(s: string): Date | null {
 }
 
 /** "Dec 12" in the current year, "Dec 12, 2025" otherwise. */
-export function formatDate(d: Date, locale = "en-US", today = new Date()): string {
+export function formatDate(d: Date, locale = DEFAULT_LOCALE, today = new Date()): string {
   return new Intl.DateTimeFormat(locale, {
     month: "short", day: "numeric", year: d.getFullYear() === today.getFullYear() ? undefined : "numeric",
   }).format(d);
 }
 /** "Dec 1 – 14", "Nov 28 – Dec 4", with the year only when it isn't this one. */
-export function formatRange(r: DateRange, locale = "en-US", today = new Date()): string {
+export function formatRange(r: DateRange, locale = DEFAULT_LOCALE, today = new Date()): string {
   if (sameDay(r.from, r.to)) return formatDate(r.from, locale, today);
   const yearNeeded = r.from.getFullYear() !== r.to.getFullYear() || r.to.getFullYear() !== today.getFullYear();
   const f = new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", year: yearNeeded ? "numeric" : undefined });
@@ -63,7 +66,7 @@ interface CalendarBase extends Omit<ComponentPropsWithRef<"div">, "onChange" | "
   isDisabled?: (date: Date) => boolean;
   /** 0 Sunday, 1 Monday (default), 6 Saturday. */
   weekStartsOn?: 0 | 1 | 6;
-  /** BCP 47 locale for month and day names. Default "en-US". */
+  /** BCP 47 locale for month and day names. Default: the provider's, else "en-US". */
   locale?: string;
   /** Months side by side. Default 1. */
   numberOfMonths?: 1 | 2;
@@ -91,9 +94,12 @@ export type CalendarProps = CalendarSingleProps | CalendarRangeProps;
  */
 export function Calendar(props: CalendarProps) {
   const {
-    month: monthProp, defaultMonth, onMonthChange, min, max, isDisabled, weekStartsOn = 1, locale = "en-US",
+    month: monthProp, defaultMonth, onMonthChange, min, max, isDisabled, weekStartsOn = 1, locale: localeProp,
     numberOfMonths = 1, today: todayProp, className, mode: _mode, value: _value, defaultValue: _dv, onChange: _oc, ...rest
   } = props;
+  const words = useWords();
+  const t = words.labels.calendar;
+  const locale = localeProp ?? words.locale;
   const today = useMemo(() => startOfDay(todayProp ?? new Date()), [todayProp]);
   const isRange = props.mode === "range";
 
@@ -214,13 +220,13 @@ export function Calendar(props: CalendarProps) {
             <div key={mi} className="amo-calendar__month">
               <div className="amo-calendar__head">
                 {mi === 0 ? (
-                  <button type="button" className="amo-calendar__nav" aria-label="Previous month" disabled={!canPrev} onClick={() => setMonth(addMonths(month, -1))}>
+                  <button type="button" className="amo-calendar__nav" aria-label={t.previousMonth} disabled={!canPrev} onClick={() => setMonth(addMonths(month, -1))}>
                     <span className="amo-mirror" aria-hidden="true">←</span>
                   </button>
                 ) : <span />}
                 <span id={capId} className="amo-calendar__caption" aria-live="polite">{caption.format(m)}</span>
                 {mi === numberOfMonths - 1 ? (
-                  <button type="button" className="amo-calendar__nav" aria-label="Next month" disabled={!canNext} onClick={() => setMonth(addMonths(month, 1))}>
+                  <button type="button" className="amo-calendar__nav" aria-label={t.nextMonth} disabled={!canNext} onClick={() => setMonth(addMonths(month, 1))}>
                     <span className="amo-mirror" aria-hidden="true">→</span>
                   </button>
                 ) : <span />}
@@ -311,10 +317,13 @@ export interface DatePickerProps extends Omit<ComponentPropsWithRef<"button">, "
 /** A select-style field with a calendar in a popover. Works inside Field (label, hint, error). */
 export function DatePicker(props: DatePickerProps) {
   const {
-    value: valueProp, defaultValue = null, onChange, placeholder = "Pick a date", min, max, isDisabled, weekStartsOn, locale = "en-US",
+    value: valueProp, defaultValue = null, onChange, placeholder, min, max, isDisabled, weekStartsOn, locale: localeProp,
     format, name, size = "md", clearable, side, align, today, className, disabled, ref: outerRef, ...rest
   } = useFieldProps(props);
   const trigger = useTriggerFocus(outerRef);
+  const words = useWords();
+  const t = words.labels.datePicker;
+  const locale = localeProp ?? words.locale;
   const [inner, setInner] = useState<Date | null>(defaultValue);
   const value = valueProp !== undefined ? valueProp : inner;
   const [open, setOpen] = useState(false);
@@ -330,7 +339,7 @@ export function DatePicker(props: DatePickerProps) {
         onOpenChange={setOpen}
         side={side}
         align={align}
-        label="Choose a date"
+        label={t.panel}
         className="amo-datepicker__panel"
         trigger={
           <button
@@ -341,7 +350,7 @@ export function DatePicker(props: DatePickerProps) {
             {...rest}
           >
             <span className="amo-datepicker__glyph" aria-hidden="true" />
-            <span className={cx("amo-select-trigger__value", !text && "amo-select-trigger__placeholder")}>{text ?? placeholder}</span>
+            <span className={cx("amo-select-trigger__value", !text && "amo-select-trigger__placeholder")}>{text ?? placeholder ?? t.placeholder}</span>
           </button>
         }
       >
@@ -357,7 +366,7 @@ export function DatePicker(props: DatePickerProps) {
         />
         {clearable && value && (
           <div className="amo-datepicker__foot">
-            <button type="button" className="amo-link" onClick={() => { set(null); setOpen(false); trigger.refocus(); }}>Clear</button>
+            <button type="button" className="amo-link" onClick={() => { set(null); setOpen(false); trigger.refocus(); }}>{t.clear}</button>
           </div>
         )}
       </Popover>
@@ -386,6 +395,9 @@ export const DEFAULT_RANGE_PRESETS: readonly RangePreset[] = [
   { id: "30d", label: "Last 30 days", range: (t) => ({ from: addDays(t, -29), to: t }) },
   { id: "90d", label: "Last 90 days", range: (t) => ({ from: addDays(t, -89), to: t }) },
 ];
+/** The built-in presets follow the labels; an app's own keep the text they came with. */
+const presetText = (p: RangePreset, t: AmoLabels["rangePicker"]) =>
+  [t.today, t.last7Days, t.last30Days, t.last90Days][DEFAULT_RANGE_PRESETS.indexOf(p)] ?? p.label;
 
 export interface RangePickerProps extends Omit<ComponentPropsWithRef<"button">, "value" | "defaultValue" | "onChange"> {
   value?: RangeValue;
@@ -436,11 +448,14 @@ function useNarrow() {
  */
 export function RangePicker(props: RangePickerProps) {
   const {
-    value: valueProp, defaultValue, onChange, presets = DEFAULT_RANGE_PRESETS, min, max, weekStartsOn, locale = "en-US",
-    today: todayProp, placeholder = "Pick a range", name, size = "md", side, align, className, disabled, ref: outerRef, ...rest
+    value: valueProp, defaultValue, onChange, presets = DEFAULT_RANGE_PRESETS, min, max, weekStartsOn, locale: localeProp,
+    today: todayProp, placeholder, name, size = "md", side, align, className, disabled, ref: outerRef, ...rest
   } = useFieldProps(props);
   const trigger = useTriggerFocus(outerRef);
   const today = useMemo(() => startOfDay(todayProp ?? new Date()), [todayProp]);
+  const words = useWords();
+  const t = words.labels.rangePicker;
+  const locale = localeProp ?? words.locale;
   const [inner, setInner] = useState<RangeValue | undefined>(defaultValue);
   const value = valueProp ?? inner;
   const [open, setOpen] = useState(false);
@@ -454,7 +469,8 @@ export function RangePicker(props: RangePickerProps) {
     setOpen(false);
     trigger.refocus();
   };
-  const presetLabel = value?.preset ? presets.find((p) => p.id === value.preset)?.label : undefined;
+  const preset = value?.preset ? presets.find((p) => p.id === value.preset) : undefined;
+  const presetLabel = preset && presetText(preset, t);
   const text = value ? presetLabel ?? formatRange(value, locale, today) : null;
   const shownRange = draft ?? (value ? { from: value.from, to: value.to } : null);
 
@@ -465,7 +481,7 @@ export function RangePicker(props: RangePickerProps) {
         onOpenChange={setOpen}
         side={side}
         align={align}
-        label="Choose a date range"
+        label={t.panel}
         flush
         className="amo-rangepicker__panel"
         trigger={
@@ -477,20 +493,20 @@ export function RangePicker(props: RangePickerProps) {
             {...rest}
           >
             <span className="amo-datepicker__glyph" aria-hidden="true" />
-            <span className={cx("amo-select-trigger__value", !text && "amo-select-trigger__placeholder")}>{text ?? placeholder}</span>
+            <span className={cx("amo-select-trigger__value", !text && "amo-select-trigger__placeholder")}>{text ?? placeholder ?? t.placeholder}</span>
             {value && presetLabel && <span className="amo-rangepicker__dates">{formatRange(value, locale, today)}</span>}
           </button>
         }
       >
         <div className="amo-rangepicker">
-          <ul role="list" className="amo-rangepicker__presets" aria-label="Presets">
+          <ul role="list" className="amo-rangepicker__presets" aria-label={t.presets}>
             {presets.map((p) => {
               const on = value?.preset === p.id;
               return (
                 <li key={p.id}>
                   <button type="button" aria-pressed={on} onClick={() => commit({ ...p.range(today), preset: p.id })}>
                     <span className="amo-rangepicker__check" aria-hidden="true">{on ? "✓" : ""}</span>
-                    {p.label}
+                    {presetText(p, t)}
                   </button>
                 </li>
               );
@@ -513,7 +529,7 @@ export function RangePicker(props: RangePickerProps) {
               today={today}
             />
             <p className="amo-rangepicker__hint" aria-live="polite">
-              {draft && !draft.to ? `From ${formatDate(draft.from, locale, today)}: pick the end date` : "Pick a start and an end date"}
+              {draft && !draft.to ? t.pickEnd(formatDate(draft.from, locale, today)) : t.pickRange}
             </p>
           </div>
         </div>
@@ -558,6 +574,7 @@ export function InputOTP(props: InputOTPProps) {
     length = 6, value: valueProp, defaultValue = "", onChange, onComplete, pattern = "digits", groups, masked, invalid,
     label, className, onFocus, onBlur, onSelect, disabled, ...rest
   } = useFieldProps(props);
+  const { otp } = useWords().labels;
   const [inner, setInner] = useState(defaultValue);
   const value = (valueProp ?? inner).slice(0, length);
   const [focus, setFocus] = useState(false);
@@ -594,7 +611,7 @@ export function InputOTP(props: InputOTPProps) {
         maxLength={length}
         aria-invalid={isInvalid || undefined}
         // Inside a Field the <label> names it; alone it needs a name of its own.
-        aria-label={typeof label === "string" ? label : rest["aria-label"] ?? (inField ? undefined : `${length}-character code`)}
+        aria-label={typeof label === "string" ? label : rest["aria-label"] ?? (inField ? undefined : otp.label(length))}
         disabled={disabled}
         onChange={(e) => set(e.target.value)}
         onFocus={(e) => {

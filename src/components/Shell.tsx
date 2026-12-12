@@ -6,10 +6,10 @@ import {
 } from "react";
 import { cx, inlineKey, isRtl } from "../utils";
 import { place } from "../position";
-import type { RenderLink } from "./Navigation";
+import { useLink, type RenderLink } from "../link";
 import { MenuList, rectOf, Sheet, useLayer, type MenuEntry } from "./Overlay";
+import { useWords } from "./Provider";
 
-const defaultLink: RenderLink = (p) => <a {...p} />;
 const readStore = (key: string | undefined): string | null => {
   if (!key || typeof localStorage === "undefined") return null;
   try { return localStorage.getItem(key); } catch { return null; }
@@ -87,8 +87,9 @@ export interface AppShellProps extends ComponentPropsWithRef<"div"> {
  */
 export function AppShell({
   sidebar, header, collapsed: collapsedProp, defaultCollapsed = false, onCollapsedChange, storageKey = "amo-sidebar",
-  shortcut = "b", drawerTitle = "Navigation", className, children, ...rest
+  shortcut = "b", drawerTitle, className, children, ...rest
 }: AppShellProps) {
+  const { labels: t } = useWords();
   const key = storageKey ?? undefined;
   const [inner, setInner] = useState(defaultCollapsed);
   useEffect(() => {
@@ -134,7 +135,7 @@ export function AppShell({
           {header != null && <div className="amo-shell__header">{header}</div>}
           <div className="amo-shell__content">{children}</div>
         </div>
-        <Sheet open={mobileOpen} onOpenChange={setMobileOpen} side="start" size={300} title={drawerTitle} label="Menu" className="amo-shell__drawer">
+        <Sheet open={mobileOpen} onOpenChange={setMobileOpen} side="start" size={300} title={drawerTitle === undefined ? t.shell.navigation : drawerTitle} label={t.nav.menu} className="amo-shell__drawer">
           <DrawerContext.Provider value>{sidebar}</DrawerContext.Provider>
         </Sheet>
       </div>
@@ -147,7 +148,9 @@ export interface SidebarTriggerProps extends Omit<ComponentPropsWithRef<"button"
   label?: string;
 }
 /** Square button that folds the rail on desktop and opens the drawer on mobile. Shows the shortcut on hover. */
-export function SidebarTrigger({ label = "Toggle sidebar", className, onClick, ...rest }: SidebarTriggerProps) {
+export function SidebarTrigger({ label: labelProp, className, onClick, ...rest }: SidebarTriggerProps) {
+  const { shell } = useWords().labels;
+  const label = labelProp ?? shell.toggleSidebar;
   const s = useSidebar();
   return (
     <button
@@ -210,8 +213,10 @@ const monogram = (label: string) => label.replace(/[^\p{L}\p{N}]/gu, "").slice(0
  * Inside an AppShell it folds to an icon rail with labels in tooltips.
  */
 export function Sidebar({
-  groups, header, collapsedHeader, footer, currentHref, renderLink = defaultLink, label = "Main", className, ...rest
+  groups, header, collapsedHeader, footer, currentHref, renderLink: ownLink, label, className, ...rest
 }: SidebarProps) {
+  const { labels: t } = useWords();
+  const renderLink = useLink(ownLink);
   const { collapsed, inDrawer, setMobileOpen } = useSidebar();
   const [tip, setTip] = useState<{ text: string; el: HTMLElement } | null>(null);
   const tipRef = useRef<HTMLDivElement>(null);
@@ -267,7 +272,7 @@ export function Sidebar({
       {(header != null || collapsedHeader != null) && !inDrawer && (
         <div className="amo-sidebar__header">{collapsed ? (collapsedHeader ?? header) : header}</div>
       )}
-      <nav className="amo-sidebar__nav" aria-label={label}>
+      <nav className="amo-sidebar__nav" aria-label={label ?? t.nav.main}>
         {groups.map((g) => {
           const list = <ul role="list" className="amo-sidebar__list">{g.items.map((l) => link(l, false))}</ul>;
           if (g.foldable && g.label && !collapsed) {
@@ -385,8 +390,9 @@ const clampSizes = (sizes: number[]) => {
  * (Shift for bigger steps), Home/End jump to the limits, double-click resets.
  */
 export function ResizableGroup({
-  direction = "horizontal", storageKey, onSizesChange, withHandle = true, handleLabel = "Resize", className, children, ...rest
+  direction = "horizontal", storageKey, onSizesChange, withHandle = true, handleLabel, className, children, ...rest
 }: ResizableGroupProps) {
+  const { labels: t } = useWords();
   const panels = Children.toArray(children).filter(isValidElement) as ReactElement<ResizablePanelProps>[];
   const limits = panels.map((p) => ({ min: p.props.minSize ?? 10, max: p.props.maxSize ?? 100 }));
   const defaults = useMemo(() => {
@@ -484,7 +490,7 @@ export function ResizableGroup({
       style: { ...p.props.style, flexGrow: sizes[i], flexBasis: 0 } as CSSProperties,
     }));
     if (i < panels.length - 1) {
-      const name = typeof handleLabel === "function" ? handleLabel(i) : handleLabel;
+      const name = typeof handleLabel === "function" ? handleLabel(i) : handleLabel ?? t.resizable.handle;
       out.push(
         <div
           key={`h${i}`}
@@ -543,7 +549,10 @@ export interface NavigationMenuProps extends Omit<ComponentPropsWithRef<"nav">, 
  * Site navigation with drop panels (a disclosure pattern, not an ARIA menu): hover or click a
  * trigger, Tab through the links, arrow keys move between triggers, Esc closes.
  */
-export function NavigationMenu({ items, currentHref, renderLink = defaultLink, label = "Main", className, ...rest }: NavigationMenuProps) {
+export function NavigationMenu({ items, currentHref, renderLink: ownLink, label: labelProp, className, ...rest }: NavigationMenuProps) {
+  const { nav: t } = useWords().labels;
+  const label = labelProp ?? t.main;
+  const renderLink = useLink(ownLink);
   const [open, setOpen] = useState<number | null>(null);
   const navRef = useRef<HTMLElement>(null);
   const triggers = useRef<Array<HTMLElement | null>>([]);
@@ -703,7 +712,9 @@ export interface MenubarProps extends Omit<ComponentPropsWithRef<"div">, "childr
  * Desktop-app menu bar (File, Edit, View). One tab stop; arrow keys walk the bar and, while a
  * menu is open, Left/Right move to the next menu. Items are the same data as DropdownMenu.
  */
-export function Menubar({ menus, label = "Menu bar", className, onKeyDown, ...rest }: MenubarProps) {
+export function Menubar({ menus, label: labelProp, className, onKeyDown, ...rest }: MenubarProps) {
+  const { menubar } = useWords().labels;
+  const label = labelProp ?? menubar.label;
   const [open, setOpen] = useState<number | null>(null);
   const [focus, setFocus] = useState<"first" | "last">("first");
   const [tab, setTab] = useState(0);

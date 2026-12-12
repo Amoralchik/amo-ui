@@ -1,0 +1,226 @@
+import type { PaginationLabels } from "./components/Navigation";
+import type { FeedbackTone } from "./components/Feedback";
+import type { QuestionnaireLabels, TraceStatus } from "./components/Conversation";
+
+/** Writes a number the way the app's locale does. */
+export type FormatNumber = (n: number) => string;
+
+/**
+ * Every word the components show or read out, grouped by component. Strings with numbers or names in
+ * them are functions: they get the raw number, for plurals, and `format` to write it in the app's locale.
+ */
+export interface AmoLabels {
+  /** State words of alerts and toasts. */
+  tone: Record<FeedbackTone, string>;
+  alert: { dismiss: string };
+  alertDialog: {
+    confirm: string;
+    cancel: string;
+    /** Header bar. */
+    label: string;
+    /** Header bar of a destructive question. */
+    faultLabel: string;
+  };
+  attachment: {
+    retry: string;
+    remove: (name: string) => string;
+    uploading: (name: string) => string;
+    /** On the thumbnail of a file without an extension. */
+    file: string;
+    /** From bytes to terabytes. */
+    units: readonly [string, string, string, string, string];
+  };
+  avatarGroup: { more: (n: number) => string };
+  breadcrumb: { label: string };
+  calendar: { previousMonth: string; nextMonth: string };
+  carousel: {
+    /** Role names, read after the label. */
+    carousel: string;
+    slide: string;
+    slides: (label: string) => string;
+    position: (n: number, total: number) => string;
+    /** Announced after a move. */
+    moved: (n: number, total: number) => string;
+    goTo: (n: number) => string;
+    previous: string;
+    next: string;
+    play: string;
+    pause: string;
+  };
+  chart: {
+    /** Name of the focusable plot, with a hint for the arrow keys. */
+    readValues: (label: string) => string;
+    readCells: (label: string) => string;
+    /** Opens the data table. */
+    table: string;
+    /** The small parts of a donut, taken together. */
+    other: string;
+    /** Name of the values in a histogram. */
+    count: string;
+    /** Ends of the heatmap scale. */
+    less: string;
+    more: string;
+    /** Read after the scale. `max` is already formatted. */
+    scale: (max: string) => string;
+  };
+  code: {
+    copy: string;
+    copied: string;
+    failed: string;
+    /** Header of a code block without a language. */
+    text: string;
+  };
+  combobox: { placeholder: string; empty: string; toggle: string };
+  commandPalette: {
+    label: string;
+    placeholder: string;
+    empty: string;
+    /** Key hints in the footer. */
+    move: string;
+    run: string;
+    close: string;
+  };
+  composer: { send: string; stop: string; attach: string };
+  contextMenu: { label: string };
+  dataTable: {
+    search: (label: string) => string;
+    searchPlaceholder: string;
+    empty: string;
+    noMatch: string;
+    clearFilters: string;
+    /** Clears search and filters, in the toolbar. */
+    reset: string;
+    columns: string;
+    resetColumns: string;
+    export: string;
+    exportSelected: (n: number, format: FormatNumber) => string;
+    selected: (n: number, format: FormatNumber) => string;
+    selectAll: (n: number, format: FormatNumber) => string;
+    clearSelection: string;
+    selectPage: string;
+    selectRow: (name: string) => string;
+    /** "1–10 of 200". */
+    range: (from: number, to: number, total: number, format: FormatNumber) => string;
+    /** "200 rows", when there are no pages or no rows. */
+    rows: (n: number, format: FormatNumber) => string;
+    loading: string;
+    pageSize: string;
+    pages: (label: string) => string;
+  };
+  datePicker: { placeholder: string; panel: string; clear: string };
+  dialog: {
+    close: string;
+    /** Header bar. */
+    label: string;
+    faultLabel: string;
+  };
+  indexRow: { entry: string };
+  menubar: { label: string };
+  /** Names for a message without a visible author. */
+  message: { user: string; assistant: string };
+  messageScroller: { latest: string; new: string };
+  /** Names of navigation landmarks and of the menu button. */
+  nav: { main: string; menu: string };
+  otp: { label: (length: number) => string };
+  pagination: PaginationLabels & { label: string };
+  progress: { label: string };
+  questionnaire: QuestionnaireLabels;
+  rangePicker: {
+    placeholder: string;
+    panel: string;
+    presets: string;
+    today: string;
+    last7Days: string;
+    last30Days: string;
+    last90Days: string;
+    pickRange: string;
+    /** After the first click. `from` is already formatted. */
+    pickEnd: (from: string) => string;
+  };
+  resizable: { handle: string };
+  selectMenu: { placeholder: string; empty: string };
+  sheet: { label: string };
+  shell: { navigation: string; toggleSidebar: string };
+  spinner: { label: string };
+  stat: { up: string; down: string };
+  table: { empty: string; row: string };
+  toast: { region: string; dismiss: string };
+  trace: Record<TraceStatus, string>;
+}
+
+/** Some of the labels. The rest keep their current text. */
+export type AmoLabelOverrides = { [Group in keyof AmoLabels]?: Partial<AmoLabels[Group]> };
+
+/** The default labels. */
+export const en: AmoLabels = {
+  tone: { neutral: "Note", info: "Notice", ok: "Stable", warn: "Caution", fault: "Fault", busy: "Initializing" },
+  alert: { dismiss: "Dismiss" },
+  alertDialog: { confirm: "Confirm", cancel: "Cancel", label: "[ Confirm ]", faultLabel: "[ Confirm ] Cannot be undone" },
+  attachment: {
+    retry: "Retry", remove: (name) => `Remove ${name}`, uploading: (name) => `Uploading ${name}`, file: "FILE",
+    units: ["B", "KB", "MB", "GB", "TB"],
+  },
+  avatarGroup: { more: (n) => `and ${n} more` },
+  breadcrumb: { label: "Breadcrumb" },
+  calendar: { previousMonth: "Previous month", nextMonth: "Next month" },
+  carousel: {
+    carousel: "carousel", slide: "slide", slides: (label) => `${label}, slides`,
+    position: (n, total) => `${n} of ${total}`, moved: (n, total) => `Slide ${n} of ${total}`, goTo: (n) => `Go to slide ${n}`,
+    previous: "Previous slide", next: "Next slide", play: "Play slides", pause: "Pause slides",
+  },
+  chart: {
+    readValues: (label) => `${label}. Arrow keys read the values.`,
+    readCells: (label) => `${label}. Arrow keys read the cells.`,
+    table: "Data table", other: "Other", count: "Count", less: "Less", more: "More",
+    scale: (max) => `: five shades of one color, darker means more. Max ${max}.`,
+  },
+  code: { copy: "Copy", copied: "Copied", failed: "Copy failed", text: "text" },
+  combobox: { placeholder: "Search…", empty: "No matches", toggle: "Show options" },
+  commandPalette: {
+    label: "Command palette", placeholder: "Type a command or search", empty: "No matches", move: "Move", run: "Run", close: "Close",
+  },
+  composer: { send: "Send", stop: "Stop", attach: "Attach files" },
+  contextMenu: { label: "Context menu" },
+  dataTable: {
+    search: (label) => `Search ${label}`, searchPlaceholder: "Search",
+    empty: "Nothing here yet", noMatch: "No rows match", clearFilters: "Clear filters", reset: "Reset",
+    columns: "Columns", resetColumns: "Reset columns",
+    export: "Export", exportSelected: (n, format) => `Export ${format(n)}`,
+    selected: (n, format) => `${format(n)} selected`, selectAll: (n, format) => `Select all ${format(n)}`, clearSelection: "Clear",
+    selectPage: "Select all rows on this page", selectRow: (name) => `Select ${name}`,
+    range: (from, to, total, format) => `${format(from)}–${format(to)} of ${format(total)}`,
+    rows: (n, format) => `${format(n)} ${n === 1 ? "row" : "rows"}`,
+    loading: "Loading…", pageSize: "Rows", pages: (label) => `${label} pages`,
+  },
+  datePicker: { placeholder: "Pick a date", panel: "Choose a date", clear: "Clear" },
+  dialog: { close: "Close", label: "Dialog", faultLabel: "[ Fault ]" },
+  indexRow: { entry: "ENTRY" },
+  menubar: { label: "Menu bar" },
+  message: { user: "You", assistant: "Assistant" },
+  messageScroller: { latest: "Latest", new: "New messages" },
+  nav: { main: "Main", menu: "Menu" },
+  otp: { label: (length) => `${length}-character code` },
+  pagination: {
+    label: "Pagination", prev: "Prev", next: "Next", prevPage: "Previous page", nextPage: "Next page", page: (n) => `Page ${n}`,
+  },
+  progress: { label: "Progress" },
+  questionnaire: {
+    next: "Next", back: "Back", submit: "Submit", other: "Other", otherInput: "Your answer",
+    required: "Pick an answer to go on.", dismiss: "Skip all", none: "No answer",
+    progress: (step, total) => `${step} of ${total}`,
+  },
+  rangePicker: {
+    placeholder: "Pick a range", panel: "Choose a date range", presets: "Presets",
+    today: "Today", last7Days: "Last 7 days", last30Days: "Last 30 days", last90Days: "Last 90 days",
+    pickRange: "Pick a start and an end date", pickEnd: (from) => `From ${from}: pick the end date`,
+  },
+  resizable: { handle: "Resize" },
+  selectMenu: { placeholder: "Select…", empty: "No options" },
+  sheet: { label: "Panel" },
+  shell: { navigation: "Navigation", toggleSidebar: "Toggle sidebar" },
+  spinner: { label: "Loading" },
+  stat: { up: "Up", down: "Down" },
+  table: { empty: "No data", row: "Row" },
+  toast: { region: "Notifications", dismiss: "Dismiss notification" },
+  trace: { pending: "waiting", running: "in progress", done: "done", failed: "failed" },
+};

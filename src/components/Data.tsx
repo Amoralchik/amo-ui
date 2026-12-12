@@ -4,6 +4,8 @@ import {
 } from "react";
 import { cx, isolate, px, seededRandom, vars, type Length } from "../utils";
 import { accentTokens } from "../accent";
+import { useLink } from "../link";
+import { useWords } from "./Provider";
 
 /* ============================================================
    Table
@@ -63,7 +65,7 @@ export interface TableProps<T, K extends string = string> extends Omit<Component
 export const cellValue = <T,>(row: T, key: string): unknown => (row as Record<string, unknown>)[key];
 
 /** @internal Rows with their original index, in sort order. Missing values go last either way. */
-export function sortRows<T>(rows: readonly T[], columns: readonly TableColumn<T, string>[], sort: SortState | null): (readonly [T, number])[] {
+export function sortRows<T>(rows: readonly T[], columns: readonly TableColumn<T, string>[], sort: SortState | null, locale?: string): (readonly [T, number])[] {
   const indexed = rows.map((r, i) => [r, i] as const);
   const col = sort && columns.find((c) => c.key === sort.key);
   if (!col) return indexed;
@@ -75,21 +77,23 @@ export function sortRows<T>(rows: readonly T[], columns: readonly TableColumn<T,
     if (va == null) return 1;
     if (vb == null) return -1;
     if (typeof va === "number" && typeof vb === "number") return (va - vb) * dir;
-    return String(va).localeCompare(String(vb), undefined, { numeric: true }) * dir;
+    return String(va).localeCompare(String(vb), locale, { numeric: true }) * dir;
   });
 }
 
 /** Table with sortable columns (aria-sort), sticky header and tabular numbers. */
 export function Table<T, K extends string = string>({
-  columns, rows, rowKey, caption, empty = "No data", dense, striped, ruled, numbered,
+  columns, rows, rowKey, caption, empty: emptyProp, dense, striped, ruled, numbered,
   sort, defaultSort = null, onSortChange, manualSort, isSelected, maxHeight, wrapperClassName, className, ...rest
 }: TableProps<T, K>) {
+  const { labels: t, locale } = useWords();
+  const empty = emptyProp === undefined ? t.table.empty : emptyProp;
   const [inner, setInner] = useState<SortState<K> | null>(defaultSort);
   const current = sort === undefined ? inner : sort;
 
   const sorted = useMemo(
-    () => sortRows(rows, columns as readonly unknown[] as readonly TableColumn<T, string>[], manualSort ? null : current),
-    [rows, columns, current, manualSort],
+    () => sortRows(rows, columns as readonly unknown[] as readonly TableColumn<T, string>[], manualSort ? null : current, locale),
+    [rows, columns, current, manualSort, locale],
   );
 
   const toggle = (key: K) => {
@@ -112,7 +116,7 @@ export function Table<T, K extends string = string>({
         {caption != null && <caption>{caption}</caption>}
         <thead>
           <tr>
-            {numbered && <th scope="col" className="amo-table__index"><span className="amo-sr-only">Row</span>#</th>}
+            {numbered && <th scope="col" className="amo-table__index"><span className="amo-sr-only">{t.table.row}</span>#</th>}
             {columns.map((c) => {
               const canSort = c.sortable || c.sortValue !== undefined;
               const state = current?.key === c.key ? current.direction : undefined;
@@ -541,14 +545,16 @@ export interface IndexRowProps extends Omit<ComponentPropsWithRef<"li">, "title"
 }
 /** One entry: number with an accent marker, giant title, text, thumbnail, arrow. */
 export function IndexRow({
-  no, label = "ENTRY", title, text, meta, media, href, target, rel, accent, arrow, className, style, ...rest
+  no, label, title, text, meta, media, href, target, rel, accent, arrow, className, style, ...rest
 }: IndexRowProps) {
+  const { labels: t } = useWords();
+  const link = useLink();
   const external = href !== undefined && /^https?:/.test(href);
   const glyph = arrow === false ? null : arrow ?? (href === undefined ? null : <span className="amo-mirror">{external ? "↗" : "→"}</span>);
   const tokens = accent ? accentTokens(accent) : undefined;
   const inner = (
     <>
-      <span className="amo-index__no">{no != null && <>{label} {no}</>}</span>
+      <span className="amo-index__no">{no != null && <>{label === undefined ? t.indexRow.entry : label} {no}</>}</span>
       <span className="amo-index__title">{title}</span>
       <span className="amo-index__text">
         {text}
@@ -564,11 +570,9 @@ export function IndexRow({
       style={vars(style, { "--_row": tokens?.accent, "--_on-row": tokens?.onAccent })}
       {...rest}
     >
-      {href !== undefined ? (
-        <a className="amo-index__row" href={href} target={target} rel={rel ?? (external ? "noopener" : undefined)}>{inner}</a>
-      ) : (
-        <div className="amo-index__row">{inner}</div>
-      )}
+      {href !== undefined
+        ? link({ href, target, rel: rel ?? (external ? "noopener" : undefined), className: "amo-index__row", children: inner })
+        : <div className="amo-index__row">{inner}</div>}
     </li>
   );
 }

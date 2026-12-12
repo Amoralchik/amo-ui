@@ -14,7 +14,7 @@ export function Navigation() {
       />
 
       <DocBlock id="topbar" num="A / Top bar" title="Top bar"
-        intro={<>Brand, numbered links and actions. Below 760px the links fold into a menu button, and actions stay visible. Pass <code>sticky</code> to pin it. For Next or React Router links, pass <code>renderLink</code>.</>}>
+        intro={<>Brand, numbered links and actions. Below 760px the links fold into a menu button, and actions stay visible. Pass <code>sticky</code> to pin it. For Next or React Router links, set <code>renderLink</code> on <code>AmoProvider</code>.</>}>
         <Demo name="navigation/TopBarDemo" layout="block" />
         <Demo name="navigation/TopBarEnd" label="navAlign end" layout="block" />
         <ApiTable rows={[
@@ -23,7 +23,7 @@ export function Navigation() {
           { prop: "actions", type: "ReactNode", note: "Right side. Stays visible on mobile." },
           { prop: "sticky", type: "boolean", note: "Pins the bar to the top when scrolling." },
           { prop: "navAlign", type: "\"start\" | \"end\"", note: "Links next to the brand (default), or pushed right next to the actions." },
-          { prop: "renderLink", type: "(props) => ReactNode", note: "Your router's link component. Also on Breadcrumb and Pagination." },
+          { prop: "renderLink", type: "(props) => ReactNode", note: "Your router's link, for this bar only. Set it once for the whole app on AmoProvider." },
         ]} />
       </DocBlock>
 
