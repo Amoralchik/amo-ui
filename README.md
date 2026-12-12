@@ -126,6 +126,16 @@ To make your own, copy [`workspace.css`](src/styles/skins/workspace.css) and cha
 
 [`contract.json`](tokens/contract.json) lists every token a skin may set, and the Skins page of the docs explains them. Those names stay stable. Any other `--amo-*` token is private and may change in a minor version. Corners stay square in every skin.
 
+### Accents on your own surfaces
+
+Custom accents are checked against the library's own backgrounds. If your app or skin uses others, pass them, and text reaches 4.5:1 and the focus ring 3:1 on each:
+
+```tsx
+<body style={accentStyle("#7d97ff", {}, { light: ["#f6f6f4", "#ffffff"], dark: ["#0a0a0b", "#101113"] })}>
+```
+
+`accentTokens()` takes the same third argument. In a clone of this repository, `npm run contrast -- --light "#f6f6f4,#ffffff" --dark "#0a0a0b,#101113"` checks the built-in text colors and accents on them too.
+
 ### Density
 
 `data-density="compact"` on `<html>` or any subtree makes controls, tables, menus, cards and body text smaller together, so you don't pass `size` everywhere. It works with every skin.

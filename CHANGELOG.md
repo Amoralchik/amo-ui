@@ -9,11 +9,14 @@
 - **Density.** `data-density="compact"` on the page or any subtree, or `<Theme density>`, makes controls, tables, menus, cards and text smaller for dashboards. Touch screens keep 44px targets and 16px fields. The default sizes have not changed.
 - New `xs` size for `Button` and `IconButton` (28px, 24px in compact).
 - New `data-amo-hover="lift | invert | none"` and `<Theme hover>`, for the page or any subtree.
+- `accentTokens()` and `accentStyle()` take your own surfaces as a third argument, so custom accents are readable on them. `npm run contrast -- --light … --dark …` checks the built-in colors the same way.
 - New `warn` tone and `--amo-warn` for `Alert`, toasts, `Tag`, `Status`, `Dot`, `Badge`, `Avatar`, `Progress`, `ArcGauge` and `Terminal` lines.
 - **Vite apps need a setting:** Vite 8's default CSS target breaks nested themes (`<Theme inverse>`, `<Theme theme>`, terminals) in production builds. Set `build.cssTarget` as shown in the README. The docs site had the same problem and is fixed.
 - New `amo-ui/test-setup`: lets app tests open dialogs, menus and popovers in jsdom.
 - Fixed: Esc on an open menu, select, combobox or popover inside a `Dialog` or `Sheet` closed the dialog as well. Esc now closes one layer at a time.
 - Fixed: `autoFocus` inside `Dialog` and `Sheet` was ignored and focus landed on the close button. `AlertDialog` now always starts on Cancel.
+- Fixed: charts inside a nested accent (`<Theme accent>`, `data-accent`, `accentStyle()`) drew highlights in the page's accent. Inside `.amo-accent-block`, chart ink and highlights now use the text color of the block.
+- Fixed: the focus color of a custom accent was only checked on the first light background, not on the second.
 - Fixed: `SegmentedBar` percentages were hard to read on most colors (as low as 2.5:1). Each chart color now has its own text color.
 - Fixed: row numbers on selected table rows had low contrast in dark mode.
 - Fixed: charts could make the whole page scroll sideways on phones, because their hidden data table kept its full width.

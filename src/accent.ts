@@ -3,13 +3,13 @@ import type { CSSProperties } from "react";
 /* ============================================================
    Custom accents: any hex color → the full accent token set,
    with text and focus colors adjusted until they pass WCAG AA
-   on both paper levels in each theme.
+   on every surface in each theme.
    ============================================================ */
 
 type RGB = [number, number, number];
 
-const PAPER_LIGHT = ["#ffffff", "#efefec"];
-const PAPER_DARK = ["#0d0d10", "#16161a"];
+const PAPER_LIGHT: readonly string[] = ["#ffffff", "#efefec"];
+const PAPER_DARK: readonly string[] = ["#0d0d10", "#16161a"];
 const INK = "#0c0c0e";
 const WHITE = "#ffffff";
 
@@ -17,7 +17,7 @@ function parse(hex: string): RGB {
   const h = hex.replace("#", "");
   const full = h.length === 3 ? [...h].map((c) => c + c).join("") : h;
   const n = parseInt(full, 16);
-  if (full.length !== 6 || Number.isNaN(n)) throw new Error(`defineAccent: "${hex}" is not a hex color`);
+  if (full.length !== 6 || Number.isNaN(n)) throw new Error(`amo-ui: "${hex}" is not a hex color (#rgb or #rrggbb)`);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 const toHex = ([r, g, b]: RGB) => `#${[r, g, b].map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
@@ -37,7 +37,7 @@ export function contrast(a: string, b: string): number {
 }
 
 /** Move `color` toward `target` in small steps until it reaches `ratio` against every background. */
-function adjust(color: string, target: string, backgrounds: string[], ratio: number): string {
+function adjust(color: string, target: string, backgrounds: readonly string[], ratio: number): string {
   const from = parse(color), to = parse(target);
   for (let t = 0; t <= 1.0001; t += 0.02) {
     const hex = toHex(mix(from, to, t));
@@ -56,16 +56,36 @@ export interface AccentTokens {
   focus: [string, string];
 }
 
-/** Compute the accent token set for any hex color. Pure, so it works in SSR and at build time. */
-export function accentTokens(color: string, overrides: Partial<AccentTokens> = {}): AccentTokens {
+/** The backgrounds your app puts text on, as hex colors. */
+export interface AccentSurfaces {
+  /** Default: the library's two light papers. */
+  light?: readonly string[];
+  /** Default: the library's two dark papers. */
+  dark?: readonly string[];
+}
+
+/**
+ * Compute the accent token set for any hex color. Pure, so it works in SSR and at build time.
+ * Text is at least 4.5:1 and the focus ring 3:1 on every surface. With your own backgrounds
+ * (or a skin), pass them:
+ *
+ * ```ts
+ * accentTokens("#7d97ff", {}, { light: ["#f6f6f4", "#ffffff"], dark: ["#0a0a0b", "#101113"] });
+ * ```
+ */
+export function accentTokens(
+  color: string,
+  overrides: Partial<AccentTokens> = {},
+  { light = PAPER_LIGHT, dark = PAPER_DARK }: AccentSurfaces = {},
+): AccentTokens {
   const accent = toHex(parse(color));
   const onAccent = contrast(INK, accent) >= contrast(WHITE, accent) ? INK : WHITE;
   const deep = toHex(mix(parse(accent), parse(INK), 0.14));
-  const textLight = adjust(accent, INK, PAPER_LIGHT, 4.5);
-  const textDark = adjust(accent, WHITE, PAPER_DARK, 4.5);
+  const textLight = adjust(accent, INK, light, 4.5);
+  const textDark = adjust(accent, WHITE, dark, 4.5);
   // Focus ring: 3:1 is the non-text minimum; keep ink in light mode when the accent is pale.
-  const focusLight = contrast(accent, PAPER_LIGHT[0]!) >= 3 ? accent : INK;
-  const focusDark = adjust(accent, WHITE, PAPER_DARK, 3);
+  const focusLight = light.every((bg) => contrast(accent, bg) >= 3) ? accent : INK;
+  const focusDark = adjust(accent, WHITE, dark, 3);
   return { accent, deep, onAccent, text: [textLight, textDark], focus: [focusLight, focusDark], ...overrides };
 }
 
@@ -76,9 +96,11 @@ export function accentTokens(color: string, overrides: Partial<AccentTokens> = {
  * ```tsx
  * <body style={accentStyle("#ff2f8e")}>
  * ```
+ *
+ * `surfaces` are the backgrounds to check against, as in `accentTokens()`.
  */
-export function accentStyle(color: string, overrides?: Partial<AccentTokens>): CSSProperties {
-  const t = accentTokens(color, overrides);
+export function accentStyle(color: string, overrides?: Partial<AccentTokens>, surfaces?: AccentSurfaces): CSSProperties {
+  const t = accentTokens(color, overrides, surfaces);
   return {
     "--amo-accent": t.accent,
     "--amo-accent-deep": t.deep,

@@ -116,6 +116,10 @@ The docs import `amo-ui` through an alias to `src/index.ts` and load
   the result.
 - Hover motion goes through `--amo-hover-lift` and `--amo-hover-invert`, so
   `data-amo-hover` reaches it.
+- **A variable made from other variables is resolved where it is declared**, then
+  inherited as a finished value. If it uses an accent or surface token, declare it
+  on `[data-accent]` and the other scopes too, like the block in `chart.css`, or
+  resolve it in the rule. `tests/visual/accents.spec.ts` covers the chart ones.
 - Chart and heatmap colors live in `src/styles/components/chart.css`, not in
   `tokens.json`. Their order is checked for color-blind separation: don't
   reorder them or swap single values.
