@@ -1,0 +1,182 @@
+# AGENTS.md
+
+Notes for AI coding agents working in this repository: **AMO/UI**, a
+TypeScript React component library and its docs site. GitHub:
+`Amoralchik/amo-ui`.
+
+How it should look is in [`DESIGN.md`](DESIGN.md). Read it before you touch
+CSS, tokens or a demo.
+
+## Commands
+
+| What                                      | Command                                                      |
+| ----------------------------------------- | ------------------------------------------------------------ |
+| Docs site, the dev loop (Vite, :5318)     | `npm run dev`                                                |
+| Regenerate `tokens.css`, `dist/*.css`     | `npm run css`                                                |
+| Typecheck (library + docs)                | `npm run typecheck`                                          |
+| WCAG contrast for every theme × accent    | `npm run contrast`                                           |
+| Build the library                         | `npm run build` → `dist/` (JS, `.d.ts`, CSS)                 |
+| Build the docs                            | `npm run build:docs` → `docs-dist/`                          |
+| **Is this green?**                        | `npm run check` (typecheck → contrast → build)               |
+
+- **There is no test runner, linter, formatter or CI.** `npm run check` plus
+  looking at the docs in a browser is the whole safety net. Don't report "tests
+  pass", and don't add tooling unless asked.
+- `check` does not build the docs. Run `build:docs` too when you change `docs/`.
+- Port 5318 is strict: if it is taken, Vite fails instead of moving.
+- `npm install` runs a full build through `prepare`.
+- `dist/` and `docs-dist/` are gitignored. Never edit or commit them.
+
+## Repo shape
+
+```
+tokens/tokens.json      source of truth for design tokens
+src/styles/             tokens.css (generated), base layers, components/*.css
+src/components/*.tsx    React components, one file per group
+src/index.ts            public API: every export is listed by hand
+src/enhance.ts          second entry point: vanilla JS for pages without React
+src/utils.ts            cx, vars, space, px, RTL helpers, seededRandom
+src/position.ts         place(): floating placement, shared by all overlays
+src/accent.ts           any hex → AA-checked accent tokens
+docs/src/pages/         one page per component group
+docs/src/examples/      demos, each rendered *and* shown as source
+scripts/                css build, contrast check, .d.ts fix-up
+```
+
+The CSS is a product of its own: plain HTML can use `amo-*` classes without
+React. Components are thin typed wrappers, so looks live in CSS. Inline styles
+only pass custom properties (through `vars()`) and computed sizes or positions.
+
+The docs import `amo-ui` through an alias to `src/index.ts` and load
+`src/styles/index.css` directly, so they always show the source, not `dist/`.
+
+## Conventions that will bite you
+
+### Package
+
+- **Zero runtime dependencies.** React 19 is a peer. Ask before adding any
+  dependency; charts, dates, positioning and markdown are hand-written on
+  purpose.
+- `src/enhance.ts` imports nothing, React included. It must stay safe beside
+  hydrated components: it skips anything marked `data-amo-live`.
+- Relative imports in `src/` have **no extension**. `scripts/fix-dts.mjs` adds
+  `.js` to the emitted types.
+- TypeScript is strict, with `noUncheckedIndexedAccess`, `noUnusedLocals` and
+  `verbatimModuleSyntax`: use `import type` / `type` for types.
+
+### Tokens and CSS
+
+- **Never edit `src/styles/tokens.css`.** Edit `tokens/tokens.json`, run
+  `npm run css`, and commit both. A `[light, dark]` array compiles to
+  `light-dark()`. The dev server does not watch `tokens.json`.
+- A new stylesheet must be added to `src/styles/index.css` as
+  `@import url("./components/x.css");`. The build reads that list with a regex,
+  so a missing or differently written line ships nothing. `utilities.css` stays
+  last.
+- Some values are repeated in code and nothing checks them. Change them together:
+  - space scale ↔ `SpaceKey` in `src/utils.ts`
+  - accent presets ↔ `Accent` and `ACCENTS` in `src/components/Theme.tsx`, and
+    the accent switcher in `docs/src/App.tsx`
+  - paper and ink hexes ↔ the constants at the top of `src/accent.ts`
+  - the 900px shell breakpoint ↔ `SHELL_MOBILE_QUERY` and `shell.css`
+- Chart and heatmap colors live in `src/styles/components/chart.css`, not in
+  `tokens.json`. Their order is checked for color-blind separation: don't
+  reorder them or swap single values.
+- `npm run contrast` only reads `tokens.json`. It cannot see colors written in
+  component CSS, so check those pairs yourself, in both themes.
+- Class names: `amo-block`, `amo-block__part`, `amo-block--modifier`, and
+  `is-state` for a few states. Prefer styling real attributes
+  (`[aria-current]`, `[aria-invalid]`, `:disabled`).
+- Custom properties: `--amo-*` is a token, `--name` is a knob callers may set
+  (`--panel-pad`), `--_name` is private to the rule.
+- `d-*` (docs shell) and `p-*` (Poster page) classes never go into `src/`.
+
+### Components
+
+- Follow the pattern in `src/components/Button.tsx`: props extend
+  `ComponentPropsWithRef<"tag">`, `ref` is a normal prop (no `forwardRef`),
+  `className` goes last through `cx()`, and the remaining props are spread onto
+  the root element.
+- Stateful parts work controlled and uncontrolled (`value` / `defaultValue` /
+  `onChange`, `open` / `onOpenChange`).
+- Form controls call `useFieldProps()` so `Field` can wire id, description and
+  error.
+- Links go through `renderLink`. Never import a router.
+- Reuse `useLayer()` and `place()` for anything that floats, and native
+  `<dialog>` for modals. Don't write a second positioning or dismiss routine.
+- Doc comments on exports and props are the editor docs users see. Write them for
+  users, and mark shared internals `@internal`.
+
+### Server rendering
+
+Components must render with `renderToStaticMarkup`. Don't touch `window`,
+`document`, `matchMedia` or `localStorage` while rendering: read them in effects
+or handlers, and wrap storage in `try/catch`. Use `useId()` for ids and
+`seededRandom()` for generated patterns, never `Math.random()`, or markup won't
+match on hydration.
+
+### Right to left
+
+Every component works under `dir="rtl"`. Keep it that way:
+
+- Use logical CSS (`margin-inline-start`, `inset-inline-end`,
+  `text-align: start`). Physical sides only where the API says `left` / `right`,
+  or for symmetric glyphs.
+- Multiply horizontal translations and gradient angles by `var(--amo-dir)`, and
+  flip arrow glyphs with `amo-mirror`.
+- Read arrow keys with `inlineKey(e)`, not `e.key`.
+- Wrap signed values in `isolate()`, so "+8%" keeps its sign in front.
+- Uppercase display text uses `max(<line-height>, var(--amo-lh-min))`, so Arabic
+  headings aren't clipped.
+
+### Accessibility
+
+WCAG 2.2 AA in both themes and every accent. Use real elements first, then the
+matching ARIA pattern with its full keyboard behavior. Icon-only buttons need a
+name (`IconButton` requires `label`). Decoration is `aria-hidden`. Motion
+respects `prefers-reduced-motion`.
+
+## Adding or changing a component
+
+A component isn't done until all of these are:
+
+1. Component in the matching `src/components/*.tsx`, styles in the matching
+   `src/styles/components/*.css`.
+2. Component **and** its prop types exported from `src/index.ts`.
+3. A demo in `docs/src/examples/<page>/<Name>.tsx`: default export, imports only
+   from `amo-ui` and shared sample data. Readers copy this source, so keep it
+   clean.
+4. A `DocBlock` with `<Demo name="<page>/<Name>" />` and an `ApiTable` on its
+   page, plus an entry in that page's `toc`. A new page also goes in `PAGES` in
+   `docs/src/App.tsx`.
+5. The component table in `README.md`, and an entry in `CHANGELOG.md`.
+6. `npm run check`, then look at it in the browser: light and dark, all three
+   accents, LTR and RTL, phone width, keyboard only. The docs header has the
+   switches.
+
+For a change to tokens or shared CSS, also check `#/poster`. It puts every
+group on one page and serves as the visual regression check.
+
+## Releases
+
+Not on npm: users install the tarball attached to a GitHub release. Before 1.0,
+a minor version may change props or class names, and the changelog must say which.
+
+- Bump `version` in `package.json` and the lockfile (`npm version <x> --no-git-tag-version`).
+- Update the status line and install URL in `README.md`, the `BUILD` value in
+  `docs/src/pages/Foundations.tsx`, and the `SYSTEM V.` label in
+  `docs/src/App.tsx`.
+- Date the `CHANGELOG.md` section.
+- Run `npm run check`, then `npm pack`. The release is tagged `v<version>` with
+  `amo-ui-<version>.tgz` attached.
+
+Committing, pushing, tagging and publishing happen only when asked.
+
+## Other docs
+
+- [`ROADMAP.md`](ROADMAP.md): what is built and what is still open.
+- [`PROMPT.md`](PROMPT.md): the original brief. It explains intent, but some
+  paths, names and values are out of date. Where it disagrees with the code, the
+  code wins.
+- A few comments still name old paths (`src/css`, `scripts/build.mjs`,
+  `amo-ui.js`, `dist/amo-ui.css`). Trust the file tree.
