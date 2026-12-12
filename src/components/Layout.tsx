@@ -1,4 +1,4 @@
-import { createElement, type ComponentPropsWithRef, type CSSProperties, type ReactNode } from "react";
+import { createElement, useEffect, useState, type ComponentPropsWithRef, type CSSProperties, type ReactNode } from "react";
 import { cx, px, space, vars, type BlockTag, type Length, type Space } from "../utils";
 import { formatNumber } from "../format";
 import { useWords } from "./Provider";
@@ -48,12 +48,33 @@ export interface AutoGridProps extends BoxProps {
   gap?: Space;
   /** Separate cells with rules instead of gaps, like a spec table. "strong" draws 2px ink rules. */
   ruled?: boolean | "strong";
+  /** A fixed number of columns instead of `min`: up to 760px wide, up to 1100px, and above. A missing step takes the one before it. */
+  cols?: number | { base?: number; md?: number; lg?: number };
+  /** Children fade in one after another when the grid first appears. Never again after that, and not under reduced motion. */
+  stagger?: boolean;
 }
-/** Responsive auto-fill grid. */
-export function AutoGrid({ as = "div", min, gap, ruled, className, style, ...rest }: AutoGridProps) {
+/** Longest entrance: eight steps of 40ms and the fade itself, with room to spare. */
+const STAGGER_MS = 1000;
+
+/** Responsive grid: as many columns as fit, or a fixed number per screen size. */
+export function AutoGrid({ as = "div", min, gap, ruled, cols, stagger, className, style, ...rest }: AutoGridProps) {
+  // Children that come later (a refetch, a new row) must not animate, so the class goes away.
+  const [entering, setEntering] = useState(true);
+  useEffect(() => {
+    if (!stagger) return;
+    const timer = setTimeout(() => setEntering(false), STAGGER_MS);
+    return () => clearTimeout(timer);
+  }, [stagger]);
+  const { base = 1, md = base, lg = md } = typeof cols === "number" ? { base: cols } : cols ?? {};
   return createElement(as, {
-    className: cx(ruled ? "amo-rule-grid" : "amo-auto-grid", ruled === "strong" && "amo-rule-grid--strong", className),
-    style: vars(style, { "--min": px(min), "--gap": ruled ? undefined : space(gap) }),
+    className: cx(
+      ruled ? "amo-rule-grid" : "amo-auto-grid", ruled === "strong" && "amo-rule-grid--strong",
+      cols !== undefined && "amo-grid-cols", stagger && entering && "amo-stagger", className,
+    ),
+    style: vars(style, {
+      "--min": px(min), "--gap": ruled ? undefined : space(gap),
+      ...(cols !== undefined && { "--cols-base": base, "--cols-md": md, "--cols-lg": lg }),
+    }),
     ...rest,
   });
 }

@@ -25,19 +25,21 @@
 .amo-rule-grid > .amo-card { border-color: transparent; }
 
 a.amo-card,
+a.amo-stat,
 .amo-card--interactive {
   cursor: pointer;
   transition: transform var(--amo-motion-fast) var(--amo-motion-ease), box-shadow var(--amo-motion-fast) var(--amo-motion-ease);
 }
 a.amo-card:hover,
+a.amo-stat:hover,
 .amo-card--interactive:hover {
   transform: translate(calc(var(--amo-hover-lift) * -1), calc(var(--amo-hover-lift) * -1));
   box-shadow:
     var(--amo-hover-lift) var(--amo-hover-lift) 0 var(--amo-line-strong),
     0 0 0 calc(var(--amo-hover-invert) * 1px) var(--amo-line-strong);
 }
-a.amo-card:active { transform: none; box-shadow: none; }
-a.amo-card:focus-visible { outline-offset: 3px; }
+a:is(.amo-card, .amo-stat):active { transform: none; box-shadow: none; }
+a:is(.amo-card, .amo-stat):focus-visible { outline-offset: 3px; }
 
 .amo-card__media {
   position: relative;
@@ -224,7 +226,9 @@ a.amo-card:hover .amo-card__corner { background: var(--amo-ink); color: var(--am
 /* ============================================================
    Stat — big number, mono caption, optional delta.
    ============================================================ */
-.amo-stat { display: grid; align-content: start; gap: 6px; padding: var(--stat-pad, calc(var(--amo-box-pad) - 4px) calc(var(--amo-box-pad) - 2px)); min-width: 0; }
+.amo-stat { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 6px; padding: var(--stat-pad, calc(var(--amo-box-pad) - 4px) calc(var(--amo-box-pad) - 2px)); min-width: 0; }
+a.amo-stat { border: var(--amo-border-hair) solid var(--amo-line); background: var(--amo-surface, var(--amo-paper)); color: var(--amo-ink); text-decoration: none; }
+.amo-rule-grid > a.amo-stat { border: 0; }
 .amo-stat__label {
   order: -1;
   font-family: var(--amo-font-mono);
@@ -236,11 +240,13 @@ a.amo-card:hover .amo-card__corner { background: var(--amo-ink); color: var(--am
 .amo-stat--label-below .amo-stat__label { order: 0; }
 .amo-stat__value {
   display: flex;
+  flex-wrap: wrap; /* a long value stays in its tile */
   align-items: baseline;
-  gap: 6px;
+  gap: 0 6px;
   margin: 0;
+  overflow-wrap: anywhere;
   font-family: var(--amo-font-display);
-  font-size: var(--stat-size, clamp(36px, 2.6vw + 18px, 60px));
+  font-size: var(--stat-size, var(--amo-box-stat));
   font-weight: 900;
   line-height: max(0.9, var(--amo-lh-min));
   letter-spacing: -0.035em;
@@ -268,8 +274,37 @@ a.amo-card:hover .amo-card__corner { background: var(--amo-ink); color: var(--am
 .amo-stat__delta--down { color: var(--amo-fault); }
 .amo-stat__delta--up::before { content: "▲"; font-size: 0.8em; }
 .amo-stat__delta--down::before { content: "▼"; font-size: 0.8em; }
-.amo-stat--lg { --stat-size: clamp(56px, 5vw + 20px, 104px); }
-.amo-stat--sm { --stat-size: 28px; }
+.amo-stat--lg { --stat-size: var(--amo-box-stat-lg); }
+.amo-stat--sm { --stat-size: var(--amo-box-stat-sm); }
+
+/* Two or more to a row on a phone: five digits still fit on one line. */
+@media (max-width: 760px) { .amo-grid-cols > .amo-stat { --stat-size: min(28px, var(--amo-box-stat)); } }
+.amo-stat__note { margin: 0; font-size: var(--amo-fs-sm); line-height: 1.4; color: var(--amo-ink-2); }
+/* Current and previous period */
+.amo-stat__pair { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 20px; min-width: 0; }
+.amo-stat__side { display: grid; gap: 6px; min-width: 0; }
+/* Room for "1,284", so the pair wraps at the same width with and without data. */
+.amo-stat__side:first-child { min-width: min(100%, calc(var(--stat-size, var(--amo-box-stat)) * 2.7)); }
+.amo-stat__before {
+  margin: 0;
+  font-family: var(--amo-font-display);
+  font-size: calc(var(--stat-size, var(--amo-box-stat)) * 0.5);
+  font-weight: 700;
+  line-height: max(1, var(--amo-lh-min));
+  letter-spacing: -0.02em;
+  font-variation-settings: "wdth" 90;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  color: var(--amo-ink-2);
+}
+.amo-stat__caption {
+  font-family: var(--amo-font-mono);
+  font-size: var(--amo-fs-micro);
+  letter-spacing: 0.04em;
+  color: var(--amo-ink-3);
+}
+/* Loading: a hidden digit keeps the line exactly as tall as the real one. */
+.amo-stat .amo-stat__blank { height: auto; max-width: 100%; color: transparent; user-select: none; }
 
 /* ============================================================
    Terminal — always dark, mono, prompt in the accent.

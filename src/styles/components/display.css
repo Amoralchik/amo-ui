@@ -178,6 +178,7 @@
   text-align: center;
 }
 .amo-empty--framed { border: var(--amo-border-hair) dashed var(--amo-ink-3); }
+.amo-empty--fault { border-color: var(--amo-fault); }
 .amo-empty--sm { gap: 6px; padding: 28px 16px; }
 .amo-empty__icon {
   display: grid;
@@ -189,6 +190,7 @@
   font-family: var(--amo-font-mono);
   font-size: 24px;
 }
+.amo-empty--fault .amo-empty__icon { border-color: currentColor; color: var(--amo-fault); }
 .amo-empty--sm .amo-empty__icon { width: 40px; height: 40px; font-size: 18px; margin-bottom: 2px; }
 .amo-empty__label {
   font-family: var(--amo-font-mono);

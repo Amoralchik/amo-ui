@@ -172,7 +172,7 @@ export function Panel({ title, meta, head = "default", footer, quiet, frame, flu
 /* ============================================================
    Stat
    ============================================================ */
-export interface StatProps extends ComponentPropsWithRef<"div"> {
+interface StatOwnProps {
   label: ReactNode;
   value: ReactNode;
   /** Small mono unit after the value: "MS", "TB/S", "%". */
@@ -188,28 +188,82 @@ export interface StatProps extends ComponentPropsWithRef<"div"> {
   spark?: readonly (number | null)[];
   /** Accessible summary of the sparkline: "Last 14 days, rising". */
   sparkLabel?: string;
+  /** A plain line under the number: "3 in voice now". */
+  note?: ReactNode;
+  /** The previous period, smaller, beside the current one. Each has its own caption. */
+  compare?: StatCompare;
+  /**
+   * No data yet: a placeholder as tall as the value. `delta`, `note`, `compare` and `spark` keep their
+   * lines too if you pass the prop, even as undefined, so nothing moves when the data lands. Pass null for no line.
+   */
+  loading?: boolean;
   /** "brackets" draws a box with corner brackets around it. Leave it off inside <AutoGrid ruled>. */
   frame?: Frame;
 }
-/** Big number with a mono caption. Put several in <AutoGrid ruled>. */
-export function Stat({ label, value, unit, delta, trend = "flat", size = "md", labelBelow, spark, sparkLabel, frame, className, ...rest }: StatProps) {
+export interface StatCompare {
+  value: ReactNode;
+  /** Caption of the previous number: "Last week". */
+  label: ReactNode;
+  /** Caption of the current number: "This week". */
+  currentLabel?: ReactNode;
+}
+type StatAsDiv = StatOwnProps & Omit<ComponentPropsWithRef<"div">, keyof StatOwnProps> & { href?: undefined };
+type StatAsLink = StatOwnProps & Omit<ComponentPropsWithRef<"a">, keyof StatOwnProps> & { href: string };
+export type StatProps = StatAsDiv | StatAsLink;
+
+/** Placeholder text: the "0" gives it the exact line height of what it stands for. */
+const blank = (width: string) => <span className="amo-skeleton amo-stat__blank" style={{ width }} aria-hidden="true">0</span>;
+
+/** Big number with a mono caption. With `href` the whole tile is a link. Put several in <AutoGrid ruled>. */
+export function Stat(props: StatProps) {
+  const {
+    label, value, unit, delta, trend = "flat", size = "md", labelBelow, spark, sparkLabel, note, compare, loading, frame,
+    className, children, ...rest
+  } = props;
   const { labels: t } = useWords();
-  return (
-    <div className={cx("amo-stat", size !== "md" && `amo-stat--${size}`, labelBelow && "amo-stat--label-below", frameClass(frame), className)} {...rest}>
-      <p className="amo-stat__value">
-        {isolate(value)}
-        {unit != null && <span className="amo-stat__unit">{unit}</span>}
-      </p>
+  const link = useLink();
+  const waits = (key: "delta" | "note" | "spark") => loading && key in props && props[key] !== null;
+  const number = (
+    <p className="amo-stat__value">
+      {loading ? <><span className="amo-sr-only">{t.stat.loading}</span>{blank("3.2ch")}</> : isolate(value)}
+      {unit != null && <span className="amo-stat__unit">{unit}</span>}
+    </p>
+  );
+  const inner = (
+    <>
+      {compare ? (
+        <div className="amo-stat__pair">
+          <div className="amo-stat__side">
+            {number}
+            {compare.currentLabel != null && <span className="amo-stat__caption">{compare.currentLabel}</span>}
+          </div>
+          <div className="amo-stat__side amo-stat__side--before">
+            <p className="amo-stat__before">{loading ? blank("4ch") : isolate(compare.value)}</p>
+            <span className="amo-stat__caption">{compare.label}</span>
+          </div>
+        </div>
+      ) : number}
       <span className="amo-stat__label">{label}</span>
-      {delta != null && (
+      {waits("delta") ? <span className="amo-stat__delta">{blank("12ch")}</span> : delta != null && (
         <span className={cx("amo-stat__delta", trend !== "flat" && `amo-stat__delta--${trend}`)}>
           {trend !== "flat" && <span className="amo-sr-only">{trend === "up" ? t.stat.up : t.stat.down}: </span>}
           {isolate(delta)}
         </span>
       )}
-      {spark && spark.length > 1 && <Sparkline className="amo-stat__spark" values={spark} label={sparkLabel} height={28} />}
-    </div>
+      {waits("note") ? <p className="amo-stat__note">{blank("14ch")}</p> : note != null && <p className="amo-stat__note">{note}</p>}
+      {waits("spark")
+        ? <span className="amo-stat__spark amo-skeleton" style={{ height: 28 }} aria-hidden="true" />
+        : spark && spark.length > 1 && <Sparkline className="amo-stat__spark" values={spark} label={sparkLabel} height={28} />}
+      {children}
+    </>
   );
+  const cls = cx("amo-stat", size !== "md" && `amo-stat--${size}`, labelBelow && "amo-stat--label-below", frameClass(frame), className);
+  const busy = loading || undefined;
+  if (rest.href !== undefined) {
+    const a = rest as Omit<StatAsLink, keyof StatOwnProps>;
+    return link({ ...a, "aria-busy": busy, rel: a.rel ?? (a.target === "_blank" ? "noopener noreferrer" : undefined), className: cls ?? "", children: inner });
+  }
+  return <div aria-busy={busy} {...(rest as Omit<StatAsDiv, keyof StatOwnProps>)} className={cls}>{inner}</div>;
 }
 
 /* ============================================================

@@ -8,7 +8,7 @@ import {
   Accordion, Alert, AlertDialog, AmoProvider, AppShell, ArcGauge, AspectRatio, Attachment, AttachmentList, AutoGrid, Avatar, AvatarGroup,
   Badge, BarChart, BarList, Barcode, Block, Breadcrumb, Bubble, Button, ButtonGroup, Calendar, Card, Carousel, ChartLegend, Checkbox,
   Checker, CircleIcon, Cluster, CodeBlock, Collapsible, Combobox, CommandPalette, Composer, Container, ContextMenu, CornerMeta, DataTable,
-  DatePicker, Dialog, Divider, DonutChart, Dot, Dots, Drawer, DropdownMenu, Empty, Field, Fieldset, Grid, GridPaper, GridSpan, Hatch,
+  DatePicker, Dialog, Divider, DonutChart, Dot, Dots, Drawer, DropdownMenu, Empty, DataState, Field, Fieldset, Grid, GridPaper, GridSpan, Hatch,
   Heading, Heatmap, Histogram, Hl, HoverCard, IconButton, IndexList, IndexRow, Input, InputAddon, InputGroup, InputOTP, Item, ItemGroup,
   Kbd, KeyValue, LineChart, Link, Mark, Marquee, Menubar, Message, MessageScroller, MessageText, Meta, NavigationMenu, PageHeader, Pagination,
   Panel, Popover, Progress, QuarterMark, Questionnaire, Radio, RailLayout, Range, RangePicker, ResizableGroup, ResizablePanel, ScrollArea,
@@ -93,7 +93,7 @@ const Primitives = () => (
 const Containers = () => (
   <>
     <Card title="Картка" href="/a" corner /><SpecCard code="ЖЖ-9" /><Panel title="Панель">а</Panel>
-    <Stat label="Учасники" value="12" delta="+8%" trend="up" spark={[1, 2]} sparkLabel="Зростає" /><Stat label="Канали" value="3" delta="−1" trend="down" />
+    <Stat label="Учасники" value="12" delta="+8%" trend="up" spark={[1, 2]} sparkLabel="Зростає" /><Stat label="Канали" value="3" delta="−1" trend="down" /><Stat label="Голос" value="" loading />
     <Terminal title="Журнал" lines={[{ text: <>а <TerminalGlyph /> <TerminalComment># б</TerminalComment></> }]} />
     <CodeBlock code="а = 1" /><Barcode value="Ж" />
   </>
@@ -118,7 +118,7 @@ const Feedback = () => (
 const Display = () => (
   <>
     <Accordion items={[{ id: "1", title: "Питання", content: "Відповідь" }]} /><Collapsible summary="Більше">Вміст</Collapsible><Avatar name="Ярина" />
-    <AvatarGroup max={1} label="Усі"><Avatar name="Ярина" /><Avatar name="Юрій" /></AvatarGroup><Badge>3</Badge><Skeleton /><Empty title="Порожньо" />
+    <AvatarGroup max={1} label="Усі"><Avatar name="Ярина" /><Avatar name="Юрій" /></AvatarGroup><Badge>3</Badge><Skeleton /><Empty title="Порожньо" /><DataState status="pending">а</DataState><DataState status="error" onRetry={nothing}>а</DataState>
     <ItemGroup><Item title="Рядок" href="/a" /></ItemGroup><AspectRatio ratio={1}>а</AspectRatio><ScrollArea label="Список">а</ScrollArea>
     <Toggle>Жирний</Toggle><ToggleGroup label="Стиль" type="single" items={OPTIONS} />
     <Marquee>Рядок</Marquee><Topo /><Ground /><CircleIcon>→</CircleIcon><ArcGauge label="Обсяг" value={5} /><CornerMeta>а</CornerMeta>

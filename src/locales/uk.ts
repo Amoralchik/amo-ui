@@ -35,6 +35,7 @@ export const uk: AmoLabels = {
   },
   composer: { send: "Надіслати", stop: "Зупинити", attach: "Додати файли" },
   contextMenu: { label: "Контекстне меню" },
+  dataState: { loading: "Завантаження", error: "Не вдалося завантажити", retry: "Спробувати ще раз" },
   dataTable: {
     search: (label) => `Пошук: ${label}`, searchPlaceholder: "Пошук",
     empty: "Тут поки нічого немає", noMatch: "Немає відповідних рядків", clearFilters: "Очистити фільтри", reset: "Скинути",
@@ -73,7 +74,7 @@ export const uk: AmoLabels = {
   sheet: { label: "Панель" },
   shell: { navigation: "Навігація", toggleSidebar: "Згорнути або розгорнути бічну панель" },
   spinner: { label: "Завантаження" },
-  stat: { up: "Зростання", down: "Спад" },
+  stat: { loading: "Завантаження", up: "Зростання", down: "Спад" },
   table: { empty: "Немає даних", row: "Рядок" },
   toast: { region: "Сповіщення", dismiss: "Закрити сповіщення" },
   trace: { pending: "очікує", running: "виконується", done: "готово", failed: "помилка" },

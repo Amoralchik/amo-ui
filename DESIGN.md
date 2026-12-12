@@ -367,7 +367,8 @@ filled with the accent instead.
   when it is a link.
 - **SpecCard:** the signature. Huge product code, key/value specs, barcode.
 - **Panel:** ink frame with a 36px mono header bar.
-- **Stat:** mono label, then a 36–60px tabular number, then a delta with ▲ or ▼.
+- **Stat:** mono label, then a 36–60px tabular number (26–36px in compact), then a delta
+  with ▲ or ▼. While loading, hatched blocks hold every line at its final height.
 - **Terminal:** always dark, accent prompt and cursor.
 
 ### Navigation

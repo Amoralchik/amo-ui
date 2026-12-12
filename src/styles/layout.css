@@ -49,6 +49,24 @@
 /* Strong: 2px ink rules, for feature grids and catalogues. */
 .amo-rule-grid--strong { --_rule: var(--amo-border-rule); --_rule-color: var(--amo-line-strong); }
 
+/* A fixed number of columns per screen size, on either grid. */
+.amo-grid-cols { grid-template-columns: repeat(var(--cols-lg), minmax(0, 1fr)); }
+@media (max-width: 1100px) { .amo-grid-cols { grid-template-columns: repeat(var(--cols-md), minmax(0, 1fr)); } }
+@media (max-width: 760px) { .amo-grid-cols { grid-template-columns: repeat(var(--cols-base), minmax(0, 1fr)); } }
+
+/* Entrance: children fade in and rise, 40ms apart, the ninth and later with the eighth. */
+@media (prefers-reduced-motion: no-preference) {
+  .amo-stagger > * { animation: amo-rise var(--amo-motion-slow) var(--amo-motion-ease) backwards; animation-delay: 280ms; }
+  .amo-stagger > :nth-child(1) { animation-delay: 0ms; }
+  .amo-stagger > :nth-child(2) { animation-delay: 40ms; }
+  .amo-stagger > :nth-child(3) { animation-delay: 80ms; }
+  .amo-stagger > :nth-child(4) { animation-delay: 120ms; }
+  .amo-stagger > :nth-child(5) { animation-delay: 160ms; }
+  .amo-stagger > :nth-child(6) { animation-delay: 200ms; }
+  .amo-stagger > :nth-child(7) { animation-delay: 240ms; }
+}
+@keyframes amo-rise { from { opacity: 0; translate: 0 6px; } }
+
 /* ---- flow ---- */
 .amo-stack { display: flex; flex-direction: column; gap: var(--gap, var(--amo-space-4)); }
 .amo-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap, var(--amo-space-3)); }
