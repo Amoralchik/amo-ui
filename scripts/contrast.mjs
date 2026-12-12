@@ -40,6 +40,8 @@ for (const mode of ["light", "dark"]) {
   check(`${mode}: fault on paper-2`, c.fault, c["paper-2"], 4.5);
   check(`${mode}: ok on paper`, c.ok, c.paper, 4.5);
   check(`${mode}: ok on paper-2`, c.ok, c["paper-2"], 4.5);
+  check(`${mode}: on-status on fault`, c["on-status"], c.fault, 4.5);
+  check(`${mode}: on-status on ok`, c["on-status"], c.ok, 4.5);
 
   for (const [name, a] of Object.entries(t.accent)) {
     if (name.startsWith("$")) continue;

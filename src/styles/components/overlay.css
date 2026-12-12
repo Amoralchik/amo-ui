@@ -71,7 +71,7 @@
 .amo-menu__item:focus-visible { box-shadow: inset 0 0 0 2px var(--amo-ink); }
 .amo-menu__item[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
 .amo-menu__item--danger { color: var(--amo-fault); }
-.amo-menu__item--danger:is(:hover, :focus):not([aria-disabled="true"]) { background: var(--amo-fault); color: #fff; }
+.amo-menu__item--danger:is(:hover, :focus):not([aria-disabled="true"]) { background: var(--amo-fault); color: var(--amo-on-status); }
 .amo-menu__check,
 .amo-menu__icon { display: inline-flex; justify-content: center; width: 16px; flex: none; font-family: var(--amo-font-mono); }
 .amo-menu__text { flex: 1; min-width: 0; }

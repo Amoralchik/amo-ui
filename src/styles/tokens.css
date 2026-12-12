@@ -16,6 +16,7 @@
   --amo-line-strong: light-dark(#0c0c0e, #f0f0ea);
   --amo-fault: light-dark(#c4281c, #ff6b5e);
   --amo-ok: light-dark(#1f7a3a, #5fd38a);
+  --amo-on-status: light-dark(#ffffff, #0c0c0e);
   --amo-code-bg: light-dark(rgba(12,12,14,.07), rgba(240,240,234,.1));
   --amo-scrim: light-dark(rgba(255,255,255,.92), rgba(13,13,16,.88));
   /* accent: acid (default) */

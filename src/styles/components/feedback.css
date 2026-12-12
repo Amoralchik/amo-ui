@@ -239,8 +239,8 @@
   text-transform: uppercase;
   color: var(--amo-ink-2);
 }
-.amo-dialog--fault .amo-dialog__head { background: var(--amo-fault); color: #fff; border-bottom-color: var(--amo-fault); }
-.amo-dialog--fault .amo-dialog__head .amo-icon-btn { color: #fff; border-color: #fff; }
+.amo-dialog--fault .amo-dialog__head { background: var(--amo-fault); color: var(--amo-on-status); border-bottom-color: var(--amo-fault); }
+.amo-dialog--fault .amo-dialog__head .amo-icon-btn { color: var(--amo-on-status); border-color: var(--amo-on-status); }
 .amo-dialog--accent .amo-dialog__head { background: var(--amo-accent); color: var(--amo-on-accent); }
 .amo-dialog--accent .amo-dialog__head .amo-icon-btn { color: var(--amo-on-accent); border-color: var(--amo-on-accent); }
 .amo-dialog__body { display: grid; gap: 12px; padding: 22px 22px 8px; overflow-y: auto; }

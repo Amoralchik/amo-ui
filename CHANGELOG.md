@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: in dark mode, fault dialog headers and highlighted danger menu items had white text on light red (2.8:1). They now use dark text.
+- New token `--amo-on-status`: text on a solid `--amo-fault` or `--amo-ok` fill. `npm run contrast` checks it.
+
 ## 0.1.0 — 2026-12-12
 
 First release. The notes below follow the order it was built in, newest first.
