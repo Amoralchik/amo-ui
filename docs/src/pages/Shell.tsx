@@ -29,13 +29,16 @@ export function Shell() {
       </DocBlock>
 
       <DocBlock id="page-header" num="B / Page header" title="Page header"
-        intro={<>The title row of a dashboard page: a quiet heading, not a poster. The shell's header stays the banner landmark; this is just a heading block.</>}>
+        intro={<>The title row of a dashboard page: a quiet heading, not a poster. <code>variant="display"</code> is the loud one, for a page that opens with a statement. The shell's header stays the banner landmark; this is just a heading block.</>}>
         <Demo name="shell/PageHeaderDemo" layout="block" />
+        <Demo name="shell/PageHeaderDisplay" label='variant="display"' layout="block" />
         <ApiTable rows={[
           { prop: "title / description / icon", type: "ReactNode", note: "h1 by default; level={2} inside a section." },
           { prop: "eyebrow / actions / meta", type: "ReactNode", note: "Breadcrumb above, buttons right, filters and status below." },
           { prop: "documentTitle", type: "string", note: "Sets document.title while mounted." },
-          { prop: "ruled", type: "boolean", note: "Hairline under it. Default true." },
+          { prop: "ruled", type: "boolean", note: "Hairline under it. On by default, except for display." },
+          { prop: "variant", type: '"tool" | "display"', note: "display: a poster-sized title over an accent bar." },
+          { prop: "bar / art", type: "boolean / ReactNode", note: "Display only. The accent bar, and a faint image or pattern behind the header." },
         ]} />
       </DocBlock>
 

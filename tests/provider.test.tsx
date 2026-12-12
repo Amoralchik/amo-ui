@@ -12,9 +12,9 @@ import {
   Heading, Heatmap, Histogram, Hl, HoverCard, IconButton, IndexList, IndexRow, Input, InputAddon, InputGroup, InputOTP, Item, ItemGroup,
   Kbd, KeyValue, LineChart, Link, Mark, Marquee, Menubar, Message, MessageScroller, MessageText, Meta, NavigationMenu, PageHeader, Pagination,
   Panel, Popover, Progress, QuarterMark, Questionnaire, Radio, RailLayout, Range, RangePicker, ResizableGroup, ResizablePanel, ScrollArea,
-  Section, SectionHead, Segmented, SegmentedBar, Select, SelectMenu, Sheet, Sidebar, SidebarTrigger, SiteFooter, Skeleton, Sparkline,
+  Section, SectionHead, SectionTitle, Segmented, SegmentedBar, Select, SelectMenu, Sheet, Sidebar, SidebarTrigger, SiteFooter, Skeleton, Sparkline,
   SpecCard, Spinner, SpinnerText, Split, Stack, Stat, Status, Steps, Stripes, Suggestions, Surface, Switch, Table, Tabs, Tag, Terminal,
-  TerminalComment, TerminalGlyph, Text, Textarea, Theme, ThemeProvider, ToastProvider, Toggle, ToggleGroup, Tooltip, TopBar, Topo, Trace, Truncate, VerticalText,
+  TerminalComment, TerminalGlyph, Text, Textarea, Theme, ThemeProvider, ToastProvider, Toggle, ToggleGroup, Tooltip, TopBar, Topo, Ground, Trace, Truncate, VerticalText,
   en, useAmo, useToast, type AmoLabels, type RenderLink,
 } from "amo-ui";
 import { ru } from "amo-ui/locales/ru";
@@ -74,7 +74,7 @@ function Toasts() {
 }
 
 const Layout = () => (
-  <ThemeProvider storageKey={null}><Theme><Container><Section><SectionHead title="Розділ" /><Grid><GridSpan>а</GridSpan></Grid><AutoGrid>б</AutoGrid><Stack>в</Stack><Cluster>г</Cluster>
+  <ThemeProvider storageKey={null}><Theme><Container><Section><SectionHead title="Розділ" /><SectionTitle title="Блок" count={12} /><Grid><GridSpan>а</GridSpan></Grid><AutoGrid>б</AutoGrid><Stack>в</Stack><Cluster>г</Cluster>
     <Split><i>д</i><i>е</i></Split><RailLayout rail="є">ж</RailLayout><Surface>з</Surface><VerticalText>и</VerticalText></Section></Container>
     <Text>і</Text><Heading>Заголовок</Heading><Hl>ї</Hl><Mark>й</Mark>
     <Checker /><Stripes /><Hatch /><Dots /><GridPaper /><QuarterMark /><Block /></Theme></ThemeProvider>
@@ -105,7 +105,7 @@ const Navigation = () => (
     <SiteFooter wordmark="РЕМ" items={["Підвал"]} ticker="РЕМ" />
     <NavigationMenu items={[{ label: "Ще", links: [{ href: "/b", label: "Сторінка" }] }]} />
     <Menubar menus={[{ label: "Файл", items: [{ label: "Новий" }] }]} />
-    <PageHeader title="Учасники" /><ResizableGroup><ResizablePanel>а</ResizablePanel><ResizablePanel>б</ResizablePanel></ResizableGroup>
+    <PageHeader title="Учасники" /><PageHeader variant="display" title="Пульс" /><ResizableGroup><ResizablePanel>а</ResizablePanel><ResizablePanel>б</ResizablePanel></ResizableGroup>
   </>
 );
 const Feedback = () => (
@@ -121,7 +121,7 @@ const Display = () => (
     <AvatarGroup max={1} label="Усі"><Avatar name="Ярина" /><Avatar name="Юрій" /></AvatarGroup><Badge>3</Badge><Skeleton /><Empty title="Порожньо" />
     <ItemGroup><Item title="Рядок" href="/a" /></ItemGroup><AspectRatio ratio={1}>а</AspectRatio><ScrollArea label="Список">а</ScrollArea>
     <Toggle>Жирний</Toggle><ToggleGroup label="Стиль" type="single" items={OPTIONS} />
-    <Marquee>Рядок</Marquee><Topo /><CircleIcon>→</CircleIcon><ArcGauge label="Обсяг" value={5} /><CornerMeta>а</CornerMeta>
+    <Marquee>Рядок</Marquee><Topo /><Ground /><CircleIcon>→</CircleIcon><ArcGauge label="Обсяг" value={5} /><CornerMeta>а</CornerMeta>
     <IndexList><IndexRow no="1" title="Запис" /></IndexList><Table columns={COLUMNS} rows={[]} numbered />
     <Carousel label="Плакати" autoplay={5000}><i>а</i><i>б</i></Carousel>
   </>

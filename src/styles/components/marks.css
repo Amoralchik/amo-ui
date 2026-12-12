@@ -1,0 +1,104 @@
+/* ============================================================
+   marks.css: corner brackets, section title, page ground.
+   Last of the components: .amo-brackets restyles their frames.
+   ============================================================ */
+
+/* ============================================================
+   Corner brackets. One pseudo-element just off the frame, so the
+   box needs no extra markup and must not hide its own overflow.
+     .amo-brackets        on any box
+     .amo-brackets-none   off, where a skin turns them on
+   A skin turns them on for every frame with --amo-bracket-size.
+   Knobs: --bracket-size, --bracket-color.
+   ============================================================ */
+.amo-brackets,
+.amo-panel,
+.amo-table-wrap,
+.amo-empty--framed { position: relative; }
+.amo-brackets { border: var(--amo-border-hair) solid var(--amo-line); }
+.amo-stat.amo-brackets { background: var(--amo-surface, var(--amo-paper)); }
+.amo-panel.amo-brackets > .amo-panel__head { border-bottom-color: var(--amo-line); }
+
+:is(.amo-brackets, .amo-panel, .amo-card, .amo-table-wrap, .amo-empty--framed)::before {
+  --_arm: var(--amo-bracket-size, 0px);
+  --_w: var(--amo-border-rule);
+  content: "";
+  position: absolute;
+  /* counted from inside the 1px border: that, a 3px gap, then the stroke */
+  inset: var(--_off, calc((var(--amo-border-hair) + 3px + var(--_w)) * -1));
+  pointer-events: none;
+  color: var(--bracket-color, var(--amo-ink));
+  background-image:
+    linear-gradient(currentColor 0 0), linear-gradient(currentColor 0 0), linear-gradient(currentColor 0 0), linear-gradient(currentColor 0 0),
+    linear-gradient(currentColor 0 0), linear-gradient(currentColor 0 0), linear-gradient(currentColor 0 0), linear-gradient(currentColor 0 0);
+  background-repeat: no-repeat;
+  background-position: 0 0, 0 0, 100% 0, 100% 0, 0 100%, 0 100%, 100% 100%, 100% 100%;
+  background-size: var(--_arm) min(var(--_arm), var(--_w)), min(var(--_arm), var(--_w)) var(--_arm);
+  transition: color var(--amo-motion-fast) linear;
+}
+.amo-brackets::before { --_arm: var(--bracket-size, 14px); }
+.amo-brackets-none::before { content: none; }
+/* Ink inside these is made for their own fill and may vanish on the page: draw inside.
+   A skin leaves them alone, they stand out already. */
+.amo-brackets:is(.amo-accent-block, .amo-inverse, [data-theme])::before { --_off: 5px; z-index: 1; }
+:is(.amo-panel, .amo-card, .amo-table-wrap, .amo-empty--framed):is(.amo-accent-block, .amo-inverse, [data-theme]):not(.amo-brackets)::before { content: none; }
+:is(a, button, .amo-card--interactive):is(.amo-brackets, .amo-card):hover::before { color: var(--bracket-color, var(--amo-accent)); }
+:is(a, button, .amo-card--interactive):is(.amo-accent-block):hover::before { color: var(--bracket-color, var(--amo-ink)); }
+
+/* A skin marks the outer frame only, and nothing that would be cut off. */
+.amo-panel__body, .amo-panel__foot, .amo-card__body, .amo-card__media, .amo-card__footer,
+.amo-table-scroll, .amo-empty__actions, .amo-rule-grid, .amo-carousel__track { --amo-bracket-size: 0px; }
+
+/* ============================================================
+   Section title: hatch mark, title, count
+   ============================================================ */
+.amo-section-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.amo-section-title__mark {
+  flex: none;
+  width: 20px;
+  height: 14px;
+  margin-inline: 2px;
+  background: repeating-linear-gradient(90deg, var(--mark-color, var(--amo-ink)) 0 4px, transparent 4px 8px);
+  transform: skewX(calc(-24deg * var(--amo-dir)));
+}
+.amo-section-title__text {
+  min-width: 0;
+  margin: 0;
+  color: var(--amo-ink);
+  font-family: var(--amo-font-display);
+  font-size: var(--title-size, clamp(18px, 0.4vw + 15px, 22px));
+  font-weight: var(--amo-heading-weight, 800);
+  font-style: var(--amo-heading-style, inherit);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  word-spacing: 0.06em;
+  font-variation-settings: "wdth" var(--amo-heading-width, var(--amo-wdth-condensed));
+  text-transform: var(--amo-heading-transform, uppercase);
+  overflow-wrap: break-word;
+}
+.amo-section-title__count {
+  flex: none;
+  padding: 3px 6px;
+  border: var(--amo-border-hair) solid var(--amo-line);
+  font-family: var(--amo-font-mono);
+  font-size: var(--amo-fs-micro);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--amo-ink-2);
+}
+
+/* ============================================================
+   Page ground: a faint pattern behind everything.
+   z-index -1 puts it over the page's background and under its content.
+   ============================================================ */
+.amo-ground {
+  --pattern-color: var(--amo-ink);
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: var(--ground-opacity, 0.1);
+}
+.amo-ground--contained { position: absolute; }
+@media print { .amo-ground { display: none; } }

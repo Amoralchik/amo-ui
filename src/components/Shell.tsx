@@ -295,17 +295,23 @@ export interface PageHeaderProps extends Omit<ComponentPropsWithRef<"div">, "tit
   meta?: ReactNode;
   /** Heading level. Default 1. */
   level?: 1 | 2;
-  /** Hairline under it. Default true. */
+  /** Hairline under it. Default true, and false for the display variant. */
   ruled?: boolean;
+  /** "display": a poster-sized title over a short accent bar. For the few pages that open with a statement. */
+  variant?: "tool" | "display";
+  /** The accent bar under a display title. Default true. */
+  bar?: boolean;
+  /** Decoration behind a display header, at the end side: an image, Topo or a pattern. Drawn faint and hidden from screen readers. */
+  art?: ReactNode;
   /** Sets document.title while mounted (a string, e.g. "Members · Rem"). */
   documentTitle?: string;
 }
 /**
- * The title row of a dashboard page: tool-sized, not a poster headline. Not a landmark:
+ * The title row of a dashboard page: tool-sized unless `variant="display"`. Not a landmark:
  * the shell's header is the banner.
  */
 export function PageHeader({
-  title, description, eyebrow, icon, actions, meta, level = 1, ruled = true, documentTitle, className, ...rest
+  title, description, eyebrow, icon, actions, meta, level = 1, variant = "tool", ruled = variant === "tool", bar = true, art, documentTitle, className, ...rest
 }: PageHeaderProps) {
   useEffect(() => {
     if (!documentTitle) return;
@@ -314,14 +320,19 @@ export function PageHeader({
     return () => { document.title = before; };
   }, [documentTitle]);
   const H = level === 1 ? "h1" : "h2";
+  const display = variant === "display";
+  const heading = (
+    <H className="amo-page-header__title">
+      {icon != null && <span className="amo-page-header__icon" aria-hidden="true">{icon}</span>}
+      {title}
+    </H>
+  );
   return (
-    <div className={cx("amo-page-header", ruled && "amo-page-header--ruled", className)} {...rest}>
+    <div className={cx("amo-page-header", ruled && "amo-page-header--ruled", display && "amo-page-header--display", className)} {...rest}>
+      {display && art != null && <div className="amo-page-header__art" aria-hidden="true">{art}</div>}
       {eyebrow != null && <div className="amo-page-header__eyebrow">{eyebrow}</div>}
       <div className="amo-page-header__row">
-        <H className="amo-page-header__title">
-          {icon != null && <span className="amo-page-header__icon" aria-hidden="true">{icon}</span>}
-          {title}
-        </H>
+        {display && bar ? <div className="amo-page-header__lead">{heading}<span className="amo-page-header__bar" aria-hidden="true" /></div> : heading}
         {actions != null && <div className="amo-page-header__actions">{actions}</div>}
       </div>
       {description != null && <p className="amo-page-header__desc">{description}</p>}

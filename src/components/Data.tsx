@@ -1,8 +1,8 @@
 import {
-  Children, Fragment, useMemo, useState,
+  Children, Fragment, useId, useMemo, useState,
   type ComponentPropsWithRef, type CSSProperties, type Key, type ReactNode,
 } from "react";
-import { cx, isolate, px, seededRandom, vars, type Length } from "../utils";
+import { cx, frameClass, isolate, px, seededRandom, vars, type Frame, type Length } from "../utils";
 import { accentTokens } from "../accent";
 import { useLink } from "../link";
 import { useWords } from "./Provider";
@@ -34,7 +34,7 @@ export interface TableColumn<T, K extends string = string> {
   pin?: boolean | Length;
 }
 
-export interface TableProps<T, K extends string = string> extends Omit<ComponentPropsWithRef<"table">, "children"> {
+export interface TableProps<T, K extends string = string> extends Omit<ComponentPropsWithRef<"table">, "children" | "frame"> {
   columns: readonly TableColumn<T, K>[];
   rows: readonly T[];
   /** Stable key per row. Default: index. */
@@ -58,6 +58,9 @@ export interface TableProps<T, K extends string = string> extends Omit<Component
   isSelected?: (row: T) => boolean;
   /** Max height before the body scrolls (header stays). */
   maxHeight?: Length;
+  /** "brackets" or "plain". Default: what the skin sets. */
+  frame?: Frame;
+  /** Class for the outer frame. The table scrolls in a box inside it. */
   wrapperClassName?: string;
 }
 
@@ -84,7 +87,7 @@ export function sortRows<T>(rows: readonly T[], columns: readonly TableColumn<T,
 /** Table with sortable columns (aria-sort), sticky header and tabular numbers. */
 export function Table<T, K extends string = string>({
   columns, rows, rowKey, caption, empty: emptyProp, dense, striped, ruled, numbered,
-  sort, defaultSort = null, onSortChange, manualSort, isSelected, maxHeight, wrapperClassName, className, ...rest
+  sort, defaultSort = null, onSortChange, manualSort, isSelected, maxHeight, frame, wrapperClassName, className, ...rest
 }: TableProps<T, K>) {
   const { labels: t, locale } = useWords();
   const empty = emptyProp === undefined ? t.table.empty : emptyProp;
@@ -111,53 +114,55 @@ export function Table<T, K extends string = string>({
     // 1px past the edge: at fractional scaling, scrolled cells would peek through beside it.
     c.pin ? { insetInlineStart: c.pin === true ? -1 : px(c.pin) } : undefined;
   return (
-    <div className={cx("amo-table-wrap", wrapperClassName)} style={maxHeight !== undefined ? { maxHeight: px(maxHeight), overflowY: "auto" } : undefined}>
-      <table className={cx("amo-table", dense && "amo-table--dense", striped && "amo-table--striped", ruled && "amo-table--ruled", className)} {...rest}>
-        {caption != null && <caption>{caption}</caption>}
-        <thead>
-          <tr>
-            {numbered && <th scope="col" className="amo-table__index"><span className="amo-sr-only">{t.table.row}</span>#</th>}
-            {columns.map((c) => {
-              const canSort = c.sortable || c.sortValue !== undefined;
-              const state = current?.key === c.key ? current.direction : undefined;
-              return (
-                <th
-                  key={c.key}
-                  scope="col"
-                  data-align={c.align && c.align !== "start" ? c.align : undefined}
-                  aria-sort={canSort ? state ?? "none" : undefined}
-                  data-pin={c.pin ? "" : undefined}
-                  style={c.width !== undefined || c.pin ? { width: px(c.width), ...pinned(c) } : undefined}
-                >
-                  {canSort ? <button type="button" className="amo-table__sort" onClick={() => toggle(c.key)}>{c.header}</button> : c.header}
-                </th>
-              );
-            })}
-          </tr>
-        </thead>
-        <tbody>
-          {sorted.length === 0 && (
-            <tr className="amo-table__empty"><td colSpan={columns.length + (numbered ? 1 : 0)}>{empty}</td></tr>
-          )}
-          {sorted.map(([row, original], i) => (
-            <tr key={rowKey ? rowKey(row, original) : original} aria-selected={isSelected ? isSelected(row) : undefined}>
-              {numbered && <td className="amo-table__index">{String(i + 1).padStart(pad, "0")}</td>}
+    <div className={cx("amo-table-wrap", frameClass(frame), wrapperClassName)}>
+      <div className="amo-table-scroll" style={maxHeight !== undefined ? { maxHeight: px(maxHeight), overflowY: "auto" } : undefined}>
+        <table className={cx("amo-table", dense && "amo-table--dense", striped && "amo-table--striped", ruled && "amo-table--ruled", className)} {...rest}>
+          {caption != null && <caption>{caption}</caption>}
+          <thead>
+            <tr>
+              {numbered && <th scope="col" className="amo-table__index"><span className="amo-sr-only">{t.table.row}</span>#</th>}
               {columns.map((c) => {
-                const content = c.render ? c.render(row, original) : isolate(cellValue(row, c.key) as ReactNode);
-                const props = {
-                  "data-align": c.align && c.align !== "start" ? c.align : undefined,
-                  "data-mono": c.mono ? "" : undefined,
-                  "data-pin": c.pin ? "" : undefined,
-                  style: pinned(c),
-                };
-                return c.rowHeader
-                  ? <th key={c.key} scope="row" {...props}>{content}</th>
-                  : <td key={c.key} {...props}>{content}</td>;
+                const canSort = c.sortable || c.sortValue !== undefined;
+                const state = current?.key === c.key ? current.direction : undefined;
+                return (
+                  <th
+                    key={c.key}
+                    scope="col"
+                    data-align={c.align && c.align !== "start" ? c.align : undefined}
+                    aria-sort={canSort ? state ?? "none" : undefined}
+                    data-pin={c.pin ? "" : undefined}
+                    style={c.width !== undefined || c.pin ? { width: px(c.width), ...pinned(c) } : undefined}
+                  >
+                    {canSort ? <button type="button" className="amo-table__sort" onClick={() => toggle(c.key)}>{c.header}</button> : c.header}
+                  </th>
+                );
               })}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {sorted.length === 0 && (
+              <tr className="amo-table__empty"><td colSpan={columns.length + (numbered ? 1 : 0)}>{empty}</td></tr>
+            )}
+            {sorted.map(([row, original], i) => (
+              <tr key={rowKey ? rowKey(row, original) : original} aria-selected={isSelected ? isSelected(row) : undefined}>
+                {numbered && <td className="amo-table__index">{String(i + 1).padStart(pad, "0")}</td>}
+                {columns.map((c) => {
+                  const content = c.render ? c.render(row, original) : isolate(cellValue(row, c.key) as ReactNode);
+                  const props = {
+                    "data-align": c.align && c.align !== "start" ? c.align : undefined,
+                    "data-mono": c.mono ? "" : undefined,
+                    "data-pin": c.pin ? "" : undefined,
+                    style: pinned(c),
+                  };
+                  return c.rowHeader
+                    ? <th key={c.key} scope="row" {...props}>{content}</th>
+                    : <td key={c.key} {...props}>{content}</td>;
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
@@ -233,6 +238,8 @@ export interface TopoProps extends Omit<ComponentPropsWithRef<"svg">, "children"
   weight?: number;
   /** viewBox aspect, width / height. Default 4 / 3. The SVG covers its box (slice). */
   aspect?: number;
+  /** Repeat a seamless tile this many pixels wide, instead of stretching one map over the box. For large areas. */
+  tile?: number;
 }
 
 type Pt = [number, number];
@@ -316,15 +323,20 @@ function contour(grid: Float64Array, cols: number, rows: number, level: number, 
   return lines;
 }
 
+/** Cells a tile is drawn past its edges, so curves run through the seam without a kink. */
+const OVERLAP = 3;
+
 /** Contour-line pattern (a seeded height field traced with marching squares). Decorative. */
 export function Topo({
-  seed = "amo", peaks = 3, levels = 16, roughness = 0.5, major = 5, color, weight, aspect = 4 / 3,
+  seed = "amo", peaks = 3, levels = 16, roughness = 0.5, major = 5, color, weight, aspect = 4 / 3, tile,
   className, style, ...rest
 }: TopoProps) {
   const W = 400, H = Math.round(400 / aspect);
+  const tiled = tile !== undefined;
+  const id = useId();
   const paths = useMemo(() => {
     const rand = seededRandom(seed);
-    const cols = 65, rows = Math.round(64 / aspect) + 1;
+    const cols = tiled ? 41 : 65, rows = Math.round((cols - 1) / aspect) + 1;
     const sx = W / (cols - 1), sy = H / (rows - 1);
     // Terrain: gaussian hills/hollows plus a few low-frequency waves for noise.
     const hills = Array.from({ length: Math.max(1, peaks) }, (_, i) => ({
@@ -333,18 +345,24 @@ export function Topo({
       h: (i === 0 ? 1 : rand() < 0.25 ? -0.6 : 0.5 + rand() * 0.6),
       s: Math.min(W, H) * (0.18 + rand() * 0.3),
     }));
+    // Whole cycles per tile make a wave repeat.
+    const cycles = (f: number, size: number) => (tiled ? (Math.round((f * size) / (2 * Math.PI)) * 2 * Math.PI) / size : f);
     const waves = Array.from({ length: 5 }, () => ({
-      fx: (rand() * 2 - 1) * 0.04, fy: (rand() * 2 - 1) * 0.04, p: rand() * Math.PI * 2, a: (0.03 + rand() * 0.05) * roughness * 2,
+      fx: cycles((rand() * 2 - 1) * 0.04, W), fy: cycles((rand() * 2 - 1) * 0.04, H), p: rand() * Math.PI * 2, a: (0.03 + rand() * 0.05) * roughness * 2,
     }));
-    const grid = new Float64Array(cols * rows);
+    // Squared distance to a hill. On a tile it wraps around, so a hill on one edge continues on the other.
+    const gap = (d: number, size: number) => (tiled ? (1 - Math.cos((2 * Math.PI * d) / size)) * 2 * (size / (2 * Math.PI)) ** 2 : d * d);
+    const pad = tiled ? OVERLAP : 0;
+    const across = cols + pad * 2, down = rows + pad * 2;
+    const grid = new Float64Array(across * down);
     let lo = Infinity, hi = -Infinity;
-    for (let j = 0; j < rows; j++) {
-      for (let i = 0; i < cols; i++) {
-        const x = i * sx, y = j * sy;
+    for (let j = 0; j < down; j++) {
+      for (let i = 0; i < across; i++) {
+        const x = (i - pad) * sx, y = (j - pad) * sy;
         let z = 0;
-        for (const h of hills) z += h.h * Math.exp(-((x - h.x) ** 2 + (y - h.y) ** 2) / (2 * h.s * h.s));
+        for (const h of hills) z += h.h * Math.exp(-(gap(x - h.x, W) + gap(y - h.y, H)) / (2 * h.s * h.s));
         for (const w of waves) z += w.a * Math.sin(x * w.fx + y * w.fy + w.p);
-        grid[j * cols + i] = z;
+        grid[j * across + i] = z;
         lo = Math.min(lo, z);
         hi = Math.max(hi, z);
       }
@@ -352,23 +370,64 @@ export function Topo({
     const out: { d: string; major: boolean }[] = [];
     for (let k = 1; k <= levels; k++) {
       const level = lo + ((hi - lo) * k) / (levels + 1);
-      const d = contour(grid, cols, rows, level, sx, sy).map((l) => smoothPath(l.pts, l.closed)).join("");
+      const d = contour(grid, across, down, level, sx, sy)
+        .map((l) => smoothPath(pad ? l.pts.map(([x, y]): Pt => [x - pad * sx, y - pad * sy]) : l.pts, l.closed)).join("");
       if (d) out.push({ d, major: major > 0 && k % major === 0 });
     }
     return out;
-  }, [seed, peaks, levels, roughness, major, aspect, W, H]);
+  }, [seed, peaks, levels, roughness, major, aspect, tiled, W, H]);
+  const lines = paths.map((p, i) => <path key={i} d={p.d} data-major={p.major ? "" : undefined} />);
   return (
     <svg
-      viewBox={`0 0 ${W} ${H}`}
-      preserveAspectRatio="xMidYMid slice"
+      {...(tiled ? undefined : { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "xMidYMid slice" })}
       aria-hidden="true"
       focusable="false"
-      className={cx("amo-topo", className)}
-      style={vars(style, { "--topo-color": color, "--topo-weight": weight })}
+      className={cx("amo-topo", tiled && "amo-topo--tile", className)}
+      style={vars(style, { "--topo-color": color, "--topo-weight": weight, "--_unit": tiled ? W / tile : undefined })}
       {...rest}
     >
-      {paths.map((p, i) => <path key={i} d={p.d} data-major={p.major ? "" : undefined} />)}
+      {tiled ? (
+        <>
+          <defs>
+            <pattern id={id} patternUnits="userSpaceOnUse" width={tile} height={(tile * H) / W} viewBox={`0 0 ${W} ${H}`}>{lines}</pattern>
+          </defs>
+          <rect width="100%" height="100%" fill={`url(#${id})`} />
+        </>
+      ) : lines}
     </svg>
+  );
+}
+
+/* ============================================================
+   Ground
+   ============================================================ */
+export interface GroundProps extends Omit<ComponentPropsWithRef<"div">, "children"> {
+  pattern?: "topo" | "dots" | "grid";
+  /** Pattern color. Default ink. */
+  color?: string;
+  /** Strength, 0 to 1. Default 0.1. Keep it low: text sits on top. */
+  opacity?: number;
+  /** Tile or cell size in pixels. */
+  size?: number;
+  /** For topo: same seed, same map. */
+  seed?: string | number;
+  /** Fill the nearest positioned parent instead of the window. Give that parent `isolation: isolate`. */
+  contained?: boolean;
+}
+/**
+ * A faint pattern fixed behind the whole page. Put it once, anywhere inside the element that
+ * paints the page background. Panels and cards are opaque, so it only shows between them.
+ */
+export function Ground({ pattern = "topo", color, opacity, size, seed = "amo", contained, className, style, ...rest }: GroundProps) {
+  return (
+    <div
+      aria-hidden="true"
+      className={cx("amo-ground", pattern === "dots" && "amo-dots", pattern === "grid" && "amo-grid-paper", contained && "amo-ground--contained", className)}
+      style={vars(style, { "--ground-opacity": opacity, "--pattern-color": color, "--pattern-size": px(size) })}
+      {...rest}
+    >
+      {pattern === "topo" && <Topo seed={seed} tile={size ?? 640} peaks={4} levels={10} color="var(--pattern-color)" />}
+    </div>
   );
 }
 

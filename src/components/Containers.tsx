@@ -1,5 +1,5 @@
 import { createElement, useMemo, useState, type ComponentPropsWithRef, type ReactNode } from "react";
-import { cx, isolate, px, vars, type BlockTag, type Length } from "../utils";
+import { cx, frameClass, isolate, px, vars, type BlockTag, type Frame, type Length } from "../utils";
 import { useLink } from "../link";
 import { Sparkline } from "./Chart";
 import { QuarterMark } from "./Patterns";
@@ -33,6 +33,8 @@ interface CardOwnProps {
   tone?: SurfaceTone;
   /** 2px ink border instead of a hairline. */
   strong?: boolean;
+  /** "brackets" or "plain". Default: what the skin sets. */
+  frame?: Frame;
   /** lg: a big call-to-action card: 2px border, larger title, corner glyph centred on the right. */
   size?: "md" | "lg";
 }
@@ -48,7 +50,7 @@ export type CardProps = CardAsDiv | CardAsLink;
  * ```
  */
 export function Card(props: CardProps) {
-  const { index, title, titleAs: T = "h3", text, media, ratio, footer, corner, tone, strong, size, className, style, children, ...rest } = props;
+  const { index, title, titleAs: T = "h3", text, media, ratio, footer, corner, tone, strong, frame, size, className, style, children, ...rest } = props;
   const link = useLink();
   const external = "target" in rest && rest.target === "_blank";
   const glyph = corner === true ? <span className="amo-mirror">{external ? "↗" : "→"}</span> : corner;
@@ -71,7 +73,7 @@ export function Card(props: CardProps) {
       {footer != null && <div className="amo-card__footer">{footer}</div>}
     </>
   );
-  const cls = cx("amo-card", strong && "amo-card--strong", size === "lg" && "amo-card--lg", toneClass(tone), className);
+  const cls = cx("amo-card", strong && "amo-card--strong", size === "lg" && "amo-card--lg", frameClass(frame), toneClass(tone), className);
   if (rest.href !== undefined) {
     const a = rest as Omit<CardAsLink, keyof CardOwnProps>;
     return link({ ...a, rel: a.rel ?? (external ? "noopener noreferrer" : undefined), className: cls ?? "", style, children: inner });
@@ -145,15 +147,17 @@ export interface PanelProps extends Omit<ComponentPropsWithRef<"section">, "titl
   footer?: ReactNode;
   /** Hairline border instead of ink. */
   quiet?: boolean;
+  /** "brackets" or "plain". Default: what the skin sets. */
+  frame?: Frame;
   /** No body padding (tables, lists, media). */
   flush?: boolean;
   as?: BlockTag;
 }
 /** Box with a mono header bar: "SYS_IMG ........ VERIFIED". */
-export function Panel({ title, meta, head = "default", footer, quiet, flush, as = "section", className, children, ...rest }: PanelProps) {
+export function Panel({ title, meta, head = "default", footer, quiet, frame, flush, as = "section", className, children, ...rest }: PanelProps) {
   return createElement(
     as,
-    { className: cx("amo-panel", head !== "default" && `amo-panel--head-${head}`, quiet && "amo-panel--quiet", className), ...rest },
+    { className: cx("amo-panel", head !== "default" && `amo-panel--head-${head}`, quiet && "amo-panel--quiet", frameClass(frame), className), ...rest },
     (title != null || meta != null) && (
       <div className="amo-panel__head">
         <span className="amo-panel__title">{title}</span>
@@ -184,12 +188,14 @@ export interface StatProps extends ComponentPropsWithRef<"div"> {
   spark?: readonly (number | null)[];
   /** Accessible summary of the sparkline: "Last 14 days, rising". */
   sparkLabel?: string;
+  /** "brackets" draws a box with corner brackets around it. Leave it off inside <AutoGrid ruled>. */
+  frame?: Frame;
 }
 /** Big number with a mono caption. Put several in <AutoGrid ruled>. */
-export function Stat({ label, value, unit, delta, trend = "flat", size = "md", labelBelow, spark, sparkLabel, className, ...rest }: StatProps) {
+export function Stat({ label, value, unit, delta, trend = "flat", size = "md", labelBelow, spark, sparkLabel, frame, className, ...rest }: StatProps) {
   const { labels: t } = useWords();
   return (
-    <div className={cx("amo-stat", size !== "md" && `amo-stat--${size}`, labelBelow && "amo-stat--label-below", className)} {...rest}>
+    <div className={cx("amo-stat", size !== "md" && `amo-stat--${size}`, labelBelow && "amo-stat--label-below", frameClass(frame), className)} {...rest}>
       <p className="amo-stat__value">
         {isolate(value)}
         {unit != null && <span className="amo-stat__unit">{unit}</span>}

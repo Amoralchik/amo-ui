@@ -64,9 +64,13 @@ export function Heading({ level = 2, size, className, ...rest }: HeadingProps) {
   return createElement(`h${level}`, { className: cx(`amo-${visual}`, className), ...rest });
 }
 
-/** Accent-filled word inside a headline. Ink stroke in light, accent tint in dark. */
-export function Hl({ className, ...rest }: ComponentPropsWithRef<"span">) {
-  return <span className={cx("amo-hl", className)} {...rest} />;
+export interface HlProps extends ComponentPropsWithRef<"span"> {
+  /** "stroke": filled letters, outlined in light. "slab": a skewed accent block behind the word. Default "stroke". */
+  variant?: "stroke" | "slab";
+}
+/** The one accented word inside a headline. */
+export function Hl({ variant = "stroke", className, ...rest }: HlProps) {
+  return <span className={cx("amo-hl", variant === "slab" && "amo-hl--slab", className)} {...rest} />;
 }
 
 /** Accent block behind inline text, like a highlighted spec value. */

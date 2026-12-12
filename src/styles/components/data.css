@@ -6,7 +6,9 @@
 /* ============================================================
    Table
    ============================================================ */
-.amo-table-wrap { overflow-x: auto; min-width: 0; border: var(--amo-border-hair) solid var(--amo-line-strong); background: var(--amo-surface, transparent); }
+/* The frame and the box that scrolls in it: brackets outside the frame would be cut off by one element. */
+.amo-table-wrap { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-width: 0; border: var(--amo-border-hair) solid var(--amo-line-strong); background: var(--amo-surface, transparent); }
+.amo-table-scroll, .amo-table-wrap:has(> .amo-table) { overflow-x: auto; min-width: 0; }
 .amo-table {
   width: 100%;
   /* separate, not collapse: collapsed borders stay behind when a cell is sticky */
@@ -147,7 +149,9 @@ th[data-align="end"] .amo-table__sort { flex-direction: row-reverse; }
    ============================================================ */
 .amo-topo { display: block; width: 100%; height: 100%; color: var(--topo-color, var(--amo-ink)); }
 .amo-topo path { fill: none; stroke: currentColor; stroke-width: var(--topo-weight, 1); vector-effect: non-scaling-stroke; }
-.amo-topo path[data-major] { stroke-width: calc(var(--topo-weight, 1) * 2); }
+.amo-topo--tile path { stroke-width: calc(var(--topo-weight, 1) * var(--_unit)); vector-effect: none; }
+.amo-topo--tile path[data-major] { stroke-width: calc(var(--topo-weight, 1) * var(--_unit) * 2); }
+.amo-topo:not(.amo-topo--tile) path[data-major] { stroke-width: calc(var(--topo-weight, 1) * 2); }
 
 /* ============================================================
    Circle icon

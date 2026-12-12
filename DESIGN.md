@@ -236,7 +236,9 @@ and tracked, does the annotating. Neither does the other's job.
 - **H2** (900, 36–72px) and **H3** (800, 26–40px): blocks inside a section.
 - **H4** (800, 20–26px): the smallest heading.
 - **Tool title** (700, 22–28px): `PageHeader` in app screens. A quiet heading,
-  not a poster.
+  not a poster. `variant="display"` (36–76px over a skewed accent bar) is for the one
+  page that opens an app.
+- **Section title** (800, 18–22px): blocks on a dashboard, after three slanted bars.
 - **Lead** (17–20px) and **body** (16px): `ink-2`, at most 62ch wide.
 - **Small** (14px): tables, card text, dense tool screens.
 - **Label** (mono, 12px) and **micro** (mono, 11px): uppercase metadata, field
@@ -250,7 +252,8 @@ similar sizes side by side flatten the page.
 **The Short Caps Rule.** Uppercase is for headlines, buttons and labels. Never
 set a sentence someone has to read in caps.
 **The Highlight Rule.** Emphasis in a headline is one word in `Hl`; in running
-text it is a `Mark`. One per headline.
+text it is a `Mark`. One per headline. `Hl variant="slab"` puts the word on a skewed
+accent block: for tool screens, or where the outlined letters get too small.
 
 Numbers in tables, stats and charts use tabular figures. Arabic-script text
 (by `lang`) drops tracking and gets taller line heights automatically.
@@ -317,6 +320,13 @@ rare heavy accents.
 grid paper, contour lines, barcodes. They fill whole blocks snapped to the grid
 and are always hidden from screen readers. Hatching also carries meaning:
 **disabled**.
+
+**Brackets** frame tool surfaces: a hairline box with four ink corners just off it.
+Bracket the outer frame only, never a box inside another. **Ground** is one faint
+pattern behind a whole page, at 10% ink, covered by opaque panels.
+
+**The Slant** belongs to small accents: the slab, the hatch mark, the title bar.
+The text on them stays upright, and frames and controls never lean.
 
 ## Motion
 

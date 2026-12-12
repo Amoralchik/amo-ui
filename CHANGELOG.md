@@ -15,6 +15,9 @@
 - `Tooltip` has a `shortcut`, renders only its child when `content` is empty, replaces the native title of `IconButton`, and can be the `trigger` of a menu or popover.
 - New `Truncate`: cuts text to one or more `lines` and shows the full text in a tooltip only when it is cut.
 - **Theme state.** New `ThemeProvider` and `useTheme()`: they remember the theme and accent, take your own named `accents`, bring the last custom color back, cross-fade changes, and keep `theme-color` and other tabs in step. New `amo-ui/theme-script` with `themeScript()`, an inline script that paints the saved choice before anything renders, and `themeScriptHash()` for a Content-Security-Policy. `useRootTheme()` still works for apps without storage.
+- **Marks.** Corner brackets: `frame="brackets"` on `Panel`, `Card`, `Stat`, `Empty` and `Table`, or the `.amo-brackets` class. A skin turns them on everywhere with the new `--amo-bracket-size`. New `SectionTitle`, `<Hl variant="slab">`, `Ground` (a faint pattern behind the page) and `<PageHeader variant="display">` with `bar` and `art`.
+- `Topo` has a `tile` width: it repeats one seamless tile over a large area.
+- **Changed:** `.amo-table-wrap` is now only the frame of a `Table`. The table scrolls in `.amo-table-scroll` inside it, so overrides of the scrolling belong there. Plain HTML with the table directly in `.amo-table-wrap` still works.
 - **Density.** `data-density="compact"` on the page or any subtree, or `<Theme density>`, makes controls, tables, menus, cards and text smaller for dashboards. Touch screens keep 44px targets and 16px fields. The default sizes have not changed.
 - New `xs` size for `Button` and `IconButton` (28px, 24px in compact).
 - New `data-amo-hover="lift | invert | none"` and `<Theme hover>`, for the page or any subtree.

@@ -8,6 +8,12 @@ export function cx(...classes: ClassValue[]): string | undefined {
   return out || undefined;
 }
 
+/** "brackets": a hairline box with corner brackets. "plain": none, even if the skin draws them. Default: up to the skin. */
+export type Frame = "plain" | "brackets";
+/** @internal */
+export const frameClass = (frame: Frame | undefined): string | undefined =>
+  frame === "brackets" ? "amo-brackets" : frame === "plain" ? "amo-brackets-none" : undefined;
+
 /** Spacing scale keys from tokens.json (--amo-space-N). */
 export type SpaceKey = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24 | 32;
 /** A spacing token key, or any CSS length. */
