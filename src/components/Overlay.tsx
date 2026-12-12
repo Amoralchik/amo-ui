@@ -6,7 +6,7 @@ import {
 import { cx, inlineKey, isRtl } from "../utils";
 import { place, type Align, type AnchorRect, type PlaceOptions, type Side } from "../position";
 import { Button } from "./Button";
-import { Dialog } from "./Feedback";
+import { Dialog, DialogHead } from "./Feedback";
 import { useFieldProps } from "./Form";
 
 export type { Side, Align } from "../position";
@@ -71,6 +71,9 @@ export interface LayerOptions extends PlaceOptions {
   onDismiss: (reason: "outside" | "escape") => void;
 }
 
+/** Open layers, the newest last. Esc goes to that one only. */
+const layers: HTMLElement[] = [];
+
 /**
  * Show a floating element in the top layer (Popover API, when available),
  * keep it placed while scrolling and resizing, and report outside clicks and Esc.
@@ -103,11 +106,17 @@ export function useLayer({ open, floating, anchor, inside, onDismiss, side, alig
       dismiss.current("outside");
     };
     const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key === "Escape") { e.stopPropagation(); dismiss.current("escape"); }
+      if (e.key !== "Escape" || layers.at(-1) !== el) return;
+      // Preventing the key also keeps the browser from closing a <dialog> this layer sits in.
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      dismiss.current("escape");
     };
+    layers.push(el);
     document.addEventListener("pointerdown", onPointer, true);
     document.addEventListener("keydown", onKey, true);
     return () => {
+      layers.splice(layers.indexOf(el), 1);
       cancelAnimationFrame(frame);
       ro?.disconnect();
       window.removeEventListener("scroll", schedule, true);
@@ -873,10 +882,7 @@ export function Sheet({
   const titleId = useId();
   const descId = useId();
   useEffect(() => {
-    const d = ref.current;
-    if (!d) return;
-    if (open && !d.open) d.showModal();
-    else if (!open && d.open) d.close();
+    if (!open && ref.current?.open) ref.current.close();
   }, [open]);
   const sizeVar = typeof size === "number" ? `${size}px` : size;
   return (
@@ -894,14 +900,9 @@ export function Sheet({
       {open && (
         <>
           {side === "bottom" && <span className="amo-sheet__handle" aria-hidden="true" />}
-          <div className="amo-dialog__head">
-            <span>{label}</span>
-            {dismissible && (
-              <button type="button" className="amo-btn amo-icon-btn amo-btn--sm" aria-label="Close" onClick={() => onOpenChange(false)}>
-                <span aria-hidden="true">✕</span>
-              </button>
-            )}
-          </div>
+          <DialogHead onClose={dismissible ? () => onOpenChange(false) : undefined}>
+            {label}
+          </DialogHead>
           <div className="amo-sheet__body">
             <h2 id={titleId} className="amo-sheet__title">{title}</h2>
             {description != null && <p id={descId} className="amo-dialog__desc">{description}</p>}

@@ -267,7 +267,7 @@ export function DataTable<T, K extends string = string>({
   const tableColumns: TableColumn<T, string>[] = visible.map((c, i) => ({
     ...c,
     pin: c.pin ?? (pinFirst && i === 0 ? (selectable ? SELECT_WIDTH - 1 : true) : undefined),
-    ...(skeleton && { render: () => <Skeleton shape="text" width={i === 0 ? 120 : 56} /> }),
+    ...(skeleton && { rowHeader: false, render: () => <Skeleton shape="text" width={i === 0 ? 120 : 56} /> }),
   }));
   if (selectable) {
     tableColumns.unshift({

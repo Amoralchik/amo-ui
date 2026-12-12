@@ -63,6 +63,7 @@
 .amo-table--ruled td + td, .amo-table--ruled th + th { border-inline-start: var(--amo-border-hair) solid var(--amo-line); }
 .amo-table__index { width: 1%; color: var(--amo-ink-3); font-family: var(--amo-font-mono); font-size: var(--amo-fs-micro); }
 .amo-table tr[aria-selected="true"] > * { background: color-mix(in srgb, var(--amo-accent) 18%, var(--amo-paper)); }
+.amo-table tr[aria-selected="true"] > .amo-table__index { color: var(--amo-ink-2); }
 .amo-table__sort {
   display: inline-flex;
   align-items: center;

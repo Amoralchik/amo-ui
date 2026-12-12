@@ -1,4 +1,5 @@
-// Library build: src/index.ts -> dist/index.js and src/enhance.ts -> dist/enhance.js (ESM).
+// Library build: src/index.ts -> dist/index.js and src/enhance.ts -> dist/enhance.js,
+// src/test-setup.ts -> dist/test-setup.js (ESM).
 // React stays external; enhance.js imports nothing.
 // CSS is built separately by scripts/build-css.mjs into dist/styles.css.
 import { defineConfig } from "vite";
@@ -12,7 +13,7 @@ export default defineConfig({
     sourcemap: true,
     minify: false,
     lib: {
-      entry: { index: "src/index.ts", enhance: "src/enhance.ts" },
+      entry: { index: "src/index.ts", enhance: "src/enhance.ts", "test-setup": "src/test-setup.ts" },
       formats: ["es"],
       fileName: (_format, name) => `${name}.js`,
     },

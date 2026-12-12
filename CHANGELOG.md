@@ -4,6 +4,12 @@
 
 - **Changed precedence:** all styles now sit in cascade layers (`amo.tokens`, `amo.reset`, `amo.base`, `amo.components`, `amo.utilities`). Any unlayered rule of yours beats the library, even a weak one. Overrides of `.amo-*` keep working and no longer need extra specificity, but an unlayered reset like `* { padding: 0 }` now strips component padding: move it into a layer before `amo`. With Tailwind 4, declare `@layer theme, base, amo, components, utilities;` first. See the README.
 - New `amo-ui/core.css`: tokens and components without the reset or any bare-element styles, for apps that already have their own.
+- New `amo-ui/test-setup`: lets app tests open dialogs, menus and popovers in jsdom.
+- Fixed: Esc on an open menu, select, combobox or popover inside a `Dialog` or `Sheet` closed the dialog as well. Esc now closes one layer at a time.
+- Fixed: `autoFocus` inside `Dialog` and `Sheet` was ignored and focus landed on the close button. `AlertDialog` now always starts on Cancel.
+- Fixed: `SegmentedBar` percentages were hard to read on most colors (as low as 2.5:1). Each chart color now has its own text color.
+- Fixed: row numbers on selected table rows had low contrast in dark mode.
+- Fixed: the data tables behind charts had an empty column header, and loading `DataTable` rows had empty row headers.
 - Fixed: the close buttons of `Alert`, `Dialog`, `Sheet` and toasts, and the `TopBar` menu button, showed the browser's grey button style.
 - Fixed: `Dialog` lost its centring next to resets that remove the browser's `margin: auto`, such as Tailwind's.
 - Fixed: `Dialog`, `CommandPalette` and toasts felt laggy. Their four-step wipe showed nothing for 60ms and then jumped; they now fade and slide in smoothly over 140ms, like popovers.

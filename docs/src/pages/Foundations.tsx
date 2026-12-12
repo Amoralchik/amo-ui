@@ -252,7 +252,7 @@ function Swatches({ tick }: { tick: number }) {
       const isText = k.startsWith("ink") || k === "line-strong" || k === "ok" || k === "fault";
       next[k] = {
         hex: hex(c),
-        dark: lum(c) < 0.4,
+        dark: lum(c) < 0.18, // where white text starts to read better than ink
         badge: isText
           ? <><span className="amo-micro amo-muted">vs paper</span> <Ratio value={ratio(c, paper)} min={k === "line-strong" ? 3 : 4.5} /></>
           : k.startsWith("paper")

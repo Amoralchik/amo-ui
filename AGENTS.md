@@ -13,16 +13,21 @@ CSS, tokens or a demo.
 | ----------------------------------------- | ------------------------------------------------------------ |
 | Docs site, the dev loop (Vite, :5318)     | `npm run dev`                                                |
 | Regenerate `tokens.css`, `dist/*.css`     | `npm run css`                                                |
-| Typecheck (library + docs)                | `npm run typecheck`                                          |
+| Typecheck (library, docs, tests)          | `npm run typecheck`                                          |
 | WCAG contrast for every theme × accent    | `npm run contrast`                                           |
+| Component tests (Vitest, jsdom)           | `npm test`, or `npx vitest` to watch                         |
+| Screenshots and on-screen contrast        | `npm run test:visual` (needs Docker)                         |
+| Accept new screenshots                    | `npm run test:visual -- --update-snapshots`                  |
+| Install and import the packed tarball     | `npm run smoke` (after a build)                              |
+| Gzipped sizes                             | `npm run size` (after a build)                               |
 | Build the library                         | `npm run build` → `dist/` (JS, `.d.ts`, CSS)                 |
 | Build the docs                            | `npm run build:docs` → `docs-dist/`                          |
-| **Is this green?**                        | `npm run check` (typecheck → contrast → build)               |
+| **Is this green?**                        | `npm run check` (typecheck → contrast → test → build)        |
 
-- **There is no test runner, linter, formatter or CI.** `npm run check` plus
-  looking at the docs in a browser is the whole safety net. Don't report "tests
-  pass", and don't add tooling unless asked.
-- `check` does not build the docs. Run `build:docs` too when you change `docs/`.
+- CI runs `check`, `smoke` and `test:visual` on every pull request and posts the
+  sizes as a comment. There is no linter or formatter; don't add one unless asked.
+- `check` does not build the docs or run the screenshots. Run `test:visual` when
+  you change CSS, tokens or `docs/`. Look at new screenshots before you accept them.
 - Port 5318 is strict: if it is taken, Vite fails instead of moving.
 - `npm install` runs a full build through `prepare`.
 - `dist/` and `docs-dist/` are gitignored. Never edit or commit them.
@@ -35,12 +40,16 @@ src/styles/             tokens.css (generated), base layers, components/*.css
 src/components/*.tsx    React components, one file per group
 src/index.ts            public API: every export is listed by hand
 src/enhance.ts          second entry point: vanilla JS for pages without React
+src/test-setup.ts       third entry point: jsdom stand-ins for tests, ours and apps'
 src/utils.ts            cx, vars, space, px, RTL helpers, seededRandom
 src/position.ts         place(): floating placement, shared by all overlays
 src/accent.ts           any hex → AA-checked accent tokens
 docs/src/pages/         one page per component group
 docs/src/examples/      demos, each rendered *and* shown as source
-scripts/                css build, contrast check, .d.ts fix-up
+tests/                  component tests; every docs example is server-rendered,
+                        hydrated and checked with axe automatically
+tests/visual/           Playwright: Poster screenshots, contrast on every docs page
+scripts/                css build, contrast, .d.ts fix-up, smoke, size, release notes
 ```
 
 The CSS is a product of its own: plain HTML can use `amo-*` classes without
@@ -144,6 +153,17 @@ matching ARIA pattern with its full keyboard behavior. Icon-only buttons need a
 name (`IconButton` requires `label`). Decoration is `aria-hidden`. Motion
 respects `prefers-reduced-motion`.
 
+### Tests
+
+- Write one when you add or fix behavior: keyboard, focus, dismissing, controlled
+  state, data logic. Looks are covered by the screenshots.
+- Query by role and name, and drive with `user-event`. Any `console.error` fails
+  the test. `expectAccessible()` runs axe; call it with the overlay open.
+- jsdom has no layout and `src/test-setup.ts` only imitates dialogs and popovers.
+  For focus, Esc or top-layer behavior, check a real browser too.
+- Esc belongs to the newest layer. A layer must `preventDefault()` it, or the
+  browser also closes the `<dialog>` around it. `useLayer()` does this.
+
 ## Adding or changing a component
 
 A component isn't done until all of these are:
@@ -174,8 +194,9 @@ a minor version may change props or class names, and the changelog must say whic
 - Update the status line and install URL in `README.md`, the `BUILD` value in
   `docs/src/pages/Foundations.tsx`, and the `SYSTEM V.` label in
   `docs/src/App.tsx`.
-- Date the `CHANGELOG.md` section.
-- Run `npm run check`, then `npm pack`. The release is tagged `v<version>` with
+- Date the `CHANGELOG.md` section: `## 0.2.0 — 2026-12-31`. It becomes the release notes.
+- Commit, then push a tag `v<version>`. The Release workflow runs every check,
+  stops if the versions above disagree, and publishes the release with
   `amo-ui-<version>.tgz` attached.
 
 Committing, pushing, tagging and publishing happen only when asked.

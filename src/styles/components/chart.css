@@ -19,6 +19,19 @@
   --amo-chart-accent: light-dark(var(--amo-accent-text), var(--amo-accent));
   --amo-chart-base: light-dark(#b4b4ba, #4a4a52);
   --amo-chart-other: light-dark(#8e8e96, #6a6a73);
+  /* Text on those fills (SegmentedBar shares), each at least 4.5:1. */
+  --amo-on-chart-1: #0c0c0e;
+  --amo-on-chart-2: #0c0c0e;
+  --amo-on-chart-3: #0c0c0e;
+  --amo-on-chart-4: #0c0c0e;
+  --amo-on-chart-5: #0c0c0e;
+  --amo-on-chart-6: light-dark(#ffffff, #0c0c0e);
+  --amo-on-chart-7: light-dark(#ffffff, #0c0c0e);
+  --amo-on-chart-8: #0c0c0e;
+  --amo-on-chart-ink: var(--amo-paper);
+  --amo-on-chart-accent: light-dark(#ffffff, var(--amo-on-accent));
+  --amo-on-chart-base: light-dark(#0c0c0e, #ffffff);
+  --amo-on-chart-other: light-dark(#0c0c0e, #ffffff);
   /* Sequential (heatmap): one blue hue, near-zero recedes toward the surface. */
   --amo-heat-1: light-dark(#cce3fd, #10284a);
   --amo-heat-2: light-dark(#84b9f3, #1757ac);

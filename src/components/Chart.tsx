@@ -22,6 +22,8 @@ export type ChartRow = Record<string, unknown>;
 const slot = (n: number) => `var(--amo-chart-${((n - 1) % 8) + 1})`;
 const resolveColor = (c: ChartColor | undefined, index: number, total: number) =>
   c === undefined ? (total === 1 ? "var(--amo-chart-ink)" : slot(index + 1)) : typeof c === "number" ? slot(c) : c;
+/** Text color for a fill: the chart colors have a matching one, any other color gets white. */
+const textOn = (fill: string) => (fill.startsWith("var(--amo-chart-") ? fill.replace("--amo-chart-", "--amo-on-chart-") : "#ffffff");
 
 const fullFmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 const compactFmt = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
@@ -117,7 +119,7 @@ function DataTable({ caption, head, rows, visible }: { caption: string; head: st
   const table = (
     <table className={cx("amo-chart-table", !visible && "amo-sr-only")}>
       <caption className={visible ? "amo-sr-only" : undefined}>{caption}</caption>
-      <thead><tr>{head.map((h, i) => <th key={i} scope="col">{h}</th>)}</tr></thead>
+      <thead><tr>{head.map((h, i) => (h ? <th key={i} scope="col">{h}</th> : <td key={i} />))}</tr></thead>
       <tbody>
         {rows.map((r, i) => (
           <tr key={i}>{r.map((c, j) => (j === 0 ? <th key={j} scope="row">{c}</th> : <td key={j}>{c}</td>))}</tr>
@@ -685,12 +687,11 @@ export function SegmentedBar({ parts, label, size = "thin", valueFormat, legend 
   const fmt = valueFormat ?? ((n: number) => formatValue(n, total));
   const pct = (v: number) => `${total ? Math.round((v / total) * 100) : 0}%`;
   const colors = shown.map((p, i) => resolveColor(p.color, i, Math.max(2, shown.length)));
-  const ink = (p: ChartPart, i: number) => ((p.color ?? i + 1) === 4 ? "#0b0b0b" : "#ffffff");
   return (
     <div className={cx("amo-segbar", `amo-segbar--${size}`, className)} {...rest}>
       <div className="amo-segbar__bar" role="img" aria-label={`${label}: ${shown.map((p) => `${p.label} ${fmt(p.value)} (${pct(p.value)})`).join(", ")}`}>
         {shown.map((p, i) => (
-          <span key={p.label} style={{ flexGrow: p.value, background: colors[i], color: ink(p, i) }} title={`${p.label}: ${fmt(p.value)} (${pct(p.value)})`}>
+          <span key={p.label} style={{ flexGrow: p.value, background: colors[i], color: textOn(colors[i]!) }} title={`${p.label}: ${fmt(p.value)} (${pct(p.value)})`}>
             {size === "tall" && <span className="amo-segbar__text">{pct(p.value)}</span>}
           </span>
         ))}

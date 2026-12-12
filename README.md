@@ -63,6 +63,17 @@ import { enhance } from "amo-ui/enhance"; // no dependencies, ~2 KB
 enhance();
 ```
 
+### Testing your app
+
+jsdom can't open a `<dialog>` or a popover, so a test that opens a `Dialog`, `Sheet`, menu or `CommandPalette` fails there. Load the stand-ins once, and they open, close on Esc and return focus like in a browser:
+
+```ts
+// vitest.config.ts
+test: { environment: "jsdom", setupFiles: ["amo-ui/test-setup"] }
+```
+
+It also adds `ResizeObserver` and scrolling methods, and leaves alone anything your environment already has.
+
 ## Theming
 
 | API | Effect |
@@ -119,8 +130,10 @@ Links in `TopBar`, `Breadcrumb` and `Pagination` render through an optional `ren
 
 ```sh
 npm run dev        # docs site on :5318 (Vite, imports the library source)
-npm run typecheck  # tsc over src + docs
+npm run typecheck  # tsc over src, docs and tests
 npm run contrast   # WCAG check for every theme × accent pair (exits 1 on failure)
+npm test           # component tests; server-renders, hydrates and axe-checks every docs example
+npm run test:visual # Poster screenshots and on-screen contrast, in Docker
 npm run build      # dist/: index.js, .d.ts, styles.css, core.css, fonts.css
 ```
 

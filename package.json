@@ -25,6 +25,11 @@
       "import": "./dist/enhance.js",
       "default": "./dist/enhance.js"
     },
+    "./test-setup": {
+      "types": "./dist/test-setup.d.ts",
+      "import": "./dist/test-setup.js",
+      "default": "./dist/test-setup.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./core.css": "./dist/core.css",
     "./fonts.css": "./dist/fonts.css",
@@ -36,16 +41,21 @@
     "tokens"
   ],
   "sideEffects": [
-    "*.css"
+    "*.css",
+    "./dist/test-setup.js"
   ],
   "scripts": {
     "css": "node scripts/build-css.mjs",
     "dev": "node scripts/build-css.mjs && vite",
     "build": "node scripts/clean.mjs && node scripts/build-css.mjs && vite build -c vite.lib.config.ts && tsc -p tsconfig.build.json && node scripts/fix-dts.mjs",
     "build:docs": "node scripts/build-css.mjs && vite build",
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tests/tsconfig.json",
+    "test": "vitest run",
+    "test:visual": "npm run build:docs && node scripts/visual.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "size": "node scripts/size.mjs",
     "contrast": "node scripts/contrast.mjs",
-    "check": "npm run typecheck && npm run contrast && npm run build",
+    "check": "npm run typecheck && npm run contrast && npm test && npm run build",
     "prepare": "npm run build"
   },
   "peerDependencies": {
@@ -53,13 +63,24 @@
     "react-dom": ">=19"
   },
   "devDependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@playwright/test": "^1.66.0",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "axe-core": "^4.14.1",
+    "jsdom": "^31.2.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^7.0.2",
-    "vite": "^8.4.2"
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   },
   "keywords": [
     "react",

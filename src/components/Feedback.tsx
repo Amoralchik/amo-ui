@@ -1,5 +1,5 @@
 import {
-  cloneElement, createContext, isValidElement, useCallback, useContext, useEffect, useId, useMemo, useRef, useState,
+  cloneElement, createContext, isValidElement, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState,
   type ComponentPropsWithRef, type FocusEvent, type PointerEvent, type ReactElement, type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
@@ -223,6 +223,28 @@ export interface DialogProps extends Omit<ComponentPropsWithRef<"dialog">, "open
   /** Esc, backdrop click and the ✕ button close it. Default true. */
   dismissible?: boolean;
 }
+/**
+ * @internal The header bar of Dialog and Sheet, which also opens the <dialog> around it.
+ * React focuses an autoFocus field in the same pass that runs layout effects, in tree order. The
+ * dialog has to be open by then or the browser ignores it, so this must come before the content.
+ */
+export function DialogHead({ onClose, children }: { onClose?: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const dialog = ref.current?.closest("dialog");
+    if (dialog && !dialog.open) dialog.showModal();
+  }, []);
+  return (
+    <div ref={ref} className="amo-dialog__head">
+      <span>{children}</span>
+      {onClose && (
+        <button type="button" className="amo-btn amo-icon-btn amo-btn--sm" aria-label="Close" onClick={onClose}>
+          <span aria-hidden="true">✕</span>
+        </button>
+      )}
+    </div>
+  );
+}
 /** Modal on the native <dialog>: focus trap, Esc and focus return come from the browser. */
 export function Dialog({
   open, onOpenChange, title, label, description, footer, tone = "default", size = "md", dismissible = true,
@@ -232,10 +254,7 @@ export function Dialog({
   const titleId = useId();
   const descId = useId();
   useEffect(() => {
-    const d = ref.current;
-    if (!d) return;
-    if (open && !d.open) d.showModal();
-    else if (!open && d.open) d.close();
+    if (!open && ref.current?.open) ref.current.close();
   }, [open]);
   return (
     <dialog
@@ -250,14 +269,9 @@ export function Dialog({
     >
       {open && (
         <>
-          <div className="amo-dialog__head">
-            <span>{label ?? (tone === "fault" ? "[ Fault ]" : "Dialog")}</span>
-            {dismissible && (
-              <button type="button" className="amo-btn amo-icon-btn amo-btn--sm" aria-label="Close" onClick={() => onOpenChange(false)}>
-                <span aria-hidden="true">✕</span>
-              </button>
-            )}
-          </div>
+          <DialogHead onClose={dismissible ? () => onOpenChange(false) : undefined}>
+            {label ?? (tone === "fault" ? "[ Fault ]" : "Dialog")}
+          </DialogHead>
           <div className="amo-dialog__body">
             <h2 id={titleId} className="amo-dialog__title">{title}</h2>
             {description != null && <p id={descId} className="amo-dialog__desc">{description}</p>}
