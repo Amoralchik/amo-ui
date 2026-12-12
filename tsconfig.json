@@ -14,7 +14,7 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
     "resolveJsonModule": true,
-    "paths": { "amo-ui": ["./src/index.ts"] },
+    "paths": { "amo-ui": ["./src/index.ts"], "amo-ui/locales/*": ["./src/locales/*.ts"] },
     "noEmit": true,
     "types": ["vite/client"]
   },

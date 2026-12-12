@@ -41,6 +41,10 @@ src/styles/             tokens.css (generated), base layers, components/*.css
 src/styles/skins/       editorial.css (generated), workspace.css
 src/components/*.tsx    React components, one file per group
 src/index.ts            public API: every export is listed by hand
+src/labels.ts           every word the components show or read out: AmoLabels and `en`
+src/locales/            uk.ts, ru.ts: each its own entry point
+src/link.tsx            useLink(): the app's router link, or a plain <a>
+src/format.ts           number formatting, and the default locale
 src/enhance.ts          second entry point: vanilla JS for pages without React
 src/test-setup.ts       third entry point: jsdom stand-ins for tests, ours and apps'
 src/utils.ts            cx, vars, space, px, RTL helpers, seededRandom
@@ -142,7 +146,11 @@ The docs import `amo-ui` through an alias to `src/index.ts` and load
   `onChange`, `open` / `onOpenChange`).
 - Form controls call `useFieldProps()` so `Field` can wire id, description and
   error.
-- Links go through `renderLink`. Never import a router.
+- Links go through `useLink()`, never a bare `<a href>`. Never import a router.
+- **No words in a component**, `aria-label`s included. Add them to `AmoLabels`, `en`
+  and every file in `src/locales/`, and read them with `useWords()`. A string with
+  a number or name in it is a function. Order: prop, provider, English.
+- Numbers, dates and sorting use the `locale` from `useWords()`.
 - Reuse `useLayer()` and `place()` for anything that floats, and native
   `<dialog>` for modals. Don't write a second positioning or dismiss routine.
 - Doc comments on exports and props are the editor docs users see. Write them for
@@ -185,6 +193,8 @@ respects `prefers-reduced-motion`.
   the test. `expectAccessible()` runs axe; call it with the overlay open.
 - Wide content scrolls in its own frame, never the page. `tests/visual/phone.spec.ts`
   checks every docs page at 390px. A new page goes in `tests/visual/pages.ts`.
+- A new component goes on a page in `tests/provider.test.tsx`, with Cyrillic content.
+  That test fails on English in text or spoken attributes, and on unused labels.
 - jsdom has no layout and `src/test-setup.ts` only imitates dialogs and popovers.
   For focus, Esc or top-layer behavior, check a real browser too.
 - Esc belongs to the newest layer. A layer must `preventDefault()` it, or the

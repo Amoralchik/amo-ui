@@ -3,6 +3,8 @@ import {
   type ComponentPropsWithRef, type CSSProperties, type KeyboardEvent, type ReactNode,
 } from "react";
 import { cx, px, seededRandom, vars, type Length, inlineKey } from "../utils";
+import { useLink } from "../link";
+import { useWords } from "./Provider";
 import type { Tone } from "./Primitives";
 
 /* ============================================================
@@ -153,6 +155,7 @@ export interface AvatarGroupProps extends ComponentPropsWithRef<"div"> {
 }
 /** Overlapping stack of Avatars. */
 export function AvatarGroup({ max, label, className, children, ...rest }: AvatarGroupProps) {
+  const { labels: t } = useWords();
   const all = Children.toArray(children).filter(isValidElement);
   const shown = max !== undefined ? all.slice(0, max) : all;
   const extra = all.length - shown.length;
@@ -161,7 +164,7 @@ export function AvatarGroup({ max, label, className, children, ...rest }: Avatar
     <div role="group" aria-label={label} className={cx("amo-avatar-group", className)} {...rest}>
       {shown}
       {extra > 0 && (
-        <span className="amo-avatar amo-avatar--more" style={{ "--avatar": `${AVATAR_PX[size]}px` } as CSSProperties} aria-label={`and ${extra} more`} role="img">
+        <span className="amo-avatar amo-avatar--more" style={{ "--avatar": `${AVATAR_PX[size]}px` } as CSSProperties} aria-label={t.avatarGroup.more(extra)} role="img">
           <span aria-hidden="true">+{extra}</span>
         </span>
       )}
@@ -277,6 +280,7 @@ export interface ItemProps extends Omit<ComponentPropsWithRef<"div">, "title"> {
 export function Item({
   media, title, description, meta, actions, href, target, rel, size = "md", variant = "plain", className, ...rest
 }: ItemProps) {
+  const link = useLink();
   return (
     <div
       className={cx("amo-item", size === "sm" && "amo-item--sm", variant !== "plain" && `amo-item--${variant}`, href !== undefined && "amo-item--link", className)}
@@ -285,7 +289,7 @@ export function Item({
       {media != null && <span className="amo-item__media">{media}</span>}
       <span className="amo-item__body">
         <span className="amo-item__title">
-          {href !== undefined ? <a href={href} target={target} rel={rel ?? (target === "_blank" ? "noopener" : undefined)}>{title}</a> : title}
+          {href !== undefined ? link({ href, target, rel: rel ?? (target === "_blank" ? "noopener" : undefined), className: "", children: title }) : title}
         </span>
         {description != null && <span className="amo-item__desc">{description}</span>}
       </span>

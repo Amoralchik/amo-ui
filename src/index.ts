@@ -5,6 +5,10 @@ export { cx } from "./utils";
 export type { ClassValue, Space, SpaceKey, Length } from "./utils";
 
 export { Theme, useRootTheme, ACCENTS } from "./components/Theme";
+export { AmoProvider, useAmo } from "./components/Provider";
+export type { AmoProviderProps, AmoSettings } from "./components/Provider";
+export { en } from "./labels";
+export type { AmoLabels, AmoLabelOverrides, FormatNumber } from "./labels";
 export { accentStyle, accentTokens, contrast } from "./accent";
 export type { AccentSurfaces, AccentTokens } from "./accent";
 export type { Accent, AccentValue, Density, HoverMode, ThemeMode, ThemeProps } from "./components/Theme";

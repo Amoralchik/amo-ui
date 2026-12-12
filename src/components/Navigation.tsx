@@ -1,23 +1,13 @@
 import {
   Fragment, useCallback, useEffect, useId, useMemo, useRef, useState,
-  type ComponentPropsWithRef, type KeyboardEvent, type MouseEventHandler, type ReactNode,
+  type ComponentPropsWithRef, type KeyboardEvent, type ReactNode,
 } from "react";
+import { useLink, type RenderLink } from "../link";
 import { cx, inlineKey } from "../utils";
 import { Kbd } from "./Primitives";
+import { useWords } from "./Provider";
 
-/* ============================================================
-   Shared: router-agnostic links
-   ============================================================ */
-export interface NavLinkRenderProps {
-  href: string;
-  className: string;
-  "aria-current"?: "page" | undefined;
-  onClick?: MouseEventHandler<HTMLAnchorElement>;
-  children: ReactNode;
-}
-/** Render your router's link (Next, React Router…). Default: a plain <a>. */
-export type RenderLink = (props: NavLinkRenderProps) => ReactNode;
-const defaultLink: RenderLink = (p) => <a {...p} />;
+export type { NavLinkRenderProps, RenderLink } from "../link";
 
 /* ============================================================
    Top bar
@@ -45,8 +35,11 @@ export interface TopBarProps extends ComponentPropsWithRef<"header"> {
 }
 /** Site header: brand, nav links (collapse to a menu below 760px), actions. */
 export function TopBar({
-  brand, brandHref = "/", links = [], actions, sticky, navLabel = "Main", navAlign = "start", renderLink = defaultLink, className, ...rest
+  brand, brandHref = "/", links = [], actions, sticky, navLabel: navLabelProp, navAlign = "start", renderLink: ownLink, className, ...rest
 }: TopBarProps) {
+  const { nav: t } = useWords().labels;
+  const navLabel = navLabelProp ?? t.main;
+  const renderLink = useLink(ownLink);
   const [open, setOpen] = useState(false);
   const menuId = useId();
   // Hydrated: tell amo-ui/enhance to leave this bar to React.
@@ -80,7 +73,7 @@ export function TopBar({
           <button
             type="button"
             className="amo-btn amo-icon-btn amo-btn--sm amo-topbar__toggle"
-            aria-label="Menu"
+            aria-label={t.menu}
             aria-expanded={open}
             aria-controls={menuId}
             onClick={() => setOpen((o) => !o)}
@@ -206,9 +199,11 @@ export interface BreadcrumbProps extends ComponentPropsWithRef<"nav"> {
   renderLink?: RenderLink;
 }
 /** Path trail: HOME / PROJECTS / REM. */
-export function Breadcrumb({ items, prompt, renderLink = defaultLink, className, "aria-label": aria = "Breadcrumb", ...rest }: BreadcrumbProps) {
+export function Breadcrumb({ items, prompt, renderLink: ownLink, className, "aria-label": aria, ...rest }: BreadcrumbProps) {
+  const { labels: t } = useWords();
+  const renderLink = useLink(ownLink);
   return (
-    <nav className={cx("amo-breadcrumb", prompt && "amo-breadcrumb--prompt", className)} aria-label={aria} {...rest}>
+    <nav className={cx("amo-breadcrumb", prompt && "amo-breadcrumb--prompt", className)} aria-label={aria ?? t.breadcrumb.label} {...rest}>
       <ol>
         {items.map((it, i) => {
           const last = i === items.length - 1;
@@ -260,15 +255,14 @@ export interface PaginationProps extends Omit<ComponentPropsWithRef<"nav">, "onC
   labels?: Partial<PaginationLabels>;
 }
 export interface PaginationLabels { prev: string; next: string; prevPage: string; nextPage: string; page: (n: number) => string }
-const PAGE_WORDS: PaginationLabels = {
-  prev: "Prev", next: "Next", prevPage: "Previous page", nextPage: "Next page", page: (n) => `Page ${n}`,
-};
 /** Page navigation. Buttons with onPageChange, links with getHref. */
 export function Pagination({
-  page, count, onPageChange, getHref, siblings = 1, pad = true, renderLink = defaultLink, labels,
-  className, "aria-label": aria = "Pagination", ...rest
+  page, count, onPageChange, getHref, siblings = 1, pad = true, renderLink: ownLink, labels,
+  className, "aria-label": aria, ...rest
 }: PaginationProps) {
-  const words = { ...PAGE_WORDS, ...labels };
+  const { pagination } = useWords().labels;
+  const words = { ...pagination, ...labels };
+  const renderLink = useLink(ownLink);
   const fmt = (n: number) => (pad ? String(n).padStart(2, "0") : String(n));
   const item = (p: number, children: ReactNode, opts: { current?: boolean; disabled?: boolean; label?: string } = {}) => {
     const cls = "amo-page";
@@ -289,7 +283,7 @@ export function Pagination({
     );
   };
   return (
-    <nav className={cx("amo-pagination", className)} aria-label={aria} {...rest}>
+    <nav className={cx("amo-pagination", className)} aria-label={aria ?? pagination.label} {...rest}>
       <ul>
         <li>{item(page - 1, <><span className="amo-mirror" aria-hidden="true">←</span> {words.prev}</>, { disabled: page <= 1, label: words.prevPage })}</li>
         {pageRange(page, count, siblings).map((p, i) => (
@@ -385,9 +379,10 @@ export interface CommandPaletteProps {
  * ```
  */
 export function CommandPalette({
-  open, onOpenChange, commands, placeholder = "Type a command or search", empty = "No matches",
-  label = "Command palette", hideFooter, className,
+  open, onOpenChange, commands, placeholder, empty, label: labelProp, hideFooter, className,
 }: CommandPaletteProps) {
+  const { commandPalette: t } = useWords().labels;
+  const label = labelProp ?? t.label;
   const ref = useRef<HTMLDialogElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const [query, setQuery] = useState("");
@@ -472,7 +467,7 @@ export function CommandPalette({
               aria-autocomplete="list"
               aria-activedescendant={flat.length ? optId(active) : undefined}
               aria-label={label}
-              placeholder={placeholder}
+              placeholder={placeholder ?? t.placeholder}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={onKeyDown}
@@ -482,7 +477,7 @@ export function CommandPalette({
             />
           </div>
           <ul ref={listRef} id={`${base}-list`} className="amo-palette__list" role="listbox" aria-label={label}>
-            {flat.length === 0 && <li className="amo-palette__empty" role="presentation">{empty}</li>}
+            {flat.length === 0 && <li className="amo-palette__empty" role="presentation">{empty === undefined ? t.empty : empty}</li>}
             {sections.map((s, si) => (
               <Fragment key={s.group ?? `_${si}`}>
                 {s.group && <li className="amo-palette__group" role="presentation">{s.group}</li>}
@@ -517,9 +512,9 @@ export function CommandPalette({
           </ul>
           {!hideFooter && (
             <div className="amo-palette__foot" aria-hidden="true">
-              <span><Kbd>↑</Kbd><Kbd>↓</Kbd> Move</span>
-              <span><Kbd>↵</Kbd> Run</span>
-              <span><Kbd>Esc</Kbd> Close</span>
+              <span><Kbd>↑</Kbd><Kbd>↓</Kbd> {t.move}</span>
+              <span><Kbd>↵</Kbd> {t.run}</span>
+              <span><Kbd>Esc</Kbd> {t.close}</span>
               <span style={{ marginInlineStart: "auto" }}>{flat.length} / {commands.length}</span>
             </div>
           )}

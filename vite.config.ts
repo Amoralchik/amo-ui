@@ -8,7 +8,10 @@ export default defineConfig({
   base: "./",
   plugins: [react()],
   resolve: {
-    alias: { "amo-ui": fileURLToPath(new URL("./src/index.ts", import.meta.url)) },
+    alias: [
+      { find: /^amo-ui$/, replacement: fileURLToPath(new URL("./src/index.ts", import.meta.url)) },
+      { find: /^amo-ui\/locales\//, replacement: fileURLToPath(new URL("./src/locales/", import.meta.url)) },
+    ],
   },
   server: { port: 5318, strictPort: true },
   build: {

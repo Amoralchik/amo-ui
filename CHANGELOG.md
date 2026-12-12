@@ -6,6 +6,10 @@
 - New `amo-ui/core.css`: tokens and components without the reset or any bare-element styles, for apps that already have their own.
 - **Skins.** A documented set of tokens an app may change, so it can keep its own look: `--amo-surface`, `--amo-surface-raised`, `--amo-control-border`, `--amo-control-border-color`, `--amo-heading-weight` / `-style` / `-width` / `-transform`, `--amo-hover-lift` and `--amo-hover-invert`, next to the existing colors and fonts. `amo-ui/contract.json` lists them; other `--amo-*` tokens are private. The default look has not changed.
 - New `amo-ui/skins/workspace.css` (dashboards: tinted page, white surfaces, 1px borders, no lift) and `amo-ui/skins/editorial.css` (the default). Turn one on with `data-amo-skin` or `<Theme skin>`.
+- **Languages and links.** New `AmoProvider` sets the language (`locale`, `labels`) and your router's link (`renderLink`) for every component, and `useAmo()` reads them. Every word the components show or read out can now be translated. Ukrainian and Russian ship as `amo-ui/locales/uk` and `amo-ui/locales/ru`. Without the provider nothing needs to change.
+- `renderLink` now also reaches `Button`, `Link`, `Card`, `Item`, `BarList`, `IndexRow`, `DropdownMenu`, `Menubar`, `ContextMenu` and `Attachment`, through the provider. Its props can be any `<a>` prop, so pass on everything you get.
+- **Changed:** tables sort text by the provider's locale, `en-US` by default, not by the browser's language. Server and browser now agree on the order.
+- `formatValue()` and `formatBytes()` take a locale.
 - **Density.** `data-density="compact"` on the page or any subtree, or `<Theme density>`, makes controls, tables, menus, cards and text smaller for dashboards. Touch screens keep 44px targets and 16px fields. The default sizes have not changed.
 - New `xs` size for `Button` and `IconButton` (28px, 24px in compact).
 - New `data-amo-hover="lift | invert | none"` and `<Theme hover>`, for the page or any subtree.

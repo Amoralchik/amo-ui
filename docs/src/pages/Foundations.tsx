@@ -177,6 +177,19 @@ export function Foundations({ accent, setAccent }: PageProps) {
             { prop: "Stays left to right", type: "—", note: "Code, keyboard keys, one-time codes, terminals, and the plot area of charts, so time runs the same way everywhere." },
           ]} />
         </Section>
+
+        <Section id="language" aria-labelledby="language-title">
+          <SectionHead split num="06 / Language & links" titleId="language-title" title={<>Say it<br />once.</>}
+            lede={<>Wrap the app in <code>AmoProvider</code> to translate every word the components show or read out, format numbers and dates, and send links through your router. It is optional: without it you get English and plain links.</>} />
+          <Demo name="language/Languages" layout="block" />
+          <ApiTable rows={[
+            { prop: "locale", type: "string", note: 'For numbers, dates and sorting: "uk", "de-AT". Default "en-US". Set lang on <html> yourself.' },
+            { prop: "labels", type: "AmoLabelOverrides", note: "uk and ru ship as amo-ui/locales/uk and amo-ui/locales/ru. Your own set can be partial; the rest stays English." },
+            { prop: "renderLink", type: "(props) => ReactNode", note: "Your router's link, for every component with an href. Other sites, new tabs, downloads, mailto: and #anchors stay plain links." },
+            { prop: "useAmo()", type: "{ locale, labels, renderLink, formatNumber }", note: "The same settings for your own components." },
+            { prop: "Order", type: "prop → provider → English", note: "A prop on a component wins. An inner provider changes only what it sets." },
+          ]} />
+        </Section>
       </Container>
     </>
   );

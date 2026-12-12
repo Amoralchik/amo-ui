@@ -3,17 +3,11 @@ import {
   type ComponentPropsWithRef, type FocusEvent, type PointerEvent, type ReactElement, type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
+import { formatPercent } from "../format";
 import { cx, px, vars, type Length } from "../utils";
+import { useWords } from "./Provider";
 
 export type FeedbackTone = "neutral" | "info" | "ok" | "warn" | "fault" | "busy";
-const STATE_LABEL: Record<FeedbackTone, string> = {
-  neutral: "Note",
-  info: "Notice",
-  ok: "Stable",
-  warn: "Caution",
-  fault: "Fault",
-  busy: "Initializing",
-};
 
 /* ============================================================
    Alert
@@ -33,9 +27,10 @@ export interface AlertProps extends Omit<ComponentPropsWithRef<"div">, "title"> 
 }
 /** Inline system message. Fault alerts use role="alert", the rest role="status". */
 export function Alert({
-  tone = "neutral", state, title, actions, onDismiss, dismissLabel = "Dismiss", className, children, role, ...rest
+  tone = "neutral", state, title, actions, onDismiss, dismissLabel, className, children, role, ...rest
 }: AlertProps) {
-  const label = state === undefined ? STATE_LABEL[tone] : state;
+  const { labels: t } = useWords();
+  const label = state === undefined ? t.tone[tone] : state;
   return (
     <div role={role ?? (tone === "fault" ? "alert" : "status")} className={cx("amo-alert", `amo-alert--${tone}`, className)} {...rest}>
       <div className="amo-alert__head" style={{ gridColumn: 2, display: "grid", gap: 4 }}>
@@ -43,7 +38,7 @@ export function Alert({
         {title != null && <p className="amo-alert__title">{title}</p>}
       </div>
       {onDismiss && (
-        <button type="button" className="amo-btn amo-icon-btn amo-btn--sm amo-alert__close" aria-label={dismissLabel} onClick={onDismiss}>
+        <button type="button" className="amo-btn amo-icon-btn amo-btn--sm amo-alert__close" aria-label={dismissLabel ?? t.alert.dismiss} onClick={onDismiss}>
           <span aria-hidden="true">✕</span>
         </button>
       )}
@@ -79,12 +74,13 @@ export function Progress({
   value, max = 100, variant = "bar", steps, label, showValue, format, tone = "accent", height,
   className, style, "aria-label": ariaLabel, ...rest
 }: ProgressProps) {
+  const { labels: t, locale } = useWords();
   const labelId = useId();
   const indeterminate = value === undefined;
   const ratio = indeterminate ? 0 : Math.min(1, Math.max(0, value / max));
   const n = steps ?? (variant === "dots" ? 10 : 20);
   const on = Math.round(ratio * n);
-  const text = indeterminate ? null : format ? format(value, max) : `${Math.round(ratio * 100)}%`;
+  const text = indeterminate ? null : format ? format(value, max) : formatPercent(ratio, locale);
   const show = showValue ?? label != null;
   return (
     <div
@@ -101,7 +97,7 @@ export function Progress({
       <div
         role="progressbar"
         aria-labelledby={label != null ? labelId : undefined}
-        aria-label={label == null ? ariaLabel ?? "Progress" : undefined}
+        aria-label={label == null ? ariaLabel ?? t.progress.label : undefined}
         aria-valuemin={indeterminate ? undefined : 0}
         aria-valuemax={indeterminate ? undefined : max}
         aria-valuenow={indeterminate ? undefined : value}
@@ -128,7 +124,9 @@ export interface SpinnerProps extends Omit<ComponentPropsWithRef<"span">, "child
   label?: string | null;
 }
 /** Four quarter-blocks stepping clockwise. */
-export function Spinner({ size = "md", tone = "ink", label = "Loading", className, ...rest }: SpinnerProps) {
+export function Spinner({ size = "md", tone = "ink", label: labelProp, className, ...rest }: SpinnerProps) {
+  const { labels: t } = useWords();
+  const label = labelProp === undefined ? t.spinner.label : labelProp;
   return (
     <span
       role={label ? "status" : undefined}
@@ -230,6 +228,7 @@ export interface DialogProps extends Omit<ComponentPropsWithRef<"dialog">, "open
  * dialog has to be open by then or the browser ignores it, so this must come before the content.
  */
 export function DialogHead({ onClose, children }: { onClose?: () => void; children: ReactNode }) {
+  const { labels: t } = useWords();
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const dialog = ref.current?.closest("dialog");
@@ -239,7 +238,7 @@ export function DialogHead({ onClose, children }: { onClose?: () => void; childr
     <div ref={ref} className="amo-dialog__head">
       <span>{children}</span>
       {onClose && (
-        <button type="button" className="amo-btn amo-icon-btn amo-btn--sm" aria-label="Close" onClick={onClose}>
+        <button type="button" className="amo-btn amo-icon-btn amo-btn--sm" aria-label={t.dialog.close} onClick={onClose}>
           <span aria-hidden="true">✕</span>
         </button>
       )}
@@ -251,6 +250,7 @@ export function Dialog({
   open, onOpenChange, title, label, description, footer, tone = "default", size = "md", dismissible = true,
   className, children, ...rest
 }: DialogProps) {
+  const { labels: t } = useWords();
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descId = useId();
@@ -271,7 +271,7 @@ export function Dialog({
       {open && (
         <>
           <DialogHead onClose={dismissible ? () => onOpenChange(false) : undefined}>
-            {label ?? (tone === "fault" ? "[ Fault ]" : "Dialog")}
+            {label ?? (tone === "fault" ? t.dialog.faultLabel : t.dialog.label)}
           </DialogHead>
           <div className="amo-dialog__body">
             <h2 id={titleId} className="amo-dialog__title">{title}</h2>
@@ -326,7 +326,8 @@ export interface ToastProviderProps {
   label?: string;
 }
 /** Renders the toast stack in a portal and provides useToast(). */
-export function ToastProvider({ children, position = "bottom-end", max = 4, label = "Notifications" }: ToastProviderProps) {
+export function ToastProvider({ children, position = "bottom-end", max = 4, label }: ToastProviderProps) {
+  const { labels: t } = useWords();
   const [items, setItems] = useState<ToastItem[]>([]);
   const [mounted, setMounted] = useState(false);
   const seq = useRef(0);
@@ -352,41 +353,41 @@ export function ToastProvider({ children, position = "bottom-end", max = 4, labe
     <ToastContext.Provider value={api}>
       {children}
       {mounted && createPortal(
-        <section aria-label={label}>
+        <section aria-label={label ?? t.toast.region}>
           <ol className="amo-toaster" data-position={position} aria-live="polite">
-            {items.map((t) => {
-              const tone = t.tone ?? "neutral";
-              const duration = t.duration ?? (tone === "fault" ? Infinity : 5000);
+            {items.map((item) => {
+              const tone = item.tone ?? "neutral";
+              const duration = item.duration ?? (tone === "fault" ? Infinity : 5000);
               return (
                 <li
-                  key={t.id}
+                  key={item.id}
                   className={cx("amo-toast", `amo-toast--${tone}`)}
                   role={tone === "fault" ? "alert" : undefined}
-                  data-leaving={t.leaving || undefined}
-                  onAnimationEnd={(e) => { if (t.leaving && e.target === e.currentTarget) remove(t.id); }}
+                  data-leaving={item.leaving || undefined}
+                  onAnimationEnd={(e) => { if (item.leaving && e.target === e.currentTarget) remove(item.id); }}
                 >
-                  <span className="amo-toast__state">[ {t.state ?? STATE_LABEL[tone]} ]</span>
-                  <p className="amo-toast__title">{t.title}</p>
-                  {t.description != null && <p className="amo-toast__desc">{t.description}</p>}
-                  {t.action && (
+                  <span className="amo-toast__state">[ {item.state ?? t.tone[tone]} ]</span>
+                  <p className="amo-toast__title">{item.title}</p>
+                  {item.description != null && <p className="amo-toast__desc">{item.description}</p>}
+                  {item.action && (
                     <button
                       type="button"
                       className="amo-btn amo-btn--sm amo-toast__action"
-                      onClick={() => { t.action?.onClick(); dismiss(t.id); }}
+                      onClick={() => { item.action?.onClick(); dismiss(item.id); }}
                     >
-                      {t.action.label}
+                      {item.action.label}
                     </button>
                   )}
-                  <button type="button" className="amo-btn amo-icon-btn amo-btn--sm amo-btn--ghost amo-toast__close" aria-label="Dismiss notification" onClick={() => dismiss(t.id)}>
+                  <button type="button" className="amo-btn amo-icon-btn amo-btn--sm amo-btn--ghost amo-toast__close" aria-label={t.toast.dismiss} onClick={() => dismiss(item.id)}>
                     <span aria-hidden="true">✕</span>
                   </button>
-                  {Number.isFinite(duration) && !t.leaving && (
+                  {Number.isFinite(duration) && !item.leaving && (
                     // The bar's animation is the timer: hover/focus pauses it in CSS, its end dismisses.
                     <span
                       className="amo-toast__timer"
                       aria-hidden="true"
                       style={vars(undefined, { "--_dur": `${duration}ms` })}
-                      onAnimationEnd={(e) => { e.stopPropagation(); dismiss(t.id); }}
+                      onAnimationEnd={(e) => { e.stopPropagation(); dismiss(item.id); }}
                     />
                   )}
                 </li>

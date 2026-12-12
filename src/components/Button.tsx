@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef, MouseEvent, ReactNode } from "react";
+import { useLink } from "../link";
 import { cx } from "../utils";
 
 export type ButtonVariant = "default" | "accent" | "ink" | "ghost" | "danger";
@@ -51,22 +52,15 @@ function content(children: ReactNode, arrow: ButtonOwnProps["arrow"]) {
 export function Button(props: ButtonProps) {
   const { variant, size, block, busy, arrow, disabled, className, children, ...rest } = props;
   const cls = classes({ variant, size, block }, className);
+  const link = useLink();
 
   if (rest.href !== undefined) {
     const { onClick, ...anchor } = rest as Omit<AsAnchor, keyof ButtonOwnProps>;
-    return (
-      <a
-        {...anchor}
-        className={cls}
-        aria-disabled={disabled || undefined}
-        aria-busy={busy || undefined}
-        tabIndex={disabled ? -1 : anchor.tabIndex}
-        href={disabled ? undefined : anchor.href}
-        onClick={(e: MouseEvent<HTMLAnchorElement>) => (disabled ? e.preventDefault() : onClick?.(e))}
-      >
-        {content(children, arrow)}
-      </a>
-    );
+    const props = { ...anchor, className: cls ?? "", "aria-busy": busy || undefined, children: content(children, arrow) };
+    if (disabled) {
+      return <a {...props} href={undefined} tabIndex={-1} aria-disabled onClick={(e: MouseEvent<HTMLAnchorElement>) => e.preventDefault()} />;
+    }
+    return link({ ...props, onClick });
   }
 
   const { type = "button", ...button } = rest as Omit<AsButton, keyof ButtonOwnProps>;

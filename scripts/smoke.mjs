@@ -34,7 +34,8 @@ try {
     import { fileURLToPath } from "node:url";
     import { createElement } from "react";
     import { renderToString } from "react-dom/server";
-    import { Button } from "amo-ui";
+    import { AmoProvider, Button, Spinner } from "amo-ui";
+    import { uk } from "amo-ui/locales/uk";
     import "amo-ui/enhance";
     import "amo-ui/test-setup";
     for (const path of ${JSON.stringify(Object.keys(pkg.exports))}) {
@@ -43,14 +44,19 @@ try {
     }
     const html = renderToString(createElement(Button, { variant: "accent" }, "Go"));
     if (!html.includes("amo-btn--accent")) throw new Error("unexpected markup: " + html);
+    const translated = renderToString(createElement(AmoProvider, { labels: uk }, createElement(Spinner)));
+    if (!translated.includes(uk.spinner.label)) throw new Error("not translated: " + translated);
   `);
   execFileSync(process.execPath, ["use.mjs"], { cwd: dir, stdio: "inherit" });
 
   writeFileSync(join(dir, "use.tsx"), `
-    import { Button, type ButtonProps } from "amo-ui";
+    import { AmoProvider, Button, type ButtonProps, type RenderLink } from "amo-ui";
+    import { ru } from "amo-ui/locales/ru";
     import "amo-ui/test-setup";
     const props: ButtonProps = { variant: "accent" };
     export const ok = <Button {...props}>Go</Button>;
+    const renderLink: RenderLink = ({ href, ...rest }) => <a href={href} {...rest} />;
+    export const app = <AmoProvider locale="ru" labels={ru} renderLink={renderLink}>{ok}</AmoProvider>;
     // @ts-expect-error: not a variant
     export const bad = <Button variant="nope" />;
   `);

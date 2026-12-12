@@ -1,6 +1,7 @@
 import { Children, useCallback, useEffect, useRef, useState, type ComponentPropsWithRef, type KeyboardEvent, type ReactNode } from "react";
 import { cx, px, vars, type Length, inlineKey, isRtl } from "../utils";
 import { IconButton } from "./Button";
+import { useWords } from "./Provider";
 
 export interface CarouselProps extends Omit<ComponentPropsWithRef<"section">, "children"> {
   /** Accessible name: "Recent posters". */
@@ -35,6 +36,7 @@ export function Carousel({
   label, children, slideWidth = "100%", gap = 16, align = "start", loop, autoplay, markers = true, counter = true,
   onIndexChange, className, style, onPointerEnter, onPointerLeave, onFocus, onBlur, ...rest
 }: CarouselProps) {
+  const { carousel: t } = useWords().labels;
   const slides = Children.toArray(children);
   const track = useRef<HTMLDivElement>(null);
   const [stops, setStops] = useState(slides.length);
@@ -99,7 +101,7 @@ export function Carousel({
     const next = loop || auto ? (to + at.length) % at.length : Math.min(at.length - 1, Math.max(0, to));
     target.current = next;
     setIndex(next);
-    if (!auto) setSaid(`Slide ${next + 1} of ${at.length}`);
+    if (!auto) setSaid(t.moved(next + 1, at.length));
     const el = track.current;
     el?.scrollTo({ left: at[next]! * (isRtl(el) ? -1 : 1), behavior: reduced() ? "auto" : "smooth" });
   };
@@ -111,8 +113,8 @@ export function Carousel({
   useEffect(() => { goRef.current = go; });
   useEffect(() => {
     if (!running || reduced()) return;
-    const t = setInterval(() => { if (!document.hidden) goRef.current(index + 1, true); }, autoplay);
-    return () => clearInterval(t);
+    const timer = setInterval(() => { if (!document.hidden) goRef.current(index + 1, true); }, autoplay);
+    return () => clearInterval(timer);
   }, [running, autoplay, index]);
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -129,7 +131,7 @@ export function Carousel({
   return (
     <section
       className={cx("amo-carousel", align === "center" && "amo-carousel--center", className)}
-      aria-roledescription="carousel"
+      aria-roledescription={t.carousel}
       aria-label={label}
       style={vars(style, { "--_slide": px(slideWidth), "--_gap": px(gap) })}
       onPointerEnter={(e) => { onPointerEnter?.(e); if (e.pointerType === "mouse") setHeld(true); }}
@@ -143,7 +145,7 @@ export function Carousel({
         className="amo-carousel__track"
         tabIndex={0}
         role="group"
-        aria-label={`${label}, slides`}
+        aria-label={t.slides(label)}
         onScroll={sync}
         onScrollEnd={() => { release(); sync(); }} // wherever it came to rest is the truth
         onWheel={release}
@@ -151,7 +153,7 @@ export function Carousel({
         onKeyDown={onKeyDown}
       >
         {slides.map((s, i) => (
-          <div key={i} className="amo-carousel__slide" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}`}>{s}</div>
+          <div key={i} className="amo-carousel__slide" role="group" aria-roledescription={t.slide} aria-label={t.position(i + 1, slides.length)}>{s}</div>
         ))}
       </div>
       {stops > 1 && (
@@ -160,7 +162,7 @@ export function Carousel({
           {markers && (
             <div className="amo-carousel__marks">
               {Array.from({ length: stops }, (_, i) => (
-                <button key={i} type="button" aria-label={`Go to slide ${i + 1}`} aria-current={i === index ? "true" : undefined} onClick={() => go(i)} />
+                <button key={i} type="button" aria-label={t.goTo(i + 1)} aria-current={i === index ? "true" : undefined} onClick={() => go(i)} />
               ))}
             </div>
           )}
@@ -168,15 +170,15 @@ export function Carousel({
             {!!autoplay && (
               <IconButton
                 size="sm"
-                label={playing ? "Pause slides" : "Play slides"}
+                label={playing ? t.pause : t.play}
                 icon={playing ? "❚❚" : "▶"}
                 // An explicit Play runs even though the button still has focus.
                 onClick={() => { setPlaying(!playing); setHeld(false); }}
               />
             )}
             {/* aria-disabled, not disabled: focus stays on the button when it reaches an end. */}
-            <IconButton size="sm" label="Previous slide" icon={<span className="amo-mirror" aria-hidden="true">←</span>} aria-disabled={atStart || undefined} onClick={() => step(-1)} />
-            <IconButton size="sm" label="Next slide" icon={<span className="amo-mirror" aria-hidden="true">→</span>} aria-disabled={atEnd || undefined} onClick={() => step(1)} />
+            <IconButton size="sm" label={t.previous} icon={<span className="amo-mirror" aria-hidden="true">←</span>} aria-disabled={atStart || undefined} onClick={() => step(-1)} />
+            <IconButton size="sm" label={t.next} icon={<span className="amo-mirror" aria-hidden="true">→</span>} aria-disabled={atEnd || undefined} onClick={() => step(1)} />
           </div>
         </div>
       )}

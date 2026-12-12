@@ -5,9 +5,11 @@ import {
 } from "react";
 import { cx, inlineKey, isRtl } from "../utils";
 import { place, type Align, type AnchorRect, type PlaceOptions, type Side } from "../position";
+import { useLink } from "../link";
 import { Button } from "./Button";
 import { Dialog, DialogHead } from "./Feedback";
 import { useFieldProps } from "./Form";
+import { useWords } from "./Provider";
 
 export type { Side, Align } from "../position";
 
@@ -316,6 +318,7 @@ export interface MenuListProps {
 
 /** @internal */
 export function MenuList({ id, items, label, labelledBy, focus, onClose, onNav }: MenuListProps) {
+  const link = useLink();
   const listRef = useRef<HTMLUListElement>(null);
   const typed = useRef({ text: "", at: 0 });
 
@@ -399,11 +402,9 @@ export function MenuList({ id, items, label, labelledBy, focus, onClose, onNav }
         );
         return (
           <li key={key} role="none">
-            {item.href !== undefined && !item.disabled ? (
-              <a role="menuitem" href={item.href} className={cls} onClick={activate} {...common}>{inner}</a>
-            ) : (
-              <button type="button" role="menuitem" className={cls} onClick={activate} {...common}>{inner}</button>
-            )}
+            {item.href !== undefined && !item.disabled
+              ? link({ href: item.href, role: "menuitem", className: cls ?? "", onClick: activate, ...common, children: inner })
+              : <button type="button" role="menuitem" className={cls} onClick={activate} {...common}>{inner}</button>}
           </li>
         );
       })}
@@ -485,7 +486,9 @@ export interface ContextMenuProps extends ComponentPropsWithRef<"div"> {
   disabled?: boolean;
 }
 /** Right-click menu for an area. Keyboard: Shift+F10 or the Menu key on anything focused inside. */
-export function ContextMenu({ items, label = "Context menu", disabled, className, children, onContextMenu, onKeyDown, ...rest }: ContextMenuProps) {
+export function ContextMenu({ items, label: labelProp, disabled, className, children, onContextMenu, onKeyDown, ...rest }: ContextMenuProps) {
+  const { contextMenu } = useWords().labels;
+  const label = labelProp ?? contextMenu.label;
   const [point, setPoint] = useState<AnchorRect | null>(null);
   const floating = useRef<HTMLDivElement>(null);
   const restore = useRef<HTMLElement | null>(null);
@@ -569,6 +572,7 @@ interface ListboxProps<T extends string> {
   empty?: ReactNode;
 }
 function Listbox<T extends string>({ id, options, value, active, setActive, onPick, label, labelledBy, empty }: ListboxProps<T>) {
+  const { labels: t } = useWords();
   const ref = useRef<HTMLUListElement>(null);
   useEffect(() => {
     // Scroll only the panel, never the page (scrollIntoView would move the document too).
@@ -591,7 +595,7 @@ function Listbox<T extends string>({ id, options, value, active, setActive, onPi
       // Keep focus on the trigger or input: clicking an option must not blur it.
       onMouseDown={(e) => e.preventDefault()}
     >
-      {options.length === 0 && <li className="amo-listbox__empty" role="presentation">{empty ?? "No options"}</li>}
+      {options.length === 0 && <li className="amo-listbox__empty" role="presentation">{empty ?? t.selectMenu.empty}</li>}
       {options.map((o, i) => (
         <li
           key={o.value}
@@ -638,9 +642,11 @@ export interface SelectMenuProps<T extends string = string>
  */
 export function SelectMenu<T extends string = string>(props: SelectMenuProps<T>) {
   const {
-    options, value: valueProp, defaultValue, onValueChange, placeholder = "Select…", name, required, size = "md",
+    options, value: valueProp, defaultValue, onValueChange, placeholder: placeholderProp, name, required, size = "md",
     disabled, className, style, onKeyDown, onClick, ...rest
   } = useFieldProps(props);
+  const { selectMenu } = useWords().labels;
+  const placeholder = placeholderProp === undefined ? selectMenu.placeholder : placeholderProp;
   const [inner, setInner] = useState<T | undefined>(defaultValue);
   const value = valueProp ?? inner;
   const [open, setOpen] = useState(false);
@@ -755,9 +761,12 @@ export interface ComboboxProps<T extends string = string>
 /** A text input that filters a listbox. Enter picks; Esc closes, then clears. */
 export function Combobox<T extends string = string>(props: ComboboxProps<T>) {
   const {
-    options, value: valueProp, defaultValue, onValueChange, empty = "No matches", filter, name,
-    className, style, placeholder = "Search…", onKeyDown, onBlur, ...rest
+    options, value: valueProp, defaultValue, onValueChange, empty: emptyProp, filter, name,
+    className, style, placeholder: placeholderProp, onKeyDown, onBlur, ...rest
   } = useFieldProps(props);
+  const { combobox: t } = useWords().labels;
+  const empty = emptyProp === undefined ? t.empty : emptyProp;
+  const placeholder = placeholderProp ?? t.placeholder;
   const [inner, setInner] = useState<T | undefined>(defaultValue);
   const value = valueProp ?? inner;
   const labelFor = (v: T | undefined) => {
@@ -838,7 +847,7 @@ export function Combobox<T extends string = string>(props: ComboboxProps<T>) {
       <button
         type="button"
         tabIndex={-1}
-        aria-label="Show options"
+        aria-label={t.toggle}
         className="amo-combobox__toggle"
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => { if (open) reset(); else { openAll(); inputRef.current?.focus(); } }}
@@ -875,9 +884,10 @@ export interface SheetProps extends Omit<ComponentPropsWithRef<"dialog">, "open"
 }
 /** A modal panel that slides in from an edge: filters, details, mobile navigation. */
 export function Sheet({
-  open, onOpenChange, side = "end", title, label = "Panel", description, footer, size, dismissible = true,
+  open, onOpenChange, side = "end", title, label, description, footer, size, dismissible = true,
   className, style, children, ...rest
 }: SheetProps) {
+  const { labels: t } = useWords();
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descId = useId();
@@ -901,7 +911,7 @@ export function Sheet({
         <>
           {side === "bottom" && <span className="amo-sheet__handle" aria-hidden="true" />}
           <DialogHead onClose={dismissible ? () => onOpenChange(false) : undefined}>
-            {label}
+            {label === undefined ? t.sheet.label : label}
           </DialogHead>
           <div className="amo-sheet__body">
             <h2 id={titleId} className="amo-sheet__title">{title}</h2>
@@ -943,9 +953,10 @@ export interface AlertDialogProps {
  * Esc still means Cancel, and Cancel has focus first, so the safe choice is the default.
  */
 export function AlertDialog({
-  open, onOpenChange, title, description, children, confirmLabel = "Confirm", cancelLabel = "Cancel",
+  open, onOpenChange, title, description, children, confirmLabel, cancelLabel,
   onConfirm, tone = "fault", label, busy,
 }: AlertDialogProps) {
+  const { alertDialog: t } = useWords().labels;
   return (
     <Dialog
       open={open}
@@ -955,14 +966,14 @@ export function AlertDialog({
       tone={tone}
       title={title}
       description={description}
-      label={label ?? (tone === "fault" ? "[ Confirm ] Cannot be undone" : "[ Confirm ]")}
+      label={label ?? (tone === "fault" ? t.faultLabel : t.label)}
       dismissible={false}
       onCancel={(e) => { if (busy) e.preventDefault(); }}
       footer={
         <>
-          <Button autoFocus disabled={busy} onClick={() => onOpenChange(false)}>{cancelLabel}</Button>
+          <Button autoFocus disabled={busy} onClick={() => onOpenChange(false)}>{cancelLabel ?? t.cancel}</Button>
           <Button variant={tone === "fault" ? "danger" : tone === "accent" ? "accent" : "ink"} busy={busy} onClick={onConfirm}>
-            {confirmLabel}
+            {confirmLabel ?? t.confirm}
           </Button>
         </>
       }

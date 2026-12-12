@@ -151,11 +151,35 @@ On touch screens, compact controls are at least 44px tall and fields keep 16px t
 
 Set `dir="rtl"` on `<html>` or any subtree and every component mirrors, arrow keys included. Set `lang` too: Arabic-script text drops letter tracking and gets taller headings. `side` and `position` props take `start` / `end`; `left` / `right` never flip. Add the `amo-mirror` class to your own arrow icons.
 
+## Languages and links
+
+Without any setup the components speak English and render plain `<a>` links. `AmoProvider` changes both for the whole app:
+
+```tsx
+import { AmoProvider, type RenderLink } from "amo-ui";
+import { uk } from "amo-ui/locales/uk"; // or ru from "amo-ui/locales/ru"
+import { Link } from "react-router";
+
+const renderLink: RenderLink = ({ href, ...rest }) => <Link to={href} {...rest} />;
+
+<AmoProvider locale="uk" labels={uk} renderLink={renderLink}>
+  <App />
+</AmoProvider>
+```
+
+- **`labels`** holds every word the components show or read to screen readers, grouped by component. A set can be partial. Strings with numbers are functions, so each language handles its own plurals: `rows: (n, format) => …`. The type is `AmoLabels`, and `en` is the default set.
+- **`locale`** formats numbers and dates, and sorts table text. Set `lang` on `<html>` yourself.
+- **`renderLink`** is used by every component that takes an `href`. Links to other sites, new tabs, downloads, `mailto:` and `#anchors` stay plain `<a>`.
+- A prop on a component wins over the provider, and an inner provider changes only what it sets.
+- `useAmo()` gives your own components the same `locale`, `labels`, `renderLink` and a `formatNumber()`.
+
+Create `labels` and `renderLink` outside your component, or every render updates the whole app. In Next.js, put the provider in a file with `"use client"`: functions can't be passed from server components.
+
 ## Components
 
 | Group | Components |
 |---|---|
-| **Layout** | `Container` `Grid` `GridSpan` `AutoGrid` `Stack` `Cluster` `Split` `RailLayout` `Section` `SectionHead` `Surface` `VerticalText` `Theme` |
+| **Layout** | `Container` `Grid` `GridSpan` `AutoGrid` `Stack` `Cluster` `Split` `RailLayout` `Section` `SectionHead` `Surface` `VerticalText` `Theme` `AmoProvider` + `useAmo()` |
 | **Type** | `Text` (display → micro) `Heading` `Hl` `Mark` |
 | **Patterns** | `Checker` `Stripes` `Hatch` `Dots` `GridPaper` `QuarterMark` `Block` |
 | **Primitives** | `Button` `IconButton` `ButtonGroup` `Link` `Tag` `Dot` `Status` `Meta` `KeyValue` `Kbd` `Divider` `Steps` |
@@ -173,7 +197,7 @@ Set `dir="rtl"` on `<html>` or any subtree and every component mirrors, arrow ke
 | **Feedback** | `Alert` `Progress` `Spinner` `SpinnerText` `Tooltip` `Dialog` `ToastProvider` + `useToast()` |
 | **Data & ornament** | `Table` `ArcGauge` `Marquee` `Topo` `CircleIcon` `CornerMeta` `IndexList` `IndexRow` |
 
-Links in `TopBar`, `Breadcrumb` and `Pagination` render through an optional `renderLink`, so they work with any router.
+Every link can render through your router: see [Languages and links](#languages-and-links).
 
 `Field` wires its label, hint and error to the control inside it: `id`, `aria-describedby` and `aria-invalid` are set for you.
 
