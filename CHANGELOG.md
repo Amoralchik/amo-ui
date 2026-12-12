@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.1.0 — unreleased
+## 0.1.0 — 2026-12-12
+
+First release. The notes below follow the order it was built in, newest first.
+
+### Package
+- Types resolve under TypeScript's `node16` / `nodenext` as well as `bundler`.
+- `dist/index.js` starts with `"use client"`, so Next.js server components can import it directly.
 
 ### Direction (slice 8)
 - Every component works right to left: set `dir="rtl"` on `<html>` or any subtree. Layout uses logical CSS properties; Left and Right arrow keys, carousel scrolling, resize drags, popover placement, sheets, toasts, sliders, progress bars and arrows follow the direction.

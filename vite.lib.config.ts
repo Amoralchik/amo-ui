@@ -18,6 +18,10 @@ export default defineConfig({
     },
     rollupOptions: {
       external: ["react", "react-dom", "react/jsx-runtime"],
+      output: {
+        // Components use state and effects: lets server-component frameworks (Next.js) import them as is.
+        banner: (chunk) => (chunk.name === "index" ? '"use client";' : ""),
+      },
     },
   },
 });

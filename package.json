@@ -6,6 +6,11 @@
   "license": "MIT",
   "author": "Vitalii Piven (https://amochi.dev)",
   "homepage": "https://amochi.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Amoralchik/amo-ui.git"
+  },
+  "bugs": "https://github.com/Amoralchik/amo-ui/issues",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -35,7 +40,7 @@
   "scripts": {
     "css": "node scripts/build-css.mjs",
     "dev": "node scripts/build-css.mjs && vite",
-    "build": "node scripts/clean.mjs && node scripts/build-css.mjs && vite build -c vite.lib.config.ts && tsc -p tsconfig.build.json",
+    "build": "node scripts/clean.mjs && node scripts/build-css.mjs && vite build -c vite.lib.config.ts && tsc -p tsconfig.build.json && node scripts/fix-dts.mjs",
     "build:docs": "node scripts/build-css.mjs && vite build",
     "typecheck": "tsc -p tsconfig.json",
     "contrast": "node scripts/contrast.mjs",

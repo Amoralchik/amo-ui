@@ -3,13 +3,16 @@
 A technical-editorial **React UI library**. Huge type. Tiny metadata. One loud accent.
 It's written in TypeScript with zero runtime dependencies (React is a peer). It supports light and dark and ships three accents.
 
-> Status: **0.1 — foundations, primitives, forms, containers, navigation, feedback and data.** amochi.dev now runs on it; the gaps that move turned up are in [ROADMAP.md](ROADMAP.md).
+> Status: **0.1.0**, the first release. Until 1.0, a minor version may change props or class names; the [changelog](CHANGELOG.md) says which.
 
 ## Install & use
 
 ```sh
-npm i amo-ui        # peer: react >= 19
+# peer: react >= 19
+npm i https://github.com/Amoralchik/amo-ui/releases/download/v0.1.0/amo-ui-0.1.0.tgz
 ```
+
+It isn't on the npm registry yet, so install the file attached to the [release](https://github.com/Amoralchik/amo-ui/releases).
 
 ```tsx
 import "amo-ui/styles.css";
