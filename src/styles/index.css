@@ -5,9 +5,10 @@
      dist/core.css     everything except amo.reset, for apps that
                        already have their own document styles
    Layers keep the library weaker than any unlayered app rule.
+   amo.skins stays empty here: skins/*.css fill it and load separately.
    Fonts are separate: link fonts.css yourself, or self-host.
    ============================================================ */
-@layer amo.tokens, amo.reset, amo.base, amo.components, amo.utilities;
+@layer amo.tokens, amo.skins, amo.reset, amo.base, amo.components, amo.utilities;
 
 @import url("./tokens.css") layer(amo.tokens);
 @import url("./scheme.css") layer(amo.tokens);

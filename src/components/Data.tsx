@@ -419,7 +419,7 @@ export interface ArcGaugeProps extends Omit<ComponentPropsWithRef<"div">, "child
   ticks?: number;
   /** Show min / max under the arc. */
   showScale?: boolean;
-  tone?: "accent" | "ink" | "ok" | "fault";
+  tone?: "accent" | "ink" | "ok" | "warn" | "fault";
   /** Width in px. Default 200. */
   size?: number;
   /** Stroke width in viewBox units (box is 200). Default 14. */

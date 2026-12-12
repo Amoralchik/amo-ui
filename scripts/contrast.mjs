@@ -1,6 +1,6 @@
-// AMO/UI contrast check — WCAG 2.2 ratios for every theme x accent pair.
+// AMO/UI contrast check — WCAG 2.2 ratios for every skin x theme x accent.
 // Exits 1 if any required pair fails. Run: npm run contrast
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
@@ -28,27 +28,60 @@ const check = (label, fg, bg, min) => {
   rows.push([ok ? "ok  " : "FAIL", label.padEnd(44), r.toFixed(2).padStart(6), `>= ${min}`, `${fg} on ${bg}`]);
 };
 
-for (const mode of ["light", "dark"]) {
-  const c = Object.fromEntries(Object.entries(t.color).map(([k, v]) => [k, pick(v, mode)]));
-  for (const bg of ["paper", "paper-2", "paper-3"]) {
-    check(`${mode}: ink on ${bg}`, c.ink, c[bg], 4.5);
-    check(`${mode}: ink-2 on ${bg}`, c["ink-2"], c[bg], 4.5);
-    check(`${mode}: ink-3 on ${bg}`, c["ink-3"], c[bg], bg === "paper-3" ? 3 : 4.5);
+// A skin as { token: value | [light, dark] }: the default look, and each shipped file on top of it.
+const skins = { "": {} };
+for (const file of await readdir(join(root, "src", "styles", "skins"))) {
+  const css = await readFile(join(root, "src", "styles", "skins", file), "utf8");
+  const own = (skins[`${file.replace(".css", "")} `] = {});
+  for (const [, key, value] of css.matchAll(/--amo-([\w-]+):\s*([^;]+);/g)) {
+    const pair = value.match(/^light-dark\((#[0-9a-f]{6}), (#[0-9a-f]{6})\)$/);
+    if (pair) own[key] = [pair[1], pair[2]];
+    else if (/^(#[0-9a-f]{6}|[\d.]+)$/.test(value)) own[key] = value;
+    else if (key in t.color && !key.startsWith("code") && key !== "scrim") throw new Error(`${file}: write --amo-${key} as light-dark(#rrggbb, #rrggbb)`);
   }
-  check(`${mode}: line-strong on paper (UI)`, c["line-strong"], c.paper, 3);
-  check(`${mode}: fault on paper`, c.fault, c.paper, 4.5);
-  check(`${mode}: fault on paper-2`, c.fault, c["paper-2"], 4.5);
-  check(`${mode}: ok on paper`, c.ok, c.paper, 4.5);
-  check(`${mode}: ok on paper-2`, c.ok, c["paper-2"], 4.5);
-  check(`${mode}: on-status on fault`, c["on-status"], c.fault, 4.5);
-  check(`${mode}: on-status on ok`, c["on-status"], c.ok, 4.5);
+}
+/** a over b, `share` of a. */
+const mix = (a, b, share) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * share + parseInt(b.slice(i, i + 2), 16) * (1 - share)).toString(16).padStart(2, "0")).join("")}`;
 
-  for (const [name, a] of Object.entries(t.accent)) {
-    if (name.startsWith("$")) continue;
-    check(`${mode}/${name}: on-accent on accent`, a["on-accent"], a.accent, 4.5);
-    check(`${mode}/${name}: accent-text on paper`, pick(a["accent-text"], mode), c.paper, 4.5);
-    check(`${mode}/${name}: accent-text on paper-2`, pick(a["accent-text"], mode), c["paper-2"], 4.5);
-    check(`${mode}/${name}: focus ring on paper (UI)`, pick(a.focus, mode), c.paper, 3);
+for (const [skin, own] of Object.entries(skins)) {
+  for (const mode of ["light", "dark"]) {
+    const at = `${skin}${mode}`;
+    const c = Object.fromEntries(Object.entries({ ...t.color, ...own }).map(([k, v]) => [k, pick(v, mode)]));
+    c.surface ??= c.paper;
+    c["surface-raised"] ??= c.paper;
+    c["control-border-color"] ??= c["line-strong"];
+    // Surfaces that just repeat paper need no rows of their own.
+    const raised = ["surface", "surface-raised"].filter((k) => c[k] !== c.paper);
+    for (const bg of ["paper", "paper-2", "paper-3", ...raised]) {
+      check(`${at}: ink on ${bg}`, c.ink, c[bg], 4.5);
+      check(`${at}: ink-2 on ${bg}`, c["ink-2"], c[bg], 4.5);
+      check(`${at}: ink-3 on ${bg}`, c["ink-3"], c[bg], bg === "paper-3" ? 3 : 4.5);
+    }
+    for (const bg of ["paper", ...raised]) {
+      check(`${at}: line-strong on ${bg} (UI)`, c["line-strong"], c[bg], 3);
+      if (c["control-border-color"] !== c["line-strong"]) check(`${at}: control border on ${bg} (UI)`, c["control-border-color"], c[bg], 3);
+    }
+    for (const status of ["fault", "ok", "warn"]) {
+      for (const bg of ["paper", "paper-2", ...raised]) check(`${at}: ${status} on ${bg}`, c[status], c[bg], 4.5);
+      check(`${at}: on-status on ${status}`, c["on-status"], c[status], 4.5);
+    }
+    // A partial --amo-hover-invert mixes text and fill. 0 and 1 are pairs checked already.
+    const invert = Number(own["hover-invert"] ?? 0);
+    if (invert > 0 && invert < 1) {
+      for (const bg of ["paper", ...raised]) {
+        for (const [label, fg, to] of [["button", c.ink, c.paper], ["danger button", c.fault, c["on-status"]]]) {
+          check(`${at}: hovered ${label} on ${bg}`, mix(to, fg, invert), mix(fg, c[bg], invert), 4.5);
+        }
+      }
+    }
+
+    for (const [name, a] of Object.entries(t.accent)) {
+      if (name.startsWith("$")) continue;
+      check(`${at}/${name}: on-accent on accent`, a["on-accent"], a.accent, 4.5);
+      if (invert > 0 && invert < 1) check(`${at}/${name}: hovered accent button`, mix(a.accent, a["on-accent"], invert), mix(a["on-accent"], a.accent, invert), 4.5);
+      for (const bg of ["paper", "paper-2", ...raised]) check(`${at}/${name}: accent-text on ${bg}`, pick(a["accent-text"], mode), c[bg], 4.5);
+      for (const bg of ["paper", ...raised]) check(`${at}/${name}: focus ring on ${bg} (UI)`, pick(a.focus, mode), c[bg], 3);
+    }
   }
 }
 

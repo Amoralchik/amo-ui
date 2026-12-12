@@ -7,6 +7,7 @@ export default function Alerts() {
     <Stack gap={4} style={{ width: "100%" }}>
       <Alert tone="busy" title="Mapping memory topology">Takes a few seconds on first boot. You can leave this page.</Alert>
       <Alert tone="ok" title="All nodes stable">Last check 2s ago. 4 of 4 servers reporting.</Alert>
+      <Alert tone="warn" title="Memory at 91%">New sessions may start slowly. Nothing is lost.</Alert>
       <Alert
         tone="fault"
         title="Core offline"

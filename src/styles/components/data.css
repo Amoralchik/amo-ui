@@ -6,7 +6,7 @@
 /* ============================================================
    Table
    ============================================================ */
-.amo-table-wrap { overflow-x: auto; min-width: 0; border: var(--amo-border-hair) solid var(--amo-line-strong); }
+.amo-table-wrap { overflow-x: auto; min-width: 0; border: var(--amo-border-hair) solid var(--amo-line-strong); background: var(--amo-surface, transparent); }
 .amo-table {
   width: 100%;
   /* separate, not collapse: collapsed borders stay behind when a cell is sticky */
@@ -38,7 +38,7 @@
   top: 0;
   z-index: 2;
   border-bottom: var(--amo-border-hair) solid var(--amo-line-strong);
-  background: var(--amo-paper);
+  background: var(--amo-surface, var(--amo-paper));
   font-family: var(--amo-font-mono);
   font-size: var(--amo-fs-micro);
   font-weight: 500;
@@ -48,7 +48,7 @@
   white-space: nowrap;
 }
 /* Pinned columns stay put while the rest scrolls sideways (the offset is inline). */
-.amo-table [data-pin] { position: sticky; z-index: 1; background: var(--amo-paper); }
+.amo-table [data-pin] { position: sticky; z-index: 1; background: var(--amo-surface, var(--amo-paper)); }
 .amo-table thead th[data-pin] { z-index: 3; }
 /* Marks where the pinned part ends. */
 .amo-table [data-pin]:not(:has(+ [data-pin])) { box-shadow: calc(1px * var(--amo-dir)) 0 0 var(--amo-line); }
@@ -62,7 +62,7 @@
 .amo-table--striped tbody tr:nth-child(even) > * { background: var(--amo-paper-2); }
 .amo-table--ruled td + td, .amo-table--ruled th + th { border-inline-start: var(--amo-border-hair) solid var(--amo-line); }
 .amo-table__index { width: 1%; color: var(--amo-ink-3); font-family: var(--amo-font-mono); font-size: var(--amo-fs-micro); }
-.amo-table tr[aria-selected="true"] > * { background: color-mix(in srgb, var(--amo-accent) 18%, var(--amo-paper)); }
+.amo-table tr[aria-selected="true"] > * { background: color-mix(in srgb, var(--amo-accent) 18%, var(--amo-surface, var(--amo-paper))); }
 .amo-table tr[aria-selected="true"] > .amo-table__index { color: var(--amo-ink-2); }
 .amo-table__sort {
   display: inline-flex;
@@ -189,6 +189,7 @@ th[data-align="end"] .amo-table__sort { flex-direction: row-reverse; }
 .amo-gauge__bar { fill: none; stroke: var(--amo-accent); transition: stroke-dashoffset var(--amo-motion-slow) var(--amo-motion-step); }
 .amo-gauge--ink .amo-gauge__bar { stroke: var(--amo-ink); }
 .amo-gauge--ok .amo-gauge__bar { stroke: var(--amo-ok); }
+.amo-gauge--warn .amo-gauge__bar { stroke: var(--amo-warn); }
 .amo-gauge--fault .amo-gauge__bar { stroke: var(--amo-fault); }
 .amo-gauge__tick { stroke: var(--amo-ink-2); stroke-width: 1.5; }
 .amo-gauge__tick[data-major] { stroke: var(--amo-ink); stroke-width: 2; }

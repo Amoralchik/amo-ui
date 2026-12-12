@@ -5,11 +5,12 @@ import {
 import { createPortal } from "react-dom";
 import { cx, px, vars, type Length } from "../utils";
 
-export type FeedbackTone = "neutral" | "info" | "ok" | "fault" | "busy";
+export type FeedbackTone = "neutral" | "info" | "ok" | "warn" | "fault" | "busy";
 const STATE_LABEL: Record<FeedbackTone, string> = {
   neutral: "Note",
   info: "Notice",
   ok: "Stable",
+  warn: "Caution",
   fault: "Fault",
   busy: "Initializing",
 };
@@ -69,7 +70,7 @@ export interface ProgressProps extends Omit<ComponentPropsWithRef<"div">, "child
   showValue?: boolean;
   /** Format the value text. Default: rounded percent. */
   format?: (value: number, max: number) => ReactNode;
-  tone?: "accent" | "ink" | "ok" | "fault";
+  tone?: "accent" | "ink" | "ok" | "warn" | "fault";
   /** Bar / segment height. */
   height?: Length;
 }

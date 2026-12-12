@@ -51,7 +51,7 @@ function useSchemeTick() {
   return tick;
 }
 
-const NEUTRALS = ["paper", "paper-2", "paper-3", "ink", "ink-2", "ink-3", "line", "line-strong", "ok", "fault"] as const;
+const NEUTRALS = ["paper", "paper-2", "paper-3", "ink", "ink-2", "ink-3", "line", "line-strong", "ok", "warn", "fault"] as const;
 const color = tokens.color as unknown as Record<string, [string, string]>;
 const accents = tokens.accent as unknown as Record<Accent, Record<string, string | [string, string]>>;
 const tokenCount = Object.entries(tokens as unknown as Record<string, Record<string, unknown>>)
@@ -249,7 +249,7 @@ function Swatches({ tick }: { tick: number }) {
     const next: typeof vals = {};
     for (const k of NEUTRALS) {
       const c = resolve(`--amo-${k}`, scope);
-      const isText = k.startsWith("ink") || k === "line-strong" || k === "ok" || k === "fault";
+      const isText = k.startsWith("ink") || k === "line-strong" || k === "ok" || k === "warn" || k === "fault";
       next[k] = {
         hex: hex(c),
         dark: lum(c) < 0.18, // where white text starts to read better than ink

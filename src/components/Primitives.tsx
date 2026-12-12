@@ -26,7 +26,7 @@ export function Link({ kind, quiet, accent, className, target, rel, ...rest }: L
 }
 
 /* ---------------- Tag & Dot ---------------- */
-export type Tone = "default" | "accent" | "ink" | "ok" | "fault";
+export type Tone = "default" | "accent" | "ink" | "ok" | "warn" | "fault";
 
 export interface TagProps extends ComponentPropsWithRef<"span"> {
   tone?: Tone;

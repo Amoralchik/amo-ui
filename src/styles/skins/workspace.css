@@ -1,0 +1,21 @@
+/* ============================================================
+   workspace: for dashboards and tools. Tinted page, white cards,
+   1px borders, sentence-case headings, and a tint instead of a lift.
+   A skin only sets tokens from tokens/contract.json. Copy this file
+   to make your own; put your tokens on :root if it is your only look.
+   ============================================================ */
+@layer amo.skins {
+  [data-amo-skin="workspace"] {
+    --amo-paper: light-dark(#f6f6f4, #0d0d10);
+    --amo-paper-2: light-dark(#ecece8, #1d1d22);
+    --amo-surface: light-dark(#ffffff, #141418);
+    --amo-surface-raised: light-dark(#ffffff, #1a1a1f);
+    --amo-control-border: 1px;
+    --amo-control-border-color: light-dark(#85858c, #6e6e78);
+    --amo-heading-weight: 700;
+    --amo-heading-width: 100;
+    --amo-heading-transform: none;
+    --amo-hover-lift: 0px;
+    --amo-hover-invert: 0.05;
+  }
+}

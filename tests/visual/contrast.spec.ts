@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import type { AxeResults } from "axe-core";
 import { openDocs } from "./docs";
 
-const PAGES = ["", "primitives", "forms", "containers", "navigation", "feedback", "overlays", "display", "shell", "charts", "dates", "conversation", "data", "poster"];
+const PAGES = ["", "primitives", "forms", "containers", "navigation", "feedback", "overlays", "display", "shell", "charts", "dates", "conversation", "data", "poster", "skins"];
 // Accent letters at headline size. Hl has an ink outline in light mode, which axe doesn't see, and the
 // footer wordmark is decoration.
 const SKIP = [".amo-hl", ".amo-sitefoot__wordmark"];

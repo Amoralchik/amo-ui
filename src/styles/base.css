@@ -58,6 +58,11 @@
 :where(.amo-barcode, .amo-sparkline, .amo-donut__ring, .amo-gauge) > :where(svg) { display: block; max-width: 100%; }
 :where(table):where([class^="amo-"], [class*=" amo-"]) { border-collapse: collapse; border-spacing: 0; }
 
+/* ---- hover mode for a subtree; the nearest attribute wins, also over a skin ---- */
+[data-amo-hover="lift"] { --amo-hover-lift: var(--amo-shadow-offset); --amo-hover-invert: 0; }
+[data-amo-hover="invert"] { --amo-hover-lift: 0px; --amo-hover-invert: 1; }
+[data-amo-hover="none"] { --amo-hover-lift: 0px; --amo-hover-invert: 0; }
+
 /* ---- one focus style for everything. Square, offset, high contrast. ---- */
 :where([class^="amo-"], [class*=" amo-"]):focus-visible,
 :where(

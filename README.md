@@ -39,6 +39,7 @@ The CSS works on its own too. Every component is a thin typed wrapper over `amo-
 |---|---|
 | `amo-ui/styles.css` | Everything, including a reset and styles for bare `h1`–`h4`, `a`, `code`… Use it when AMO/UI owns the page. |
 | `amo-ui/core.css` | Tokens and components only. Your own elements keep their look. |
+| `amo-ui/skins/*.css` | Optional looks, loaded after one of the two above. See [Skins](#skins). |
 
 Both put every rule in a cascade layer named `amo`, so your unlayered CSS always wins, whatever its specificity. If your own CSS uses layers, say where `amo` goes **before** importing anything. With Tailwind 4:
 
@@ -83,6 +84,8 @@ It also adds `ResizeObserver` and scrolling methods, and leaves alone anything y
 | `<Theme theme="dark">` | Forces a scheme on a subtree |
 | `<Theme inverse>` | A dark panel inside a light page |
 | `<Theme accent="acid" \| "signal" \| "cobalt">` | Swaps the accent for a subtree |
+| `<Theme skin="workspace">` / `data-amo-skin` | Changes the look of a subtree, or of the whole app on `<html>` |
+| `<Theme hover="lift" \| "invert" \| "none">` / `data-amo-hover` | What buttons and link cards do on hover |
 | `<Theme accent="#ff2f8e">` / `accentStyle("#ff2f8e")` | Any hex color; text and focus shades are derived to pass AA |
 
 Every theme color is a `light-dark()` pair, so scopes nest without duplicate rules.
@@ -95,6 +98,23 @@ Accent tokens:
 | `--amo-on-accent` | Text on an accent fill |
 | `--amo-accent-text` | Accent used as text on paper (AA-safe in each theme) |
 | `--amo-focus` | Focus ring |
+
+### Skins
+
+The library owns structure, behavior and accessibility; the look is a short list of tokens your app may set. Two skins ship: `editorial`, the default, and `workspace`, for dashboards (tinted page, white surfaces, 1px borders, no lift).
+
+```tsx
+import "amo-ui/styles.css";
+import "amo-ui/skins/workspace.css"; // then <html data-amo-skin="workspace">
+```
+
+To make your own, copy [`workspace.css`](src/styles/skins/workspace.css) and change the values, or set single tokens in your CSS:
+
+```css
+:root { --amo-control-border: 1px; --amo-heading-style: italic; }
+```
+
+[`contract.json`](tokens/contract.json) lists every token a skin may set, and the Skins page of the docs explains them. Those names stay stable. Any other `--amo-*` token is private and may change in a minor version. Corners stay square in every skin.
 
 ## Right to left
 
@@ -131,16 +151,17 @@ Links in `TopBar`, `Breadcrumb` and `Pagination` render through an optional `ren
 ```sh
 npm run dev        # docs site on :5318 (Vite, imports the library source)
 npm run typecheck  # tsc over src, docs and tests
-npm run contrast   # WCAG check for every theme × accent pair (exits 1 on failure)
+npm run contrast   # WCAG check for every skin × theme × accent (exits 1 on failure)
 npm test           # component tests; server-renders, hydrates and axe-checks every docs example
 npm run test:visual # Poster screenshots and on-screen contrast, in Docker
 npm run build      # dist/: index.js, .d.ts, styles.css, core.css, fonts.css
 ```
 
-To change a token, edit `tokens/tokens.json`. `src/styles/tokens.css` is generated from it.
+To change a token, edit `tokens/tokens.json`. `src/styles/tokens.css` and `skins/editorial.css` are generated from it.
 
 ```
 tokens/tokens.json      single source of truth
+tokens/contract.json    the tokens a skin may set
 src/styles/             tokens (generated), reset, base, type, layout, patterns, components/*.css;
                         index.css sets their order and cascade layers
 src/components/         React components (.tsx)

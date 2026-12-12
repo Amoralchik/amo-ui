@@ -1,0 +1,45 @@
+{
+  "$note": "The skin contract: every token an app may set. These names and meanings stay stable; any other --amo-* token is private and may change in a minor version. default is used when the token is unset. Skins never set the accent group, so data-accent keeps working on the same element.",
+  "surfaces": {
+    "paper": "The page itself, and text on ink fills.",
+    "paper-2": "Quiet fills: hovered rows, captions, dialog headers.",
+    "paper-3": "The next step down from paper-2.",
+    "surface": { "default": "paper", "note": "Cards, panels, tables, alerts and form controls." },
+    "surface-raised": { "default": "paper", "note": "What floats: menus, popovers, dialogs, sheets, toasts." }
+  },
+  "ink": {
+    "ink": "Text and solid ink fills.",
+    "ink-2": "Secondary text.",
+    "ink-3": "Labels and placeholders. Still 4.5:1 on paper.",
+    "line": "Hairlines that only separate.",
+    "line-strong": "Frames: panels, tables, dialogs."
+  },
+  "status": {
+    "ok": "Success, as text and as a fill.",
+    "warn": "Needs attention soon.",
+    "fault": "Errors and destructive actions.",
+    "on-status": "Text on a solid ok, warn or fault fill."
+  },
+  "accent": {
+    "accent": "Fills and blocks.",
+    "accent-deep": "The second step on an accent block.",
+    "on-accent": "Text on an accent fill.",
+    "accent-text": "The accent as text on paper.",
+    "focus": "The focus ring. 3:1 on every surface."
+  },
+  "type": {
+    "font-display": "Headlines and big numbers.",
+    "font-body": "Running text and form fields.",
+    "font-mono": "Labels, buttons, code.",
+    "heading-weight": { "default": "700–900 by size", "note": "One weight for every heading and component title." },
+    "heading-style": { "default": "normal", "note": "italic, for a display face that has one." },
+    "heading-width": { "default": "88–96 by component", "note": "Width axis, 62–125. Only variable fonts with a wdth axis react." },
+    "heading-transform": { "default": "uppercase on the largest, and on dialogs", "note": "none, uppercase, capitalize." }
+  },
+  "controls": {
+    "control-border": "Border of buttons, checks, switches, menus and dialogs. Text fields stay at 1px.",
+    "control-border-color": { "default": "line-strong", "note": "Outline of buttons and form controls. Keep it at 3:1." },
+    "hover-lift": "How far buttons and link cards rise on hover. 0px keeps them flat.",
+    "hover-invert": "0 keeps a button's colors on hover, 1 swaps text and fill, 0.05 gives a light tint."
+  }
+}

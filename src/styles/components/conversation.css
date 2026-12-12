@@ -79,8 +79,8 @@
   gap: var(--amo-space-3);
   width: 100%;
   padding: 12px 14px;
-  border: var(--amo-border-hair) solid var(--amo-line-strong);
-  background: var(--amo-paper);
+  border: var(--amo-border-hair) solid var(--amo-control-border-color, var(--amo-line-strong));
+  background: var(--amo-surface, var(--amo-paper));
   color: var(--amo-ink);
   font: inherit;
   font-size: var(--amo-fs-sm);
@@ -126,7 +126,7 @@ li[data-status="failed"] .amo-trace__detail { color: var(--amo-fault); }
   min-width: 0;
   padding: 6px;
   border: var(--amo-border-hair) solid var(--amo-line-strong);
-  background: var(--amo-paper);
+  background: var(--amo-surface, var(--amo-paper));
   color: var(--amo-ink);
   text-align: start;
 }
@@ -173,8 +173,8 @@ li[data-status="failed"] .amo-trace__detail { color: var(--amo-fault); }
   align-items: flex-end;
   gap: 6px;
   padding: 5px;
-  border: var(--amo-border-hair) solid var(--amo-line-strong);
-  background: var(--amo-paper);
+  border: var(--amo-border-hair) solid var(--amo-control-border-color, var(--amo-line-strong));
+  background: var(--amo-surface, var(--amo-paper));
 }
 .amo-composer__row:focus-within { outline: var(--amo-border-rule) solid var(--amo-focus); outline-offset: 1px; }
 /* A focused button draws its own ring; don't ring the whole box as well. */
@@ -196,7 +196,7 @@ li[data-status="failed"] .amo-trace__detail { color: var(--amo-fault); }
 .amo-composer__hint { font-size: 12.5px; line-height: 1.35; color: var(--amo-ink-3); }
 
 /* ---- questionnaire ---- */
-.amo-quiz { width: 100%; padding: var(--amo-space-4); border: var(--amo-border-rule) solid var(--amo-line-strong); background: var(--amo-paper); }
+.amo-quiz { width: 100%; padding: var(--amo-space-4); border: var(--amo-control-border) solid var(--amo-line-strong); background: var(--amo-surface, var(--amo-paper)); }
 .amo-quiz:focus, .amo-quiz__title:focus { outline: none; }
 .amo-quiz fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .amo-quiz__top {
@@ -218,7 +218,7 @@ li[data-status="failed"] .amo-trace__detail { color: var(--amo-fault); }
 .amo-quiz__desc { margin: calc(var(--amo-space-2) * -1) 0 var(--amo-space-3); font-size: var(--amo-fs-sm); color: var(--amo-ink-2); }
 .amo-quiz__options { display: grid; gap: var(--amo-space-2); }
 .amo-quiz__option { width: 100%; padding: 10px 12px; border: var(--amo-border-hair) solid var(--amo-line); font-size: var(--amo-fs-sm); }
-.amo-quiz__option:hover { border-color: var(--amo-line-strong); }
+.amo-quiz__option:hover { border-color: var(--amo-control-border-color, var(--amo-line-strong)); }
 .amo-quiz__option:has(> input:checked) { border-color: var(--amo-line-strong); background: var(--amo-paper-2); }
 .amo-quiz__option small { display: block; margin-top: 2px; font-size: 13px; color: var(--amo-ink-2); }
 .amo-quiz__error { margin: var(--amo-space-3) 0 0; font-size: var(--amo-fs-sm); color: var(--amo-fault); }

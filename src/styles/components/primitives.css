@@ -58,6 +58,7 @@
 .amo-tag--ink    { --_bg: var(--amo-ink); --_fg: var(--amo-paper); --_bd: var(--amo-ink); }
 .amo-tag--fault  { --_fg: var(--amo-fault); --_bd: currentColor; }
 .amo-tag--ok     { --_fg: var(--amo-ok); --_bd: currentColor; }
+.amo-tag--warn   { --_fg: var(--amo-warn); --_bd: currentColor; }
 .amo-tag--lg     { padding: 5px 10px; font-size: var(--amo-fs-label); }
 
 /* Status dot: square "LED" in front of a label */
@@ -70,6 +71,7 @@
 }
 .amo-dot--accent { --_dot: var(--amo-accent); outline: 1px solid var(--amo-line-strong); outline-offset: -1px; }
 .amo-dot--ok     { --_dot: var(--amo-ok); }
+.amo-dot--warn   { --_dot: var(--amo-warn); }
 .amo-dot--fault  { --_dot: var(--amo-fault); }
 .amo-dot--live   { animation: amo-blink 1.2s steps(1, end) infinite; }
 

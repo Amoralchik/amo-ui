@@ -32,21 +32,23 @@ body {
 /* Headings get the type scale. The .amo-h1…h4 classes are in type.css: keep the two in step. */
 :where(h1, h2, h3, h4) {
   font-family: var(--amo-font-display);
-  font-weight: 800;
+  font-weight: var(--amo-heading-weight, 800);
+  font-style: var(--amo-heading-style, inherit);
   line-height: var(--amo-lh-snug);
   letter-spacing: var(--amo-tracking-heading);
-  font-variation-settings: "wdth" var(--amo-wdth-display);
+  font-variation-settings: "wdth" var(--amo-heading-width, var(--amo-wdth-display));
+  text-transform: var(--amo-heading-transform, inherit);
   text-wrap: balance;
 }
 :where(h1) {
   font-size: var(--amo-fs-h1);
-  font-weight: 900;
+  font-weight: var(--amo-heading-weight, 900);
   line-height: max(0.84, var(--amo-lh-min));
   letter-spacing: var(--amo-tracking-display);
 }
 :where(h2) {
   font-size: var(--amo-fs-h2);
-  font-weight: 900;
+  font-weight: var(--amo-heading-weight, 900);
   line-height: var(--amo-lh-tight);
   letter-spacing: -0.035em;
 }

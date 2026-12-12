@@ -4,6 +4,10 @@
 
 - **Changed precedence:** all styles now sit in cascade layers (`amo.tokens`, `amo.reset`, `amo.base`, `amo.components`, `amo.utilities`). Any unlayered rule of yours beats the library, even a weak one. Overrides of `.amo-*` keep working and no longer need extra specificity, but an unlayered reset like `* { padding: 0 }` now strips component padding: move it into a layer before `amo`. With Tailwind 4, declare `@layer theme, base, amo, components, utilities;` first. See the README.
 - New `amo-ui/core.css`: tokens and components without the reset or any bare-element styles, for apps that already have their own.
+- **Skins.** A documented set of tokens an app may change, so it can keep its own look: `--amo-surface`, `--amo-surface-raised`, `--amo-control-border`, `--amo-control-border-color`, `--amo-heading-weight` / `-style` / `-width` / `-transform`, `--amo-hover-lift` and `--amo-hover-invert`, next to the existing colors and fonts. `amo-ui/contract.json` lists them; other `--amo-*` tokens are private. The default look has not changed.
+- New `amo-ui/skins/workspace.css` (dashboards: tinted page, white surfaces, 1px borders, no lift) and `amo-ui/skins/editorial.css` (the default). Turn one on with `data-amo-skin` or `<Theme skin>`.
+- New `data-amo-hover="lift | invert | none"` and `<Theme hover>`, for the page or any subtree.
+- New `warn` tone and `--amo-warn` for `Alert`, toasts, `Tag`, `Status`, `Dot`, `Badge`, `Avatar`, `Progress`, `ArcGauge` and `Terminal` lines.
 - New `amo-ui/test-setup`: lets app tests open dialogs, menus and popovers in jsdom.
 - Fixed: Esc on an open menu, select, combobox or popover inside a `Dialog` or `Sheet` closed the dialog as well. Esc now closes one layer at a time.
 - Fixed: `autoFocus` inside `Dialog` and `Sheet` was ignored and focus landed on the close button. `AlertDialog` now always starts on Cancel.

@@ -41,7 +41,7 @@ export function Display() {
         <ApiTable rows={[
           { prop: "name", type: "string", note: "Accessible name and initials." },
           { prop: "src / size / shape", type: 'string / "xs"…"xl" / "square" | "round"', note: "24, 32, 40, 56, 80 px." },
-          { prop: "status", type: '"ok" | "fault" | "accent" | "idle"', note: "Corner square. Decorative: say the status in text too." },
+          { prop: "status", type: '"ok" | "warn" | "fault" | "accent" | "idle"', note: "Corner square. Decorative: say the status in text too." },
           { prop: "decorative", type: "boolean", note: "Hide it when the name is printed next to it." },
           { prop: "AvatarGroup max / label", type: "number / string", note: "Overlapping stack with +N." },
         ]} />
@@ -52,7 +52,7 @@ export function Display() {
         <Demo name="display/BadgeDemo" layout="row" />
         <ApiTable rows={[
           { prop: "count / max", type: "number / number", note: "Above max reads \"99+\"." },
-          { prop: "tone", type: '"accent" | "ink" | "ok" | "fault" | "default"', note: "Default accent." },
+          { prop: "tone", type: '"accent" | "ink" | "ok" | "warn" | "fault" | "default"', note: "Default accent." },
           { prop: "dot", type: "boolean", note: "A bare square, no text." },
         ]} />
       </DocBlock>

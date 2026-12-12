@@ -4,6 +4,7 @@ import { accentStyle } from "../accent";
 
 export type Accent = "acid" | "signal" | "cobalt";
 export type ThemeMode = "auto" | "light" | "dark";
+export type HoverMode = "lift" | "invert" | "none";
 
 export const ACCENTS: readonly Accent[] = ["acid", "signal", "cobalt"];
 
@@ -18,11 +19,15 @@ export interface ThemeProps extends ComponentPropsWithRef<"div"> {
   accent?: AccentValue;
   /** Dark panel styling (paper-2 background, dark scheme) regardless of the page theme. */
   inverse?: boolean;
+  /** A skin for this subtree: load `amo-ui/skins/workspace.css`, or a skin of your own with the same selector. */
+  skin?: "editorial" | "workspace" | (string & {});
+  /** What buttons and link cards do on hover: rise onto a shadow, swap colors, or nothing. Default: what the skin says. */
+  hover?: HoverMode;
   as?: BlockTag;
 }
 
 /**
- * Scopes theme and accent to a subtree. All tokens are `light-dark()` pairs,
+ * Scopes theme, accent and skin to a subtree. All tokens are `light-dark()` pairs,
  * so nested scopes just work:
  *
  * ```tsx
@@ -30,10 +35,12 @@ export interface ThemeProps extends ComponentPropsWithRef<"div"> {
  * <Theme inverse>Dark panel inside a light page</Theme>
  * ```
  */
-export function Theme({ theme, accent, inverse, as = "div", className, style, ...rest }: ThemeProps) {
+export function Theme({ theme, accent, inverse, skin, hover, as = "div", className, style, ...rest }: ThemeProps) {
   return createElement(as, {
     "data-theme": theme && theme !== "auto" ? theme : undefined,
     "data-accent": isCustom(accent) ? "custom" : accent,
+    "data-amo-skin": skin,
+    "data-amo-hover": hover,
     className: cx(inverse && "amo-inverse", className),
     style: isCustom(accent) ? { ...accentStyle(accent), ...style } : style,
     ...rest,
