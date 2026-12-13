@@ -111,6 +111,7 @@
   border-top: var(--amo-border-hair) solid var(--amo-line);
   font-size: 14px;
 }
+.amo-datepicker__foot > button { min-height: max(24px, var(--amo-control-min)); padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
 
 /* ---- range picker ---- */
 .amo-rangepicker__dates {

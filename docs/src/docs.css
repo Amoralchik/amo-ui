@@ -22,7 +22,7 @@
 .d-nav { display: flex; gap: 22px; }
 .d-nav a { text-decoration: none; color: var(--amo-ink-2); }
 .d-nav a:hover { color: var(--amo-ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-.d-controls { display: flex; gap: 10px; margin-inline-start: auto; flex-wrap: wrap; justify-content: flex-end; }
+.d-controls { display: flex; align-items: center; gap: 10px; margin-inline-start: auto; flex-wrap: wrap; justify-content: flex-end; }
 
 .d-swatch-dot { width: 9px; height: 9px; display: inline-block; background: var(--amo-accent); outline: 1px solid var(--amo-line-strong); }
 .d-nav a[aria-current="page"] { color: var(--amo-ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }

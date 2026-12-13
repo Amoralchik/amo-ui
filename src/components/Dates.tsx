@@ -1,11 +1,12 @@
 import {
   useEffect, useId, useMemo, useRef, useState,
-  type ComponentPropsWithRef, type KeyboardEvent, type ReactNode, type Ref,
+  type ComponentPropsWithRef, type KeyboardEvent, type ReactNode,
 } from "react";
 import { DEFAULT_LOCALE } from "../format";
 import type { AmoLabels } from "../labels";
+import { useTriggerFocus } from "../layer";
 import { todayIn } from "../time-zone";
-import { cx, inlineKey } from "../utils";
+import { cx, inlineKey, roveFocus } from "../utils";
 import { useFieldProps } from "./Form";
 import { Popover, type Align, type Side } from "./Overlay";
 import { useWords } from "./Provider";
@@ -451,18 +452,6 @@ export interface RangePickerAllTimeProps extends RangePickerBase {
   onChange?: (value: RangeValue | AllTime) => void;
 }
 
-/** Trigger ref that also feeds the caller's ref; after a pick, focus goes back to the field. */
-function useTriggerFocus(outer: Ref<HTMLButtonElement> | undefined) {
-  const node = useRef<HTMLButtonElement | null>(null);
-  const ref = (el: HTMLButtonElement | null) => {
-    node.current = el;
-    if (typeof outer === "function") outer(el);
-    else if (outer) (outer as { current: HTMLButtonElement | null }).current = el;
-  };
-  const refocus = () => requestAnimationFrame(() => node.current?.focus());
-  return { ref, refocus };
-}
-
 function useNarrow() {
   const [narrow, setNarrow] = useState(false);
   useEffect(() => {
@@ -570,14 +559,7 @@ export function RangePicker(props: RangePickerProps | RangePickerAllTimeProps) {
     const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
       (rest.onKeyDown as ((e: KeyboardEvent) => void) | undefined)?.(e);
       if (e.defaultPrevented) return;
-      const pills = [...e.currentTarget.querySelectorAll<HTMLButtonElement>(":scope > button")];
-      const at = pills.indexOf(e.target as HTMLButtonElement);
-      if (at < 0) return; // from the calendar
-      const moves: Record<string, number> = { ArrowRight: at + 1, ArrowDown: at + 1, ArrowLeft: at - 1, ArrowUp: at - 1, Home: 0, End: pills.length - 1 };
-      const next = moves[inlineKey(e)];
-      if (next === undefined) return;
-      e.preventDefault();
-      pills.at(next % pills.length)?.focus();
+      roveFocus(e, [...e.currentTarget.querySelectorAll<HTMLElement>(":scope > button")]);
     };
     const { "aria-invalid": _invalid, required: _required, ...group } = rest as typeof rest & { required?: boolean };
     const customText = isCustom ? named ?? dates : null;

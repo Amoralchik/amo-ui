@@ -30,6 +30,7 @@
 @import url("./components/shell.css") layer(amo.components);
 @import url("./components/chart.css") layer(amo.components);
 @import url("./components/dates.css") layer(amo.components);
+@import url("./components/color.css") layer(amo.components);
 @import url("./components/datatable.css") layer(amo.components);
 @import url("./components/conversation.css") layer(amo.components);
 @import url("./components/marks.css") layer(amo.components);

@@ -58,13 +58,16 @@ test("a choice cross-fades in, is saved, and custom comes back", async ({ page }
   });
   await picker.getByRole("radio", { name: "Dark" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await picker.getByLabel("Custom color").fill("#7d2fff");
+  const custom = picker.getByRole("button", { name: "Custom color" });
+  await custom.click();
+  await page.getByRole("textbox", { name: "Hex" }).fill("#7d2fff");
   await expect(page.locator("html")).toHaveAttribute("data-accent", "custom");
   await expect(page.locator("body")).toHaveAttribute("data-fades", "1"); // the color didn't fade
-  await picker.getByRole("radio", { name: "signal" }).click();
+  const signal = picker.getByRole("button", { name: "Signal orange" });
+  await signal.click();
   await expect(page.locator("html")).toHaveAttribute("data-accent", "signal");
-  await expect(picker.getByRole("radio", { name: "signal" })).toBeChecked();
-  await picker.getByRole("radio", { name: "custom" }).click();
+  await expect(signal).toHaveAttribute("aria-pressed", "true");
+  await custom.click();
   await expect(page.locator("html")).toHaveAttribute("data-accent", "custom");
   await expect(page.locator("body")).toHaveAttribute("data-fades", "3");
   expect((await look(page)).accent).toBe("rgb(125, 47, 255)");

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import {
-  ACCENTS, CommandPalette, ToastProvider, Container, Hl, Kbd, QuarterMark, Segmented, Stripes, Text, useCommandPalette, useTheme,
+  ACCENTS, AccentPicker, CommandPalette, ToastProvider, Container, Hl, Kbd, QuarterMark, Segmented, Stripes, Text, useCommandPalette, useTheme,
   type Accent, type Command, type Density, type ThemeMode,
 } from "amo-ui";
 import { Foundations } from "./pages/Foundations";
@@ -152,15 +152,7 @@ export function App() {
             onChange={(density) => setPrefs((p) => ({ ...p, density }))}
             options={[{ value: "comfortable", label: "Comfy" }, { value: "compact", label: "Compact" }]}
           />
-          <Segmented<Accent>
-            aria-label="Accent"
-            value={accent as Accent}
-            onChange={setAccent}
-            options={(["acid", "signal", "cobalt"] as const).map((a) => ({
-              value: a,
-              label: <><i className="d-swatch-dot" data-accent={a} />{a}</>,
-            }))}
-          />
+          <AccentPicker names={{ acid: "Acid", signal: "Signal", cobalt: "Cobalt" }} />
         </div>
       </header>
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} commands={commands} placeholder="Jump to a page or section" />

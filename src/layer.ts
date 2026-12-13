@@ -33,6 +33,17 @@ export function withTrigger(trigger: ReactElement, ref: Ref<HTMLElement> | undef
   return cloneElement(trigger as ReactElement<AnyProps>, merged);
 }
 
+/** @internal Trigger ref that also feeds the caller's ref; after a pick, focus goes back to the field. */
+export function useTriggerFocus(outer: Ref<HTMLButtonElement> | undefined) {
+  const node = useRef<HTMLButtonElement | null>(null);
+  const ref = (el: HTMLButtonElement | null) => {
+    node.current = el;
+    assignRef(outer, el);
+  };
+  const refocus = () => requestAnimationFrame(() => node.current?.focus());
+  return { ref, refocus };
+}
+
 /** @internal */
 export const rectOf = (el: Element | null | undefined): AnchorRect | null => {
   if (!el) return null;

@@ -12,6 +12,7 @@ export type FormatNumber = (n: number) => string;
 export interface AmoLabels {
   /** State words of alerts and toasts. */
   tone: Record<FeedbackTone, string>;
+  accentPicker: { label: string; custom: string };
   alert: { dismiss: string };
   alertDialog: {
     confirm: string;
@@ -117,6 +118,16 @@ export interface AmoLabels {
     pageSize: string;
     pages: (label: string) => string;
   };
+  colorEditor: {
+    label: string;
+    area: string;
+    /** Both in percent. */
+    areaValue: (saturation: number, brightness: number) => string;
+    hue: string;
+    hueValue: (degrees: number) => string;
+    hex: string;
+  };
+  colorPicker: { placeholder: string; panel: string; clear: string };
   datePicker: { placeholder: string; panel: string; clear: string };
   dialog: {
     close: string;
@@ -174,6 +185,7 @@ export type AmoLabelOverrides = { [Group in keyof AmoLabels]?: Partial<AmoLabels
 /** The default labels. */
 export const en: AmoLabels = {
   tone: { neutral: "Note", info: "Notice", ok: "Stable", warn: "Caution", fault: "Fault", busy: "Initializing" },
+  accentPicker: { label: "Accent color", custom: "Custom color" },
   alert: { dismiss: "Dismiss" },
   alertDialog: { confirm: "Confirm", cancel: "Cancel", label: "[ Confirm ]", faultLabel: "[ Confirm ] Cannot be undone" },
   attachment: {
@@ -214,6 +226,11 @@ export const en: AmoLabels = {
     rows: (n, format) => `${format(n)} ${n === 1 ? "row" : "rows"}`,
     loading: "Loading…", pageSize: "Rows", pages: (label) => `${label} pages`,
   },
+  colorEditor: {
+    label: "Color", area: "Saturation and brightness", areaValue: (s, b) => `Saturation ${s}%, brightness ${b}%`,
+    hue: "Hue", hueValue: (degrees) => `${degrees}°`, hex: "Hex",
+  },
+  colorPicker: { placeholder: "Pick a color", panel: "Choose a color", clear: "Clear" },
   datePicker: { placeholder: "Pick a date", panel: "Choose a date", clear: "Clear" },
   dialog: { close: "Close", label: "Dialog", faultLabel: "[ Fault ]" },
   indexRow: { entry: "ENTRY" },

@@ -11,7 +11,7 @@
 - `--shell-side`, `--shell-rail` and `--shell-h` are no longer declared on `.amo-shell`. Setting them works as before, and now also from around the shell. Your own CSS that reads them needs a fallback, like `var(--shell-side, 248px)`.
 - `filterCommands()` and `CommandPalette` match every word of the search on its own. Rows found only by a keyword still come last.
 - The list of a `CommandPalette` is made of `<div>`s instead of `<ul>` and `<li>`, with one around each group. Class names are the same. Check CSS of yours that selects by tag or direct child.
-- `AmoLabels` has new labels: `chart.average`, `chart.series`, `commandPalette.loading`, `shell.more`, `toggleGroup.limit`, and `allTime`, `custom`, `lastDays`, `daysField`, `daysLimit`, `apply` and `upTo` in `rangePicker`. Add them if you wrote your own translation.
+- `AmoLabels` has new labels: `chart.average`, `chart.series`, `commandPalette.loading`, `shell.more`, the groups `accentPicker`, `colorEditor` and `colorPicker`, `toggleGroup.limit`, and `allTime`, `custom`, `lastDays`, `daysField`, `daysLimit`, `apply` and `upTo` in `rangePicker`. Add them if you wrote your own translation.
 
 ### New
 
@@ -36,6 +36,8 @@
 - `ToggleGroup` takes `max` for multiple, and says why the other buttons are disabled at the limit. With `required`, a single one can't be turned off.
 - **More ranges.** `RangePicker` has an inline variant with the presets on the page, `allTime`, a "last N days" field with `lastDays`, and `maxSpan` for custom ranges. `Calendar` takes `maxSpan` too.
 - `timeZone` on `RangePicker` takes "today" from another zone. `todayIn()` and `rangeBounds()` give the day, and the moments a range begins and ends there, daylight saving included.
+- **Colors.** `ColorPicker` is a field that opens a color editor, `ColorEditor` the editor alone, and `Swatch` a small square of one color or two. `onChange` fires while dragging, `onChangeEnd` once it is done.
+- `AccentPicker` shows the accents of the `ThemeProvider` as swatches, with one for the user's own color. `useTheme()` gives `accentVars`, to draw your own.
 - `summary` on charts: one line above the plot, read out with it.
 - `ArcGauge` fits a table row at 28px.
 - Charts with unchanged data skip most of their work when the page around them renders again: the data tables and the cells of a `Heatmap` stay as they are.
@@ -49,6 +51,7 @@
 - Ctrl/⌘+K opens the palette on keyboard layouts without a Latin K, and leaves the key to an editor that has used it.
 - A `RangePicker` left open overnight no longer counts its presets from yesterday.
 - A `ToggleGroup` whose first button is disabled could not be reached with Tab.
+- "Clear" in a `DatePicker` looked like a browser button instead of a link.
 - Chart tooltips stay inside the chart. On phones they could run off the card.
 - In right-to-left text, negative numbers in chart tooltips and data tables had their minus sign at the wrong end.
 - The last two dates under a narrow line chart could overlap.
