@@ -57,6 +57,10 @@ export interface AmoLabels {
     other: string;
     /** Name of the values in a histogram. */
     count: string;
+    /** Name of the line at the mean, with the name of the series when there are several. */
+    average: (series?: string) => string;
+    /** Name of the buttons that turn series on and off. */
+    series: string;
     /** Ends of the heatmap scale. */
     less: string;
     more: string;
@@ -176,7 +180,7 @@ export const en: AmoLabels = {
   chart: {
     readValues: (label) => `${label}. Arrow keys read the values.`,
     readCells: (label) => `${label}. Arrow keys read the cells.`,
-    table: "Data table", other: "Other", count: "Count", less: "Less", more: "More",
+    table: "Data table", other: "Other", count: "Count", average: (series) => (series ? `${series}, average` : "Average"), series: "Series", less: "Less", more: "More",
     scale: (max) => `: five shades of one color, darker means more. Max ${max}.`,
   },
   code: { copy: "Copy", copied: "Copied", failed: "Copy failed", text: "text" },

@@ -52,6 +52,7 @@ src/format.ts           number formatting, and the default locale
 src/enhance.ts          second entry point: vanilla JS for pages without React
 src/test-setup.ts       third entry point: jsdom stand-ins for tests, ours and apps'
 src/utils.ts            cx, vars, space, px, RTL helpers, seededRandom
+src/chart-math.ts       ticks, durations, aligned periods: the numbers behind Chart.tsx
 src/position.ts         place(): floating placement, shared by all overlays
 src/layer.ts            useLayer(): top layer, outside clicks, Esc; withTrigger()
 src/accent.ts           any hex → AA-checked accent tokens

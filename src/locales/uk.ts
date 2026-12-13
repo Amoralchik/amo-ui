@@ -24,7 +24,7 @@ export const uk: AmoLabels = {
   chart: {
     readValues: (label) => `${label}. Клавіші зі стрілками читають значення.`,
     readCells: (label) => `${label}. Клавіші зі стрілками читають клітинки.`,
-    table: "Таблиця даних", other: "Інше", count: "Кількість", less: "Менше", more: "Більше",
+    table: "Таблиця даних", other: "Інше", count: "Кількість", average: (series) => (series ? `${series}, середнє` : "Середнє"), series: "Ряди", less: "Менше", more: "Більше",
     scale: (max) => `: п’ять відтінків одного кольору, темніший означає більше. Максимум ${max}.`,
   },
   code: { copy: "Копіювати", copied: "Скопійовано", failed: "Не вдалося скопіювати", text: "текст" },

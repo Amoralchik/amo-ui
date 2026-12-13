@@ -1,5 +1,34 @@
 # Changelog
 
+## Unreleased
+
+### Changes to check when you update
+
+- Reference lines of a chart are now also in its data table, so screen readers get them.
+- `ArcGauge` under 72px shows only the arc and its number. The label is still read out.
+- `SegmentedBar` and `DonutChart` are now tab stops, like the other charts. The parts of a bar have a tooltip instead of a native `title`. A donut shows the part in a tooltip, and its center keeps the total.
+- `AmoLabels` has two new labels, `chart.average` and `chart.series`. Add them if you wrote your own translation.
+
+### New
+
+- **Two scales.** New `ComboChart` draws lines and columns on two labelled axes, such as a member total above daily joins and leaves.
+- **Comparing periods.** `alignPeriods()` puts two ranges on one axis. A series can be `dashed` and have its own date (`x`), which the tooltip, the readout and the table show.
+- **Choosing series.** `toggleable` turns the legend of a line, bar or combo chart into buttons, with `visible`, `defaultVisible`, `onVisibleChange` and a `storageKey`.
+- `average` draws a line at the mean. `yTicks` takes your own ticks, with `durationTicks()` and `formatDuration()` for times.
+- `color: "accent"` for a series, a part or a `Sparkline`, area included.
+- `Heatmap` has `ramp="accent"`, five steps of the nearest accent, and `rowTotal` for a sum or peak per row.
+- `SegmentedBar` has `ramp="accent"` for ranked parts and `rest` for what is left of the whole.
+- **Readable sparklines, segmented bars and donuts.** `Sparkline` takes `names`, one per value: hovering, touching and the arrow keys then read the points. `Stat` passes them on with `sparkNames` and `sparkFormat`. `SegmentedBar` and `DonutChart` do the same for their parts and light up the matching row of the legend.
+- `summary` on charts: one line above the plot, read out with it.
+- `ArcGauge` fits a table row at 28px.
+- Charts with unchanged data skip most of their work when the page around them renders again: the data tables and the cells of a `Heatmap` stay as they are.
+
+### Fixed
+
+- Chart tooltips stay inside the chart. On phones they could run off the card.
+- In right-to-left text, negative numbers in chart tooltips and data tables had their minus sign at the wrong end.
+- The last two dates under a narrow line chart could overlap.
+
 ## 0.3.0 — 2026-12-13
 
 Makes the library fit into apps that already have their own look, language and stylesheet, and covers a whole dashboard page. There was no 0.2.0: the number follows the project's plan.

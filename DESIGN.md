@@ -205,7 +205,9 @@ derives AA-safe text and focus shades.
 ### Data
 Charts have their own eight-color order (`--amo-chart-1…8`) and a blue heat ramp
 (`--amo-heat-1…5`), both in `chart.css`. A single series is drawn in ink, and the
-accent marks the one thing to look at. Some light-mode series colors sit under
+accent marks the one thing to look at. A heatmap or a ranked bar can step down the
+accent instead (`ramp="accent"`): mixes of `--amo-accent-text` with the surface. An
+earlier period is a dashed line. Two scales need a label each. Some light-mode series colors sit under
 3:1 on white, so every chart also has a legend or labels and a data table. Text
 never wears a series color.
 

@@ -94,10 +94,13 @@ export type {
   ResizablePanelProps, NavMenuLink, NavMenuItem, NavigationMenuProps, MenubarMenu, MenubarProps,
 } from "./components/Shell";
 export {
-  LineChart, BarChart, Histogram, BarList, Sparkline, DonutChart, SegmentedBar, Heatmap, ChartLegend, formatValue, niceTicks,
+  LineChart, BarChart, ComboChart, Histogram, BarList, Sparkline, DonutChart, SegmentedBar, Heatmap, ChartLegend, formatValue,
 } from "./components/Chart";
+export { niceTicks, durationTicks, formatDuration, alignPeriods } from "./chart-math";
+export type { DurationUnit } from "./chart-math";
 export type {
-  ChartColor, ChartSeries, ChartRow, ChartLegendItem, ReferenceLine, LineChartProps, BarChartProps, HistogramProps, BarListItem,
+  ChartColor, ChartSeries, ChartRow, ChartLegendItem, ReferenceLine, LineChartProps, BarChartProps, ComboChartProps, ComboSeries, ChartAxis,
+  HistogramProps, BarListItem,
   BarListProps, SparklineProps, ChartPart, DonutChartProps, SegmentedBarProps, HeatmapProps,
 } from "./components/Chart";
 export { place } from "./position";

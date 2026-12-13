@@ -24,7 +24,7 @@ export const ru: AmoLabels = {
   chart: {
     readValues: (label) => `${label}. Клавиши со стрелками читают значения.`,
     readCells: (label) => `${label}. Клавиши со стрелками читают ячейки.`,
-    table: "Таблица данных", other: "Другое", count: "Количество", less: "Меньше", more: "Больше",
+    table: "Таблица данных", other: "Другое", count: "Количество", average: (series) => (series ? `${series}, среднее` : "Среднее"), series: "Ряды", less: "Меньше", more: "Больше",
     scale: (max) => `: пять оттенков одного цвета, темнее значит больше. Максимум ${max}.`,
   },
   code: { copy: "Копировать", copied: "Скопировано", failed: "Не удалось скопировать", text: "текст" },

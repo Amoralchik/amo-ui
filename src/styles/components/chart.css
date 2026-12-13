@@ -73,6 +73,7 @@
 /* A paper halo keeps labels readable where they cross a line or gridline. */
 .amo-chart__value, .amo-chart__end, .amo-chart__ref text { paint-order: stroke; stroke: var(--amo-paper); stroke-width: 4px; stroke-linejoin: round; }
 .amo-chart__line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.amo-chart__line--dashed { stroke-dasharray: 5 4; stroke-linecap: butt; }
 .amo-chart__area { opacity: 0.1; }
 .amo-chart__dot { stroke: var(--amo-paper); stroke-width: 2; }
 .amo-chart__bar { shape-rendering: crispEdges; }
@@ -81,6 +82,19 @@
 .amo-chart__ref line { stroke: var(--amo-ink-2); stroke-width: 1.5; stroke-dasharray: 6 4; }
 .amo-chart__ref text { fill: var(--amo-ink-2); }
 .amo-chart__hit { fill: transparent; cursor: crosshair; touch-action: pan-y; }
+
+.amo-chart__summary { font-size: 14px; color: var(--amo-ink-2); }
+/* Names of two scales, each above its own axis. The plot never flips, so neither do they. */
+.amo-chart__axes {
+  direction: ltr;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-family: var(--amo-font-mono);
+  font-size: 11px;
+  color: var(--amo-ink-3);
+}
+.amo-chart__axes > :last-child { text-align: right; }
 
 /* ---- legend and keys ---- */
 .amo-chart-legend {
@@ -96,6 +110,25 @@
 .amo-chart-legend li { display: inline-flex; align-items: center; gap: 7px; }
 .amo-chart-key { display: inline-block; flex: none; width: 10px; height: 10px; background: var(--key, currentColor); }
 .amo-chart-key--line { width: 14px; height: 2px; }
+.amo-chart-key--dashed { background: linear-gradient(90deg, var(--key) 0 5px, transparent 5px 9px, var(--key) 9px); }
+
+/* Keys as buttons. Off: a hollow key and a dashed border, so color is not the only sign. */
+.amo-chart-legend--toggle { gap: 6px; }
+.amo-chart-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: max(var(--amo-control-h-xs), var(--amo-control-min));
+  padding: 2px 10px;
+  border: var(--amo-border-hair) solid var(--amo-control-border-color, var(--amo-line-strong));
+  background: transparent;
+  color: var(--amo-ink);
+  font-size: 13px;
+  cursor: pointer;
+}
+.amo-chart-toggle:hover { background: var(--amo-paper-2); }
+.amo-chart-toggle[aria-pressed="false"] { border-style: dashed; color: var(--amo-ink-3); }
+.amo-chart-toggle[aria-pressed="false"] .amo-chart-key { background: none; box-shadow: inset 0 0 0 1px var(--amo-ink-3); }
 
 /* ---- tooltip ---- */
 .amo-chart-tip {
@@ -120,6 +153,22 @@
 }
 .amo-chart-tip__row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--amo-ink-2); }
 .amo-chart-tip__row strong { color: var(--amo-ink); font-variant-numeric: tabular-nums; }
+.amo-chart-tip__note { margin-inline-start: auto; font-family: var(--amo-font-mono); font-size: var(--amo-fs-micro); color: var(--amo-ink-3); }
+
+/* In the top layer, placed by position.ts. It sits inside stats and table cells, so it sets its own text. */
+.amo-chart-tip--floating {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  transition-property: none;
+  min-width: 0;
+  overflow: visible;
+  font-family: var(--amo-font-body);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.3;
+  text-transform: none;
+}
 
 /* Plots keep their axes left to right in every language, so time always runs the same way.
    Titles, legends, tooltips, tables and bar lists follow the text direction. */
@@ -140,6 +189,7 @@
 .amo-chart-table { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
 .amo-chart-table th, .amo-chart-table td { padding-block: 5px; padding-inline: 0 12px; text-align: end; border-bottom: var(--amo-border-hair) solid var(--amo-line); white-space: nowrap; }
 .amo-chart-table th[scope="row"], .amo-chart-table thead th:first-child { text-align: start; }
+.amo-chart-table tfoot th, .amo-chart-table tfoot td { font-weight: 700; }
 .amo-chart-table thead th { font-family: var(--amo-font-mono); font-size: var(--amo-fs-micro); font-weight: 500; text-transform: uppercase; letter-spacing: var(--amo-tracking-label); color: var(--amo-ink-3); }
 
 /* ---- bar list ---- */
@@ -173,18 +223,27 @@
   width: 8px;
   height: 8px;
   translate: -50% -50%;
+  transition-property: none;
   background: var(--spark);
   box-shadow: 0 0 0 2px var(--amo-surface, var(--amo-paper));
 }
 
+/* Readable points: the plot is a little taller to the pointer than it looks. */
+.amo-sparkline--read { cursor: crosshair; touch-action: pan-y; }
+.amo-sparkline--read::before { content: ""; position: absolute; inset: -6px 0; }
+.amo-sparkline--read:focus-visible { outline: var(--amo-border-rule) solid var(--amo-focus); outline-offset: 4px; }
+
 /* ---- donut ---- */
 .amo-donut { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 28px; }
 .amo-donut--below { flex-direction: column; align-items: stretch; }
-.amo-donut__ring { position: relative; flex: none; align-self: center; }
+.amo-donut__ring { position: relative; flex: none; align-self: center; border-radius: 50%; touch-action: pan-y; }
+.amo-donut__ring:focus-visible { outline: var(--amo-border-rule) solid var(--amo-focus); outline-offset: 4px; }
+/* Tooltips read its position right after it moves, so it must not animate (nor the sparkline dot). */
+.amo-donut__mark { position: absolute; width: 0; height: 0; transition-property: none; }
 .amo-donut__ring svg { display: block; }
 .amo-donut__track { fill: none; stroke: var(--amo-paper-2); }
 .amo-donut__part { transition: opacity var(--amo-motion-base) var(--amo-motion-ease); }
-.amo-donut__part.is-dim { opacity: 0.25; }
+.amo-donut__part.is-dim { opacity: 0.3; }
 .amo-donut__center {
   position: absolute;
   inset: 0;
@@ -216,9 +275,19 @@
 .amo-donut__value, .amo-donut__share { font-family: var(--amo-font-mono); font-size: var(--amo-fs-label); font-variant-numeric: tabular-nums; text-align: end; }
 .amo-donut__share { color: var(--amo-ink-3); }
 
+.amo-donut > .amo-chart__summary { flex-basis: 100%; }
+
 /* ---- segmented bar ---- */
 .amo-segbar { display: grid; gap: 10px; }
+/* The padding makes a thin bar easier to hit. The margin takes it back. */
+.amo-segbar__plot { padding-block: 8px; margin-block: -8px; touch-action: pan-y; }
+.amo-segbar__plot:focus-visible { outline: none; }
+.amo-segbar__plot:focus-visible .amo-segbar__bar { outline: var(--amo-border-rule) solid var(--amo-focus); outline-offset: 4px; }
 .amo-segbar__bar { display: flex; gap: 2px; }
+.amo-segbar__bar > span { transition: opacity var(--amo-motion-base) var(--amo-motion-ease); }
+.amo-segbar__bar.is-reading > span:not(.is-active) { opacity: 0.3; }
+.amo-segbar .amo-chart-legend li { box-shadow: 0 2px 0 transparent; }
+.amo-segbar .amo-chart-legend li.is-active { box-shadow: 0 2px 0 var(--amo-ink); }
 .amo-segbar__bar > span { display: flex; align-items: center; min-width: 2px; flex-basis: 0; overflow: hidden; }
 .amo-segbar--thin .amo-segbar__bar > span { height: 8px; }
 .amo-segbar--tall .amo-segbar__bar > span { height: 28px; }
@@ -228,6 +297,14 @@
   font-size: var(--amo-fs-label);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+/* A step of the accent can be light or dark, so its text is picked here: white under a luminance of 0.179
+   and black above it, which is 4.5:1 or more on any color. `y` is the luminance. */
+.amo-segbar__step {
+  color: color(from var(--_fill) xyz-d65
+    calc(0.9505 * clamp(0, (0.179 - y) * 10000, 1))
+    clamp(0, (0.179 - y) * 10000, 1)
+    calc(1.089 * clamp(0, (0.179 - y) * 10000, 1)));
 }
 /* A block too narrow for its share prints none (container query on each block). */
 .amo-segbar--tall .amo-segbar__bar > span { container-type: inline-size; }
@@ -244,8 +321,9 @@
   align-items: center;
 }
 .amo-heatmap__grid:focus-visible { outline: var(--amo-border-rule) solid var(--amo-focus); outline-offset: 4px; }
+.amo-heatmap--totals .amo-heatmap__grid { grid-template-columns: auto repeat(var(--cols), minmax(0, 1fr)) auto; }
 .amo-heatmap__row { display: contents; }
-.amo-heatmap__col, .amo-heatmap__rowname, .amo-heatmap__scale {
+.amo-heatmap__col, .amo-heatmap__rowname, .amo-heatmap__total, .amo-heatmap__scale {
   font-family: var(--amo-font-mono);
   font-size: var(--amo-fs-micro);
   color: var(--amo-ink-3);
@@ -253,9 +331,20 @@
 }
 .amo-heatmap__col { text-align: start; white-space: nowrap; overflow: visible; }
 .amo-heatmap__rowname { padding-inline-end: 8px; text-transform: uppercase; letter-spacing: var(--amo-tracking-label); }
+.amo-heatmap__total { padding-inline-start: 8px; text-align: end; white-space: nowrap; color: var(--amo-ink-2); }
 .amo-heatmap__cell { display: block; aspect-ratio: 1; min-height: 8px; background: var(--amo-paper-2); }
 .amo-heatmap__grid .amo-heatmap__cell { max-height: 32px; }
 .amo-heatmap__cell.is-active { outline: 2px solid var(--amo-ink); outline-offset: 1px; position: relative; z-index: 1; }
+/* The accent as a ramp, up to the accent text color, which is at least 4.5:1 in both themes. Mixed on the
+   element, so it follows the nearest accent and surface. `npm run contrast` checks the steps. */
+.amo-heatmap--accent {
+  --_to: var(--amo-surface, var(--amo-paper));
+  --amo-heat-1: color-mix(in srgb, var(--amo-accent-text) 25%, var(--_to));
+  --amo-heat-2: color-mix(in srgb, var(--amo-accent-text) 43%, var(--_to));
+  --amo-heat-3: color-mix(in srgb, var(--amo-accent-text) 61%, var(--_to));
+  --amo-heat-4: color-mix(in srgb, var(--amo-accent-text) 80%, var(--_to));
+  --amo-heat-5: var(--amo-accent-text);
+}
 .amo-heat-1 { background: var(--amo-heat-1); }
 .amo-heat-2 { background: var(--amo-heat-2); }
 .amo-heat-3 { background: var(--amo-heat-3); }
@@ -269,7 +358,7 @@
 /* Print and forced colors: keep marks visible. */
 @media (forced-colors: active) {
   .amo-chart__line { stroke: CanvasText; }
-  .amo-chart__bar, .amo-barlist__track > span, .amo-heatmap__cell { forced-color-adjust: none; }
+  .amo-chart__bar, .amo-barlist__track > span, .amo-heatmap__cell, .amo-chart-key, .amo-segbar__bar > span { forced-color-adjust: none; }
 }
 
 /* ---- stat with a sparkline ---- */

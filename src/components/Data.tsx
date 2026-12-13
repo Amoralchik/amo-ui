@@ -522,21 +522,23 @@ export interface ArcGaugeProps extends Omit<ComponentPropsWithRef<"div">, "child
   sweep?: number;
   /** Center text. Default: rounded value. */
   format?: (value: number) => ReactNode;
-  /** Tick marks around the arc. 0 hides. Default 0. */
+  /** Tick marks around the arc. 0 hides. Default 0. Not drawn under 72px. */
   ticks?: number;
   /** Show min / max under the arc. */
   showScale?: boolean;
   tone?: "accent" | "ink" | "ok" | "warn" | "fault";
-  /** Width in px. Default 200. */
+  /** Width in px. Default 200. Under 72px only the arc and a larger number are left, so it fits a table row at 28px. */
   size?: number;
-  /** Stroke width in viewBox units (box is 200). Default 14. */
+  /** Stroke width in viewBox units (box is 200). Default 14, or 22 under 72px. */
   thickness?: number;
 }
 /** Radial meter (role="meter"). Half, three-quarter or full ring. */
 export function ArcGauge({
-  value, min = 0, max = 100, label, sweep = 270, format, ticks = 0, showScale, tone = "accent", size, thickness = 14,
-  className, style, ...rest
+  value, min = 0, max = 100, label, sweep = 270, format, ticks: allTicks = 0, showScale, tone = "accent", size,
+  thickness = size !== undefined && size < 72 ? 22 : 14, className, style, ...rest
 }: ArcGaugeProps) {
+  const small = size !== undefined && size < 72;
+  const ticks = small ? 0 : allTicks;
   const S = 200, c = 100, r = 100 - thickness / 2 - (ticks ? 14 : 2);
   const ratio = Math.min(1, Math.max(0, (value - min) / (max - min || 1)));
   const full = sweep >= 360;
@@ -563,7 +565,7 @@ export function ArcGauge({
       aria-valuemin={min}
       aria-valuemax={max}
       aria-valuenow={value}
-      className={cx("amo-gauge", tone !== "accent" && `amo-gauge--${tone}`, className)}
+      className={cx("amo-gauge", small && "amo-gauge--small", tone !== "accent" && `amo-gauge--${tone}`, className)}
       style={vars(style, { "--gauge-size": size !== undefined ? `${size}px` : undefined })}
       {...rest}
     >
@@ -579,9 +581,9 @@ export function ArcGauge({
       </svg>
       <div className="amo-gauge__center" style={half ? { alignSelf: "end", paddingBottom: 4 } : undefined} aria-hidden="true">
         <span className="amo-gauge__value">{format ? format(value) : Math.round(value)}</span>
-        <span className="amo-gauge__label">{label}</span>
+        {!small && <span className="amo-gauge__label">{label}</span>}
       </div>
-      {showScale && !full && (
+      {showScale && !full && !small && (
         <div className="amo-gauge__scale" aria-hidden="true" style={half ? { alignSelf: "end", marginBottom: -18 } : undefined}>
           <span>{min}</span><span>{max}</span>
         </div>

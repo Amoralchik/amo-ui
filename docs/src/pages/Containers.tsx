@@ -53,6 +53,7 @@ export function Containers() {
           { prop: "note", type: "ReactNode", note: "A plain line under the number." },
           { prop: "compare", type: "{ value, label, currentLabel? }", note: "The previous period, smaller, beside the current one." },
           { prop: "spark / sparkLabel", type: "(number | null)[] / string", note: "A small trend line, and its text for screen readers." },
+          { prop: "sparkNames / sparkFormat", type: "string[] / (n) => string", note: "One name per point makes the line readable by pointer and keyboard." },
           { prop: "loading", type: "boolean", note: "Placeholders as tall as the text. delta, note and spark keep their line if you pass the prop, even as undefined; null means there is none." },
           { prop: "href", type: "string", note: "The whole tile is a link and lifts, like Card." },
           { prop: "size", type: '"sm" | "md" | "lg"', note: "All three get smaller in compact density." },
