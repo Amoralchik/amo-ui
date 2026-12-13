@@ -19,6 +19,7 @@ CSS, tokens or a demo.
 | Screenshots and on-screen contrast        | `npm run test:visual` (needs Docker)                         |
 | Accept new screenshots                    | `npm run test:visual -- --update-snapshots`                  |
 | Install and import the packed tarball     | `npm run smoke` (after a build)                              |
+| Follow the setup guides in empty projects | `npm run guides` (after a build; needs network and Docker)   |
 | Gzipped sizes                             | `npm run size` (after a build)                               |
 | Build the library                         | `npm run build` → `dist/` (JS, `.d.ts`, CSS)                 |
 | Build the docs                            | `npm run build:docs` → `docs-dist/`                          |
@@ -30,7 +31,9 @@ CSS, tokens or a demo.
   you change CSS, tokens or `docs/`. Look at new screenshots before you accept them.
 - Port 5318 is strict: if it is taken, Vite fails instead of moving.
 - `npm install` runs a full build through `prepare`.
-- `dist/` and `docs-dist/` are gitignored. Never edit or commit them.
+- `npm run guides` is not in CI. Run it when you change a guide: a code block that starts
+  with a file name in a comment is written to that file, and `sh` blocks are run.
+- `dist/`, `docs-dist/` and `guides-dist/` are gitignored. Never edit or commit them.
 
 ## Repo shape
 
@@ -39,6 +42,7 @@ tokens/tokens.json      source of truth for design tokens
 tokens/contract.json    the tokens a skin may set: public API
 src/styles/             tokens.css (generated), base layers, components/*.css
 src/styles/skins/       editorial.css (generated), workspace.css
+src/styles/tailwind.css the tokens as Tailwind utilities (generated)
 src/components/*.tsx    React components, one file per group
 src/index.ts            public API: every export is listed by hand
 src/labels.ts           every word the components show or read out: AmoLabels and `en`
@@ -56,6 +60,7 @@ src/toast-host.ts       where toasts render: <body>, or the open modal dialog
 src/theme-state.ts      saved theme: format, painting, and the inline script as a string
 src/theme-script.ts     fourth entry point: themeScript(), no React
 docs/src/pages/         one page per component group
+docs/guides/            setup guides; their code blocks are built by scripts/guides.mjs
 docs/src/examples/      demos, each rendered *and* shown as source
 tests/                  component tests; every docs example is server-rendered,
                         hydrated and checked with axe automatically
@@ -86,7 +91,7 @@ The docs import `amo-ui` through an alias to `src/index.ts` and load
 
 ### Tokens and CSS
 
-- **Never edit `src/styles/tokens.css` or `skins/editorial.css`.** Edit
+- **Never edit `src/styles/tokens.css`, `tailwind.css` or `skins/editorial.css`.** Edit
   `tokens/tokens.json` or `contract.json`, run `npm run css`, and commit all. A `[light, dark]` array compiles to
   `light-dark()`. The dev server does not watch `tokens.json`.
 - A new stylesheet must be added to `src/styles/index.css` as

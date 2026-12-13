@@ -1,4 +1,4 @@
-import { CodeBlock, Container, Hl } from "amo-ui";
+import { CodeBlock, Container, Hl, Link } from "amo-ui";
 import contract from "../../../tokens/contract.json";
 import editorial from "../../../src/styles/skins/editorial.css?raw";
 import workspace from "../../../src/styles/skins/workspace.css?raw";
@@ -37,6 +37,7 @@ export function Skins() {
       <DocBlock id="use" num="B / Setup" title="Use a skin"
         intro={<>Load its file after the library and set <code>data-amo-skin</code> on <code>&lt;html&gt;</code>, or wrap a part of the page in <code>&lt;Theme skin&gt;</code>. Without one you get <code>editorial</code>; load that file only to switch back inside another skin.</>}>
         <CodeBlock title="app.css" code={CSS} />
+        <p className="amo-body">With Tailwind 4, <code>amo-ui/tailwind.css</code> gives the color and font tokens utilities, such as <code>bg-paper</code> and <code>text-ink</code>. The <Link href="https://github.com/Amoralchik/amo-ui/blob/master/docs/guides/README.md">setup guides</Link> cover Tailwind, Next.js, plain HTML and apps with their own colors.</p>
         <p className="amo-body">To write your own, copy this file and change the name and the values. A skin sets only the tokens listed below, never <code>.amo-*</code> classes. Check its colors: text needs 4.5:1 and control outlines 3:1.</p>
         <CodeBlock title="skins/workspace.css" code={workspace.trim()} />
         <ApiTable rows={[

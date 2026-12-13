@@ -40,13 +40,17 @@ The CSS works on its own too. Every component is a thin typed wrapper over `amo-
 | `amo-ui/styles.css` | Everything, including a reset and styles for bare `h1`–`h4`, `a`, `code`… Use it when AMO/UI owns the page. |
 | `amo-ui/core.css` | Tokens and components only. Your own elements keep their look. |
 | `amo-ui/skins/*.css` | Optional looks, loaded after one of the two above. See [Skins](#skins). |
+| `amo-ui/tailwind.css` | The tokens as Tailwind 4 utilities: `bg-paper`, `text-ink`, `border-line`, `bg-amo-accent`. |
 
-Both put every rule in a cascade layer named `amo`, so your unlayered CSS always wins, whatever its specificity. If your own CSS uses layers, say where `amo` goes **before** importing anything. With Tailwind 4:
+The [setup guides](docs/guides/README.md) go step by step from an empty project: [Vite and Tailwind 4](docs/guides/vite-tailwind.md), [Next.js](docs/guides/nextjs.md), [plain HTML](docs/guides/plain-html.md), [your own colors or a `.dark` class](docs/guides/own-tokens.md), [React 18](docs/guides/react-18.md) and [self-hosted fonts](docs/guides/fonts.md).
+
+`styles.css` and `core.css` put every rule in a cascade layer named `amo`, so your unlayered CSS always wins, whatever its specificity. If your own CSS uses layers, say where `amo` goes **before** importing anything. With Tailwind 4:
 
 ```css
 @layer theme, base, amo, components, utilities;
 @import "tailwindcss";
 @import "amo-ui/core.css";
+@import "amo-ui/tailwind.css";
 ```
 
 Now `className="px-2"` on a component wins over its own padding, and Tailwind's reset doesn't touch it. Without that first line the order depends on which file loads first.
@@ -55,14 +59,19 @@ Now `className="px-2"` on a component wins over its own padding, and Tailwind's 
 - `core.css` doesn't set a page font. Text inside components that has no font of its own uses yours; for the AMO look, add `body { font-family: var(--amo-font-body) }`.
 - The page follows the OS light or dark setting. For a fixed scheme, set `data-theme` or `color-scheme` on `<html>`.
 
-**Building with Vite?** Set the CSS target, with or without Tailwind:
+**Set the browsers your build targets**, with or without Tailwind:
 
 ```ts
-// vite.config.ts
+// Vite: vite.config.ts
 build: { cssTarget: ["chrome123", "edge123", "firefox120", "safari17.5", "ios17.5"] }
 ```
 
-By default Vite 8 rewrites `light-dark()` for older browsers in a way that only works for the whole page. `<Theme inverse>`, `<Theme theme="dark">` and terminals then keep the page's colors. It happens only in production builds, not in `vite dev`. The versions above are the first with `light-dark()`, and the oldest the library supports.
+```json
+// Next.js: package.json
+"browserslist": ["chrome >= 123", "edge >= 123", "firefox >= 120", "safari >= 17.5", "ios_saf >= 17.5"]
+```
+
+By default both rewrite `light-dark()` for older browsers in a way that only works for the whole page. `<Theme inverse>`, `<Theme theme="dark">` and terminals then keep the page's colors. With Vite it happens only in production builds, not in `vite dev`. The versions above are the first with `light-dark()`, and the oldest the library supports.
 
 ### Static sites
 
