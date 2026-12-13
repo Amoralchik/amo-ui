@@ -1,13 +1,16 @@
 import { useState } from "react";
 import { Meta, Toggle, ToggleGroup } from "amo-ui";
 
+const SERIES = ["Messages", "Voice", "Joins", "Leaves", "Reactions", "Commands"].map((label) => ({ value: label.toLowerCase(), label }));
+
 export default function ToggleDemo() {
-  const [range, setRange] = useState<string | null>("7d");
+  const [range, setRange] = useState("7d");
   const [kinds, setKinds] = useState<string[]>(["text", "voice"]);
   return (
     <div style={{ display: "grid", gap: 18, justifyItems: "start" }}>
       <ToggleGroup
         type="single"
+        required
         label="Range"
         value={range}
         onValueChange={setRange}
@@ -21,7 +24,8 @@ export default function ToggleDemo() {
         onValueChange={setKinds}
         items={[{ value: "text", label: "Text" }, { value: "voice", label: "Voice" }, { value: "stage", label: "Stage", disabled: true }]}
       />
-      <Meta items={[`range: ${range ?? "none"}`, `kinds: ${kinds.join(", ") || "none"}`]} />
+      <Meta items={[`range: ${range}`, `kinds: ${kinds.join(", ") || "none"}`]} />
+      <ToggleGroup type="multiple" variant="pills" max={3} label="Lines in the chart" defaultValue={["messages", "voice"]} items={SERIES} />
       <div style={{ display: "flex", gap: 8 }}>
         <Toggle defaultPressed aria-label="Bold"><b>B</b></Toggle>
         <Toggle aria-label="Italic"><i>I</i></Toggle>

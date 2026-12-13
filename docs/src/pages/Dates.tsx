@@ -39,12 +39,19 @@ export function Dates() {
       </DocBlock>
 
       <DocBlock id="range-picker" num="C / Range picker" title="Range picker"
-        intro={<>The dashboard's date filter, after Rem's: presets apply at once, a custom range takes two picks on a two-month calendar (one month on phones). The field reads the preset's name and the dates it covers.</>}>
+        intro={<>The dashboard's date filter, after Rem's: presets apply at once, a custom range takes two picks on a two-month calendar (one month on phones). The field reads the preset's name and the dates it covers. <code>variant="inline"</code> puts the presets on the page as pills, so the common ones take one click.</>}>
         <Demo name="dates/RangePickerDemo" layout="block" />
+        <Demo name="dates/RangePickerInline" label='variant="inline"' layout="block" />
         <ApiTable rows={[
-          { prop: "value / defaultValue / onChange", type: "{ from, to, preset? }", note: "preset is the id of the preset it came from." },
+          { prop: "value / defaultValue / onChange", type: "{ from, to, preset?, days? }", note: "preset is the id of the preset it came from. days is set by the last-days field. Save those instead of the dates, if the range should move with time." },
           { prop: "presets", type: "{ id, label, range(today) }[]", note: "Default: today, last 7, 30 and 90 days." },
-          { prop: "name", type: "string", note: "Submits name_from and name_to as YYYY-MM-DD." },
+          { prop: "variant", type: '"field" | "inline"', note: "inline: presets as pills, and one more that opens the calendar. Give it an aria-label." },
+          { prop: "allTime", type: "true", note: "Adds “All time”. Its value is ALL_TIME: from and to are null, and TypeScript makes you handle it." },
+          { prop: "lastDays", type: "number", note: "A “last N days” field under the calendar, up to this many." },
+          { prop: "maxSpan", type: "number", note: "The longest custom range, in days. After the first pick, days further away are disabled. Presets are not limited. Calendar has it too." },
+          { prop: "timeZone", type: "string", note: "The zone “today” is taken from, such as UTC. todayIn(zone) gives the same day for other components." },
+          { prop: "rangeBounds(range, timeZone?)", type: "{ start, end }", note: "The moments the range begins and ends in a zone, for a query: start <= time < end. Both null for all time." },
+          { prop: "name", type: "string", note: "Submits name_from and name_to as YYYY-MM-DD. All time submits both empty; with nothing chosen, neither is sent." },
           { prop: "min / max / weekStartsOn / locale / today / size", type: "", note: "" },
         ]} />
       </DocBlock>

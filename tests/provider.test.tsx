@@ -120,7 +120,7 @@ const Display = () => (
     <Accordion items={[{ id: "1", title: "Питання", content: "Відповідь" }]} /><Collapsible summary="Більше">Вміст</Collapsible><Avatar name="Ярина" />
     <AvatarGroup max={1} label="Усі"><Avatar name="Ярина" /><Avatar name="Юрій" /></AvatarGroup><Badge>3</Badge><Skeleton /><Empty title="Порожньо" /><DataState status="pending">а</DataState><DataState status="error" onRetry={nothing}>а</DataState>
     <ItemGroup><Item title="Рядок" href="/a" /></ItemGroup><AspectRatio ratio={1}>а</AspectRatio><ScrollArea label="Список">а</ScrollArea>
-    <Toggle>Жирний</Toggle><ToggleGroup label="Стиль" type="single" items={OPTIONS} />
+    <Toggle>Жирний</Toggle><ToggleGroup label="Стиль" type="single" items={OPTIONS} /><ToggleGroup label="Рядки" type="multiple" max={1} defaultValue={[OPTIONS[0]!.value]} items={OPTIONS} />
     <Marquee>Рядок</Marquee><Topo /><Ground /><CircleIcon>→</CircleIcon><ArcGauge label="Обсяг" value={5} /><CornerMeta>а</CornerMeta>
     <IndexList><IndexRow no="1" title="Запис" /></IndexList><Table columns={COLUMNS} rows={[]} numbered />
     <Carousel label="Плакати" autoplay={5000}><i>а</i><i>б</i></Carousel>
@@ -154,7 +154,7 @@ const Conversation = () => (
 const Dates = () => (
   <>
     <Calendar today={DAY} /><DatePicker aria-label="День" today={DAY} /><DatePicker aria-label="Обраний день" today={DAY} defaultValue={DAY} clearable />
-    <RangePicker aria-label="Період" today={DAY} /><InputOTP />
+    <RangePicker aria-label="Період" today={DAY} /><RangePicker variant="inline" allTime lastDays={90} maxSpan={30} aria-label="Фільтр" today={DAY} defaultValue={{ from: DAY, to: DAY, days: 1 }} /><InputOTP />
   </>
 );
 const Overlays = () => (
@@ -221,6 +221,9 @@ test("no English in what opens, changes or fails", async () => {
   clean();
   const panel = screen.getByRole("dialog", { name: label("rangePicker.panel") });
   await user.click(within(panel).getAllByRole("button", { name: /5 грудня/ })[0]!);
+  clean();
+  await user.keyboard("{Escape}");
+  await user.click(screen.getByRole("button", { name: new RegExp(label("rangePicker.custom")) }));
   clean();
   view.unmount();
 

@@ -295,4 +295,16 @@
 .amo-toggle:focus-visible { outline: var(--amo-border-rule) solid var(--amo-focus); outline-offset: 2px; position: relative; z-index: 1; }
 .amo-toggle:disabled { color: var(--amo-ink-3); cursor: not-allowed; }
 .amo-toggle-group { display: inline-flex; flex-wrap: wrap; }
-.amo-toggle-group > .amo-toggle + .amo-toggle { margin-inline-start: calc(var(--amo-border-hair) * -1); }
+.amo-toggle-group:not(.amo-toggle-group--pills) > .amo-toggle + .amo-toggle { margin-inline-start: calc(var(--amo-border-hair) * -1); }
+.amo-toggle-group__note { flex-basis: 100%; margin: 6px 0 0; font-size: var(--amo-fs-sm); color: var(--amo-ink-2); }
+.amo-toggle-group__note:empty { margin: 0; }
+/* Pills: separate boxes that wrap. Filled or outlined like those of .amo-segmented--pills. */
+.amo-toggle-group--pills { gap: 6px; }
+.amo-toggle-group--pills > .amo-toggle { white-space: nowrap; }
+.amo-toggle-group--pills > .amo-toggle[aria-pressed="true"] {
+  border-color: var(--amo-ink);
+  background: color-mix(in srgb, var(--amo-accent) calc(var(--amo-pill-fill, 1) * 100%), var(--amo-surface, var(--amo-paper)));
+  color: color-mix(in srgb, var(--amo-on-accent) calc(var(--amo-pill-fill, 1) * 100%), var(--amo-ink));
+  box-shadow: inset 0 0 0 calc((1 - var(--amo-pill-fill, 1)) * 1px) var(--amo-ink);
+}
+.amo-toggle-group--pills > .amo-toggle-group__note { margin-top: 0; }

@@ -146,6 +146,15 @@ export interface AmoLabels {
     pickRange: string;
     /** After the first click. `from` is already formatted. */
     pickEnd: (from: string) => string;
+    allTime: string;
+    custom: string;
+    /** The range from the days field: "Last 45 days". */
+    lastDays: (days: number) => string;
+    daysField: string;
+    daysLimit: (max: number) => string;
+    apply: string;
+    /** The longest range. */
+    upTo: (days: number) => string;
   };
   resizable: { handle: string };
   selectMenu: { placeholder: string; empty: string };
@@ -155,6 +164,7 @@ export interface AmoLabels {
   stat: { loading: string; up: string; down: string };
   table: { empty: string; row: string };
   toast: { region: string; dismiss: string };
+  toggleGroup: { limit: (max: number) => string };
   trace: Record<TraceStatus, string>;
 }
 
@@ -225,6 +235,8 @@ export const en: AmoLabels = {
     placeholder: "Pick a range", panel: "Choose a date range", presets: "Presets",
     today: "Today", last7Days: "Last 7 days", last30Days: "Last 30 days", last90Days: "Last 90 days",
     pickRange: "Pick a start and an end date", pickEnd: (from) => `From ${from}: pick the end date`,
+    allTime: "All time", custom: "Custom", lastDays: (days) => (days === 1 ? "Last day" : `Last ${days} days`),
+    daysField: "Last days", daysLimit: (max) => `1 to ${max}`, apply: "Apply", upTo: (days) => (days === 1 ? "One day at most" : `Up to ${days} days`),
   },
   resizable: { handle: "Resize" },
   selectMenu: { placeholder: "Select…", empty: "No options" },
@@ -234,5 +246,6 @@ export const en: AmoLabels = {
   stat: { loading: "Loading", up: "Up", down: "Down" },
   table: { empty: "No data", row: "Row" },
   toast: { region: "Notifications", dismiss: "Dismiss notification" },
+  toggleGroup: { limit: (max) => `${max} at most. Turn one off to choose another.` },
   trace: { pending: "waiting", running: "in progress", done: "done", failed: "failed" },
 };

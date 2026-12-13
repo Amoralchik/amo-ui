@@ -250,6 +250,8 @@ export interface SegmentedProps<V extends string = string>
   /** Radio group name. Generated when omitted. */
   name?: string;
   size?: "md" | "lg";
+  /** "pills": separate boxes that wrap onto more lines, for filters with many options. Default "joined". */
+  variant?: "joined" | "pills";
   /** Accessible name for the group. Required unless aria-labelledby is set. */
   "aria-label"?: string;
 }
@@ -260,12 +262,12 @@ export interface SegmentedProps<V extends string = string>
  * ```
  */
 export function Segmented<V extends string = string>({
-  options, value, defaultValue, onChange, name, size = "md", className, ...rest
+  options, value, defaultValue, onChange, name, size = "md", variant = "joined", className, ...rest
 }: SegmentedProps<V>) {
   const auto = useId();
   const groupName = name ?? `amo-seg-${auto}`;
   return (
-    <div role="radiogroup" className={cx("amo-segmented", size === "lg" && "amo-segmented--lg", className)} {...rest}>
+    <div role="radiogroup" className={cx("amo-segmented", size === "lg" && "amo-segmented--lg", variant === "pills" && "amo-segmented--pills", className)} {...rest}>
       {options.map((o) => (
         <label key={o.value}>
           <input

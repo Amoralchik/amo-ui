@@ -17,5 +17,6 @@
     --amo-heading-transform: none;
     --amo-hover-lift: 0px;
     --amo-hover-invert: 0.05;
+    --amo-pill-fill: 0;
   }
 }

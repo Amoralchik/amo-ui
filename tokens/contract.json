@@ -43,6 +43,7 @@
     "control-border": "Border of buttons, checks, switches, menus and dialogs. Text fields stay at 1px.",
     "control-border-color": { "default": "line-strong", "note": "Outline of buttons and form controls. Keep it at 3:1." },
     "hover-lift": "How far buttons and link cards rise on hover. 0px keeps them flat.",
-    "hover-invert": "0 keeps a button's colors on hover, 1 swaps text and fill, 0.05 gives a light tint."
+    "hover-invert": "0 keeps a button's colors on hover, 1 swaps text and fill, 0.05 gives a light tint.",
+    "pill-fill": { "default": "1", "note": "1 fills the selected pill with the accent, 0 gives it a thick ink border. Nothing in between." }
   }
 }

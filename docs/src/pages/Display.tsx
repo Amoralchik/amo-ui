@@ -119,11 +119,14 @@ export function Display() {
       </DocBlock>
 
       <DocBlock id="toggle" num="K / Toggle & group" title="Toggle & toggle group"
-        intro={<>Buttons that stay on (<code>aria-pressed</code>). In a group there is one tab stop and the arrow keys move. <code>single</code> allows none; for a required choice inside a form, use <code>Segmented</code>.</>}>
+        intro={<>Buttons that stay on (<code>aria-pressed</code>). In a group there is one tab stop and the arrow keys move. <code>single</code> allows none unless it is <code>required</code>. For a choice that a form submits, use <code>Segmented</code>.</>}>
         <Demo name="display/ToggleDemo" layout="block" />
         <ApiTable rows={[
           { prop: "Toggle pressed / defaultPressed / onPressedChange", type: "boolean / (pressed) => void", note: "Icon-only toggles need aria-label." },
           { prop: "ToggleGroup type", type: '"single" | "multiple"', note: "value is T | null, or T[]." },
+          { prop: "variant", type: '"joined" | "pills"', note: "pills: separate boxes that wrap onto more lines." },
+          { prop: "max", type: "number", note: "For multiple: at the limit the other buttons are disabled, and a line below says why." },
+          { prop: "required", type: "true", note: "For single: pressing the active button keeps it on, and onValueChange never gets null." },
           { prop: "items / label", type: "{ value, label, aria-label?, disabled? }[] / string", note: "label names the group." },
           { prop: "value / defaultValue / onValueChange", type: "T | null  or  T[]", note: "Controlled or uncontrolled." },
         ]} />
