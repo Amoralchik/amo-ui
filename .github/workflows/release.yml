@@ -10,6 +10,11 @@ permissions:
 
 jobs:
   checks:
+    # ci.yml has a job that comments on pull requests. It is skipped for a tag, but GitHub rejects the
+    # whole workflow unless the caller allows what every job in there asks for.
+    permissions:
+      contents: read
+      pull-requests: write
     uses: ./.github/workflows/ci.yml
 
   release:
