@@ -233,6 +233,8 @@ th[data-align="end"] .amo-table__sort { flex-direction: row-reverse; }
   font-variation-settings: "wdth" 90;
   font-variant-numeric: tabular-nums;
 }
+.amo-gauge--small { vertical-align: middle; }
+.amo-gauge--small .amo-gauge__value { font-size: calc(var(--gauge-size) * 0.4); font-weight: 700; letter-spacing: -0.02em; }
 .amo-gauge__label {
   font-family: var(--amo-font-mono);
   font-size: var(--amo-fs-micro);

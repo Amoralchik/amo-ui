@@ -46,6 +46,17 @@ for (const file of await readdir(join(root, "src", "styles", "skins"))) {
 /** a over b, `share` of a. */
 const mix = (a, b, share) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * share + parseInt(b.slice(i, i + 2), 16) * (1 - share)).toString(16).padStart(2, "0")).join("")}`;
 
+// The accent ramp of the heatmap: [share of accent-text], steps 1 to 5.
+const chartCss = await readFile(join(root, "src", "styles", "components", "chart.css"), "utf8");
+const ramp = [...chartCss.matchAll(/--amo-heat-\d: color-mix\(in srgb, var\(--amo-accent-text\) (\d+)%/g)].map(([, share]) => share / 100).concat(1);
+if (ramp.length !== 5) throw new Error("contrast: the accent ramp in chart.css is written differently now");
+/** Steps have to differ from each other and from an empty cell, and the top two from the surface. */
+const checkRamp = (at, text, surface, empty) => {
+  const steps = ramp.map((share) => mix(text, surface, share));
+  steps.forEach((step, i) => check(`${at}: heat ${i + 1} next to ${i || "empty"}`, step, i ? steps[i - 1] : empty, 1.2));
+  for (const i of [3, 4]) check(`${at}: heat ${i + 1} on the surface (UI)`, steps[i], surface, 3);
+};
+
 const { values: custom } = parseArgs({ options: { light: { type: "string" }, dark: { type: "string" } } });
 for (const mode of ["light", "dark"]) {
   if (custom[mode] === undefined) continue;
@@ -58,6 +69,7 @@ for (const mode of ["light", "dark"]) {
       if (name.startsWith("$")) continue;
       check(`${mode}/${name}: accent-text on ${bg}`, pick(a["accent-text"], mode), bg, 4.5);
       check(`${mode}/${name}: focus ring on ${bg} (UI)`, pick(a.focus, mode), bg, 3);
+      checkRamp(`${mode}/${name} on ${bg}`, pick(a["accent-text"], mode), bg, c["paper-2"]);
     }
   }
 }
@@ -100,6 +112,7 @@ if (!custom.light && !custom.dark) for (const [skin, own] of Object.entries(skin
       if (invert > 0 && invert < 1) check(`${at}/${name}: hovered accent button`, mix(a.accent, a["on-accent"], invert), mix(a["on-accent"], a.accent, invert), 4.5);
       for (const bg of ["paper", "paper-2", ...raised]) check(`${at}/${name}: accent-text on ${bg}`, pick(a["accent-text"], mode), c[bg], 4.5);
       for (const bg of ["paper", ...raised]) check(`${at}/${name}: focus ring on ${bg} (UI)`, pick(a.focus, mode), c[bg], 3);
+      checkRamp(`${at}/${name}`, pick(a["accent-text"], mode), c.surface, c["paper-2"]);
     }
   }
 }

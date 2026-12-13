@@ -72,6 +72,8 @@ export function Data() {
       <DocBlock id="gauge" num="C / Arc gauge" title="Arc gauge"
         intro={<>A radial <code>role="meter"</code>. <code>sweep</code> picks a half arc (180), three-quarters (270) or a full ring (360). Ticks and scale labels are optional, and the value steps rather than glides.</>}>
         <Demo name="data/Gauges" />
+        <p>Under 72px only the arc and a larger number are left, so a 28px ring fits a table row. Put the rest in <code>label</code>, which is read out.</p>
+        <Demo name="data/LevelRings" layout="block" />
       </DocBlock>
 
       <DocBlock id="marquee" num="D / Marquee" title="Marquee"

@@ -11,6 +11,22 @@ export const daily = DAYS.map((day, i) => ({
   joins: Math.max(2, wave(i, 14, 8, 0.6)),
 }));
 
+/** A member total with the joins and leaves behind it. Leaves are negative, so they go below zero. */
+export const growth = daily.reduce<{ day: string; total: number; joins: number; leaves: number }[]>((days, { day, joins }, i) => {
+  const leaves = -Math.max(1, wave(i, 8, 5, 2));
+  return [...days, { day, joins, leaves, total: (days.at(-1)?.total ?? 12480) + joins + leaves }];
+}, []);
+
+/** Time spent in voice per day, in minutes. */
+export const voiceTime = DAYS.map((day, i) => ({ day, minutes: wave(i, 900, 380, 1.4) }));
+
+const TRACKS = ["Messages", "Voice", "Reactions", "Threads", "Invites", "Boosts", "Events", "Uploads"];
+export const tracks = TRACKS.map((label) => ({ key: label.toLowerCase(), label }));
+export const activity = DAYS.map((day, i) => ({
+  day,
+  ...Object.fromEntries(tracks.map(({ key }, t) => [key, Math.max(0, wave(i, 900 - t * 95, 160 - t * 12, t * 1.3))])),
+}));
+
 export const weekly = ["W44", "W45", "W46", "W47", "W48", "W49", "W50"].map((week, i) => ({
   week,
   text: wave(i, 7200, 1200, 0.3),

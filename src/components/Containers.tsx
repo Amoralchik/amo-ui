@@ -188,6 +188,9 @@ interface StatOwnProps {
   spark?: readonly (number | null)[];
   /** Accessible summary of the sparkline: "Last 14 days, rising". */
   sparkLabel?: string;
+  /** One name per point ("Dec 1"): hovering, touching and the arrow keys then read the points. Needs `sparkLabel`. Not in a tile with `href`. */
+  sparkNames?: readonly string[];
+  sparkFormat?: (n: number) => string;
   /** A plain line under the number: "3 in voice now". */
   note?: ReactNode;
   /** The previous period, smaller, beside the current one. Each has its own caption. */
@@ -217,7 +220,7 @@ const blank = (width: string) => <span className="amo-skeleton amo-stat__blank" 
 /** Big number with a mono caption. With `href` the whole tile is a link. Put several in <AutoGrid ruled>. */
 export function Stat(props: StatProps) {
   const {
-    label, value, unit, delta, trend = "flat", size = "md", labelBelow, spark, sparkLabel, note, compare, loading, frame,
+    label, value, unit, delta, trend = "flat", size = "md", labelBelow, spark, sparkLabel, sparkNames, sparkFormat, note, compare, loading, frame,
     className, children, ...rest
   } = props;
   const { labels: t } = useWords();
@@ -253,7 +256,12 @@ export function Stat(props: StatProps) {
       {waits("note") ? <p className="amo-stat__note">{blank("14ch")}</p> : note != null && <p className="amo-stat__note">{note}</p>}
       {waits("spark")
         ? <span className="amo-stat__spark amo-skeleton" style={{ height: 28 }} aria-hidden="true" />
-        : spark && spark.length > 1 && <Sparkline className="amo-stat__spark" values={spark} label={sparkLabel} height={28} />}
+        : spark && spark.length > 1 && (
+          <Sparkline
+            className="amo-stat__spark" values={spark} label={sparkLabel} height={28}
+            names={rest.href === undefined ? sparkNames : undefined} valueFormat={sparkFormat}
+          />
+        )}
       {children}
     </>
   );

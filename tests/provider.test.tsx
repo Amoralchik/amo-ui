@@ -7,7 +7,7 @@ import * as lib from "amo-ui";
 import {
   Accordion, Alert, AlertDialog, AmoProvider, AppShell, ArcGauge, AspectRatio, Attachment, AttachmentList, AutoGrid, Avatar, AvatarGroup,
   Badge, BarChart, BarList, Barcode, Block, Breadcrumb, Bubble, Button, ButtonGroup, Calendar, Card, Carousel, ChartLegend, Checkbox,
-  Checker, CircleIcon, Cluster, CodeBlock, Collapsible, Combobox, CommandPalette, Composer, Container, ContextMenu, CornerMeta, DataTable,
+  Checker, CircleIcon, Cluster, CodeBlock, ComboChart, Collapsible, Combobox, CommandPalette, Composer, Container, ContextMenu, CornerMeta, DataTable,
   DatePicker, Dialog, Divider, DonutChart, Dot, Dots, Drawer, DropdownMenu, Empty, DataState, Field, Fieldset, Grid, GridPaper, GridSpan, Hatch,
   Heading, Heatmap, Histogram, Hl, HoverCard, IconButton, IndexList, IndexRow, Input, InputAddon, InputGroup, InputOTP, Item, ItemGroup,
   Kbd, KeyValue, LineChart, Link, Mark, Marquee, Menubar, Message, MessageScroller, MessageText, Meta, NavigationMenu, PageHeader, Pagination,
@@ -129,9 +129,11 @@ const Display = () => (
 const Charts = () => (
   <>
     <LineChart label="Лінії" data={DATA} x="x" series={SERIES} showTable /><BarChart label="Стовпці" data={DATA} x="x" series={SERIES} />
-    <Histogram label="Години" bins={[{ label: "1", value: 12345 }]} /><BarList items={[{ label: "Канал", value: 12345 }]} /><Sparkline values={[1, 2]} label="Зростає" />
+    <Histogram label="Години" bins={[{ label: "1", value: 12345 }]} /><BarList items={[{ label: "Канал", value: 12345 }]} /><Sparkline values={[1, 2]} label="Зростає" names={["а", "б"]} />
     <DonutChart label="Частки" parts={PARTS} /><SegmentedBar label="Частки" parts={PARTS} size="tall" /><ChartLegend items={[{ label: "Ряд", color: "red" }]} />
     <Heatmap label="Активність" rows={["Пн"]} columns={["1", "2"]} values={[[1, 20000]]} />
+    <ComboChart label="Два масштаби" data={DATA} x="x" series={SERIES} axes={{ start: { label: "Ліворуч" }, end: { label: "Праворуч" } }} toggleable average />
+    <SegmentedBar label="Решта" parts={PARTS} ramp="accent" rest={5} />
   </>
 );
 const Conversation = () => (
