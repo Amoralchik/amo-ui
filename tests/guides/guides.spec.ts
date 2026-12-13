@@ -6,20 +6,21 @@ const ORIGIN = "http://guides.test";
 const PAPER = { light: "rgb(255, 255, 255)", dark: "rgb(13, 13, 16)" };
 
 /** `open(name)` shows a built guide. Any error in the console fails the test, hydration included. */
-const test = base.extend<{ open: (name: string) => Promise<void> }>({
+const test = base.extend<{ open: (name: string, path?: string) => Promise<void> }>({
   open: async ({ page }, use) => {
     const errors: string[] = [];
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
     page.on("pageerror", (e) => errors.push(e.message));
-    await use(async (name) => {
+    await use(async (name, start = "/") => {
       await page.route("**/*", (route) => {
         const url = new URL(route.request().url());
-        const path = join("guides-dist", name, url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname));
+        const file = join("guides-dist", name, url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname));
+        const path = existsSync(`${file}.html`) ? `${file}.html` : file; // Next.js: /settings
         if (url.origin !== ORIGIN) return route.abort();
         if (url.pathname === "/favicon.ico") return route.fulfill({ body: "" });
         return existsSync(path) ? route.fulfill({ path }) : route.fulfill({ status: 404 });
       });
-      await page.goto(`${ORIGIN}/`);
+      await page.goto(`${ORIGIN}${start}`);
     });
     expect(errors).toEqual([]);
   },
@@ -124,3 +125,28 @@ test("fonts", async ({ page, open }) => {
   expect(await width(62)).toBeLessThan((await width(125)) * 0.8); // the width axis is there
   expect(thirdParty).toEqual([]);
 });
+
+for (const [router, dist, start, link] of [
+  ["React Router", "unsaved-changes", "/", "About"],
+  ["Next.js", "unsaved-changes/nextjs", "/settings", "Deploys"],
+] as const) {
+  test(`unsaved-changes, ${router}`, async ({ page, open }) => {
+    await open(dist, start);
+    const name = page.getByLabel("Server name");
+    await name.fill("Day shift");
+    await page.getByRole("link", { name: link }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Stay" }).click();
+    await expect(name).toHaveValue("Day shift");
+    await page.getByRole("link", { name: link }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Leave" }).click();
+    await expect(page.getByRole("heading", { name: link })).toBeVisible();
+    await expect(name).toHaveCount(0);
+
+    await open(dist, start); // saved: nothing to ask
+    await name.fill("Day shift");
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect(page.getByRole("region", { name: "Save changes" })).toHaveCount(0);
+    await page.getByRole("link", { name: link }).click();
+    await expect(page.getByRole("heading", { name: link })).toBeVisible();
+  });
+}

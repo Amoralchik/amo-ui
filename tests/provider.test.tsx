@@ -12,10 +12,10 @@ import {
   Heading, Heatmap, Histogram, Hl, HoverCard, IconButton, IndexList, IndexRow, Input, InputAddon, InputGroup, InputOTP, Item, ItemGroup,
   Kbd, KeyValue, LineChart, Link, Mark, Marquee, Menubar, Message, MessageScroller, MessageText, Meta, NavigationMenu, PageHeader, Pagination,
   Panel, Popover, Progress, QuarterMark, Questionnaire, Radio, RailLayout, Range, RangePicker, ResizableGroup, ResizablePanel, ScrollArea,
-  Section, SectionHead, SectionTitle, Segmented, SegmentedBar, Select, SelectMenu, Sheet, Sidebar, SidebarTrigger, SiteFooter, Skeleton, Sparkline,
+  SaveBar, Section, SectionHead, SectionTitle, Segmented, SegmentedBar, Select, SelectMenu, Sheet, Sidebar, SidebarTrigger, SiteFooter, Skeleton, Sparkline,
   SpecCard, Spinner, SpinnerText, Split, Stack, Stat, Status, Steps, Stripes, Suggestions, Surface, Swatch, Switch, Table, Tabs, Tag, Terminal,
-  TerminalComment, TerminalGlyph, Text, Textarea, Theme, ThemeProvider, ToastProvider, Toggle, ToggleGroup, Tooltip, TopBar, Topo, Ground, Trace, Truncate, VerticalText,
-  en, useAmo, useToast, type AmoLabels, type RenderLink,
+  TerminalComment, TerminalGlyph, Text, Textarea, Theme, ThemeProvider, ToastProvider, Toggle, ToggleGroup, Tooltip, TopBar, Topo, Ground, Trace, Truncate, UnsavedChanges, VerticalText,
+  en, useAmo, useDirtySection, useToast, type AmoLabels, type RenderLink,
 } from "amo-ui";
 import { ru } from "amo-ui/locales/ru";
 import { uk } from "amo-ui/locales/uk";
@@ -160,6 +160,19 @@ const Dates = () => (
 const Colors = () => (
   <ThemeProvider storageKey={null}><ColorPicker aria-label="Роль" /><ColorPicker aria-label="Обраний колір" defaultValue="#112233" clearable /><ColorEditor /><Swatch color="#fff" label="Білий" /><AccentPicker names={{ acid: "Лайм", signal: "Сигнал", cobalt: "Кобальт" }} /></ThemeProvider>
 );
+const Dirty = ({ label, save }: { label: string; save: () => unknown }) => {
+  const { ref } = useDirtySection({ id: label, label, dirty: true, save, discard: nothing });
+  return <section ref={ref}>{label}</section>;
+};
+let goAway = nothing;
+const Unsaved = () => (
+  <>
+    <SaveBar open onDiscard={nothing} /><SaveBar open busy blockedReason="Немає назви" />
+    <UnsavedChanges useNavigationBlock={(_, onBlocked) => { goAway = () => onBlocked({ leave: nothing, stay: nothing }); }}>
+      <Dirty label="Загальне" save={() => false} /><Dirty label="Ролі" save={nothing} />
+    </UnsavedChanges>
+  </>
+);
 const Overlays = () => (
   <>
     <Popover trigger={<Button>Відкрити</Button>} label="Вікно">а</Popover><HoverCard trigger={<Link href="/a">Профіль</Link>}>а</HoverCard>
@@ -179,7 +192,7 @@ const speak = (ui: ReactNode) => render(<AmoProvider locale="uk" labels={marked}
 const label = (path: string) => new RegExp(`⟦${path.replace(".", "\\.")}⟧`);
 const button = (path: string) => screen.getByRole("button", { name: label(path) });
 
-const still: Record<string, () => ReactNode> = { Layout, Primitives, Containers, Navigation, Display, Charts, Conversation, Dates, Colors, Overlays, Shell, Members, Feedback };
+const still: Record<string, () => ReactNode> = { Layout, Primitives, Containers, Navigation, Display, Charts, Conversation, Dates, Colors, Unsaved, Overlays, Shell, Members, Feedback };
 test.each(Object.entries(still))("%s: no English in text or spoken attributes", (_name, Page) => {
   speak(<Page />);
   expect(english()).toEqual([]);
@@ -232,6 +245,14 @@ test("no English in what opens, changes or fails", async () => {
 
   view = speak(<Colors />);
   await user.click(screen.getByRole("button", { name: "Обраний колір" }));
+  clean();
+  view.unmount();
+
+  view = speak(<Unsaved />);
+  await user.click(screen.getAllByRole("button", { name: label("saveBar.save") }).at(-1)!);
+  await screen.findByText(label("saveBar.failed"));
+  clean();
+  act(() => goAway());
   clean();
   view.unmount();
 

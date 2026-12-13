@@ -81,6 +81,12 @@ export const uk: AmoLabels = {
     upTo: (days) => `Не більше ${days} ${plural(days, "дня", "днів", "днів")}`,
   },
   resizable: { handle: "Змінити розмір" },
+  saveBar: {
+    region: "Збереження змін", unsaved: "Незбережені зміни",
+    changed: (count) => `Зміни в ${count} ${plural(count, "розділі", "розділах", "розділах")}`,
+    save: "Зберегти", saving: "Збереження", discard: "Скасувати зміни", failed: (label) => `Не вдалося зберегти: ${label}`,
+    leaveTitle: "Піти без збереження?", leaveText: "Ваші зміни буде втрачено.", leave: "Піти", stay: "Залишитися",
+  },
   selectMenu: { placeholder: "Виберіть…", empty: "Немає варіантів" },
   sheet: { label: "Панель" },
   shell: { navigation: "Навігація", toggleSidebar: "Згорнути або розгорнути бічну панель", more: "Більше" },

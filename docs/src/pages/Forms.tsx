@@ -11,7 +11,7 @@ export function Forms() {
         title={<><Hl>Input</Hl>/<br />Output</>}
         lede="Native elements, restyled. The switch, the segmented control and the checks are all real inputs, so forms, autofill and keyboard support behave as usual."
         toc={[["field", "A / Field & input"], ["select", "B / Select & textarea"], ["choice", "C / Check & radio"],
-          ["switch", "D / Switch"], ["range", "E / Range"], ["segmented", "F / Segmented"], ["color", "G / Color"], ["example", "H / Example"]]}
+          ["switch", "D / Switch"], ["range", "E / Range"], ["segmented", "F / Segmented"], ["color", "G / Color"], ["unsaved", "H / Unsaved changes"], ["example", "I / Example"]]}
       />
 
       <DocBlock id="field" num="A / Field & input" title="Field"
@@ -73,7 +73,29 @@ export function Forms() {
         ]} />
       </DocBlock>
 
-      <DocBlock id="example" num="H / Example" title="Deploy a node"
+      <DocBlock id="unsaved" num="H / Unsaved changes" title="Unsaved changes"
+        intro={<>One bar for every form on a settings page. Each form reports itself with <code>useDirtySection()</code>; Save goes through them in page order, stops at the first that fails and leaves the rest as they are. Change a few things below: the webhook only saves with an <code>https</code> address.</>}>
+        <Demo name="forms/UnsavedDemo" layout="block" />
+        <ApiTable rows={[
+          { prop: "<UnsavedChanges>", type: "around the page", note: "Shows the bar, and asks before the tab is closed or reloaded. onSaved and onSaveError(error, section) are for toasts and logs." },
+          { prop: "useNavigationBlock", type: "hook", note: "Asks before links inside the app too. It depends on your router: the setup guide has one for React Router and one for Next.js." },
+          { prop: "useDirtySection()", type: "{ id, label, dirty, save, discard }", note: "save returns a promise: if it rejects or gives false, the section stays dirty. Put the ref it returns on the form, for the page order." },
+          { prop: "blockedReason", type: "string", note: "Why a section can't be saved yet. The bar shows it beside the button." },
+          { prop: "manual", type: "boolean", note: "For actions like posting a message: Save and Discard skip it, but leaving still asks. The returned save() runs only this section." },
+          { prop: "useDraft(saved)", type: "{ value, dirty, set, reset, commit, open }", note: "The state of one form. Fields the user hasn't touched follow the saved value. commit(sent) marks it as saved; open(row) starts over with another one." },
+          { prop: "useUnsavedChanges()", type: "{ dirty, sections, busy, saveAll, discardAll, release }", note: "For a bar of your own, with bar={false}. Call release() before a save goes to another page." },
+          { prop: "useUnsavedGuard(dirty)", type: "{ blocked, leave, stay, release }", note: "Only the question before leaving, without sections." },
+        ]} />
+        <Demo name="forms/SaveBarDemo" label="SaveBar alone" layout="block" />
+        <ApiTable rows={[
+          { prop: "open", type: "boolean", note: "Keep the bar mounted and change this. Screen readers hear of it once, not with every key." },
+          { prop: "onSave / onDiscard", type: "() => void", note: "Without onSave the button submits the form around it. Without onDiscard there is no such button." },
+          { prop: "count / detail / error / blockedReason", type: "number / ReactNode", note: "What it says. An error is read out at once." },
+          { prop: "busy", type: "boolean", note: "While saving. The buttons wait, and keep the focus." },
+        ]} />
+      </DocBlock>
+
+      <DocBlock id="example" num="I / Example" title="Deploy a node"
         intro="Everything together: layout components, fields with validation, one primary action and one quiet action. Deploy unlocks once you tick the box.">
         <Demo name="forms/DeployForm" layout="block" surface="grid-paper" />
       </DocBlock>

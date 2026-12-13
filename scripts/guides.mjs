@@ -35,12 +35,13 @@ function commands(guide, dir) {
     }
   }
 }
-function files(guide, dir) {
+/** `only`: just the files in that folder, for a guide that covers two kinds of project. */
+function files(guide, dir, only = "") {
   for (const { lang, code, file } of blocks(guide)) {
     if (lang === "json") {
       const path = join(dir, "package.json");
       writeFileSync(path, JSON.stringify({ ...JSON.parse(readFileSync(path, "utf8")), ...JSON.parse(code) }, null, 2));
-    } else if (file) {
+    } else if (file?.startsWith(only)) {
       mkdirSync(dirname(join(dir, file)), { recursive: true });
       writeFileSync(join(dir, file), code);
     }
@@ -100,6 +101,23 @@ const guides = {
     files(name, dir);
     run("npm run build", dir);
     publish(name, join(dir, "dist"));
+  },
+  "unsaved-changes"(name) {
+    const dir = viteProject(name);
+    run(`npm install "${tarball}"`, dir);
+    commands(name, dir);
+    files(name, dir, "src/");
+    run("npm run build", dir);
+    publish(name, join(dir, "dist"));
+
+    const next = project(`${name}-nextjs`);
+    commands("nextjs", next);
+    run(`npm install "${tarball}"`, next);
+    files("nextjs", next);
+    files(name, next, "app/");
+    run("npm run build", next);
+    publish(`${name}/nextjs`, join(next, ".next/server/app"));
+    publish(`${name}/nextjs/_next/static`, join(next, ".next/static"));
   },
 };
 

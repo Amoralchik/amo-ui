@@ -37,6 +37,15 @@ export type { ButtonProps, ButtonVariant, ButtonSize, IconButtonProps } from "./
 export { Link, Tag, Dot, Status, Meta, KeyValue, Kbd, Divider, Steps } from "./components/Primitives";
 export type { LinkProps, Tone, TagProps, DotProps, StatusProps, MetaProps, KeyValueProps, DividerProps, StepsProps } from "./components/Primitives";
 
+export { SaveBar, UnsavedChanges, useDirtySection, useUnsavedChanges } from "./components/SaveBar";
+export type {
+  DirtySection, DirtySectionOptions, SaveBarProps, UnsavedChangesProps, UnsavedChangesState,
+} from "./components/SaveBar";
+export { useUnsavedGuard } from "./unsaved";
+export type { BlockedNavigation, SectionInfo, UnsavedGuard, UnsavedGuardOptions, UseNavigationBlock } from "./unsaved";
+export { useDraft } from "./draft";
+export type { Draft } from "./draft";
+
 export { AccentPicker, ColorEditor, ColorPicker, Swatch } from "./components/Color";
 export type { AccentPickerProps, ColorEditorProps, ColorPickerProps, SwatchProps } from "./components/Color";
 
