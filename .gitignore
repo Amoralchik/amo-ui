@@ -1,6 +1,7 @@
 node_modules/
 dist/
 docs-dist/
+guides-dist/
 test-results/
 playwright-report/
 .DS_Store

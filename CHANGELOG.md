@@ -29,6 +29,8 @@
 - Fixed: with reduced motion turned on, toasts with a countdown disappeared at once.
 - Fixed: a toast raised while a modal dialog was open sat behind it and could not be clicked. Toasts now move into the open dialog and keep their countdown.
 - Fixed: a toast's action could not replace that toast by `id`.
+- **Tailwind 4.** New `amo-ui/tailwind.css` turns the tokens into utilities, such as `bg-paper`, `text-ink` and `bg-amo-accent`. They follow nested themes and accents.
+- **Setup guides** for Vite with Tailwind, Next.js, plain HTML, apps with their own colors or a `.dark` class, React 18 and self-hosted fonts, in `docs/guides/`. Next.js needs a `browserslist`, or nested dark areas turn light.
 - **Density.** `data-density="compact"` on the page or any subtree, or `<Theme density>`, makes controls, tables, menus, cards and text smaller for dashboards. Touch screens keep 44px targets and 16px fields. The default sizes have not changed.
 - New `xs` size for `Button` and `IconButton` (28px, 24px in compact).
 - New `data-amo-hover="lift | invert | none"` and `<Theme hover>`, for the page or any subtree.

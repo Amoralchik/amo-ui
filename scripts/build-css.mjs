@@ -5,6 +5,7 @@
 // 3. src/styles/fonts.css -> dist/fonts.css
 // 4. tokens/contract.json -> src/styles/skins/editorial.css (generated, committed: the default look as a skin),
 //    then src/styles/skins/*.css -> dist/skins/
+// 5. tokens/contract.json -> src/styles/tailwind.css (generated, committed: the tokens as Tailwind 4 utilities) -> dist/
 import { readFile, readdir, writeFile, mkdir, copyFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -112,10 +113,33 @@ ${editorial.join("\n")}
 }
 `);
 
+// ---------- Tailwind ----------
+// `inline` writes the token itself into each utility, so bg-paper follows a nested theme or accent.
+// Tailwind has a font-mono and shadcn projects an accent of their own: those names get a prefix.
+const utility = (key) => {
+  if (key === "font-mono") return "font-amo-mono";
+  if (key.startsWith("font-")) return key;
+  return `color-${/^(accent|focus)/.test(key) ? `amo-${key}` : key}`;
+};
+const bridged = ["surfaces", "ink", "status", "accent", "type"]
+  .flatMap((group) => Object.entries(contract[group]).map(([key, entry]) => ({ group, key, entry })))
+  .filter(({ group, key }) => group !== "type" || key.startsWith("font-"))
+  .map(({ key, entry }) => `  --${utility(key)}: var(--amo-${key}${entry.default ? `, var(--amo-${entry.default})` : ""});`);
+await writeFile(styles("tailwind.css"), `/* ============================================================
+   Tailwind 4 utilities for the AMO/UI tokens — GENERATED from tokens/.
+   bg-paper, text-ink, border-line, bg-amo-accent, font-display…
+   Import it into the stylesheet that imports "tailwindcss".
+   ============================================================ */
+@theme inline {
+${bridged.join("\n")}
+}
+`);
+
 const bundle = (list) => `${banner}${order}\n\n${list.map((x) => x.css).join("\n")}`;
 await mkdir(p("dist"), { recursive: true });
 await writeFile(p("dist", "styles.css"), bundle(parts));
 await writeFile(p("dist", "core.css"), bundle(parts.filter((x) => x.layer !== "amo.reset")));
+await writeFile(p("dist", "tailwind.css"), banner + await readFile(styles("tailwind.css"), "utf8"));
 await copyFile(styles("fonts.css"), p("dist", "fonts.css"));
 
 await mkdir(p("dist", "skins"), { recursive: true });

@@ -1,0 +1,29 @@
+/* ============================================================
+   Tailwind 4 utilities for the AMO/UI tokens — GENERATED from tokens/.
+   bg-paper, text-ink, border-line, bg-amo-accent, font-display…
+   Import it into the stylesheet that imports "tailwindcss".
+   ============================================================ */
+@theme inline {
+  --color-paper: var(--amo-paper);
+  --color-paper-2: var(--amo-paper-2);
+  --color-paper-3: var(--amo-paper-3);
+  --color-surface: var(--amo-surface, var(--amo-paper));
+  --color-surface-raised: var(--amo-surface-raised, var(--amo-paper));
+  --color-ink: var(--amo-ink);
+  --color-ink-2: var(--amo-ink-2);
+  --color-ink-3: var(--amo-ink-3);
+  --color-line: var(--amo-line);
+  --color-line-strong: var(--amo-line-strong);
+  --color-ok: var(--amo-ok);
+  --color-warn: var(--amo-warn);
+  --color-fault: var(--amo-fault);
+  --color-on-status: var(--amo-on-status);
+  --color-amo-accent: var(--amo-accent);
+  --color-amo-accent-deep: var(--amo-accent-deep);
+  --color-on-accent: var(--amo-on-accent);
+  --color-amo-accent-text: var(--amo-accent-text);
+  --color-amo-focus: var(--amo-focus);
+  --font-display: var(--amo-font-display);
+  --font-body: var(--amo-font-body);
+  --font-amo-mono: var(--amo-font-mono);
+}
