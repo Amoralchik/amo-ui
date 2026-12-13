@@ -52,7 +52,7 @@ export type {
 } from "./components/Containers";
 
 export {
-  TopBar, Tabs, Breadcrumb, Pagination, pageRange, CommandPalette, useCommandPalette, filterCommands, SiteFooter,
+  TopBar, Tabs, Breadcrumb, Pagination, pageRange, CommandPalette, useCommandPalette, useRecentCommands, filterCommands, SiteFooter,
 } from "./components/Navigation";
 export type {
   RenderLink, NavLinkRenderProps, TopBarProps, TopBarLink, TabsProps, TabItem, BreadcrumbProps, BreadcrumbItem,

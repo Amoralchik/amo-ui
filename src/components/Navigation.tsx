@@ -1,12 +1,16 @@
 import {
-  Fragment, useCallback, useEffect, useId, useMemo, useRef, useState,
-  type ComponentPropsWithRef, type KeyboardEvent, type ReactNode,
+  Fragment, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState,
+  type ComponentPropsWithRef, type KeyboardEvent, type PointerEvent, type ReactNode,
 } from "react";
+import { isKey } from "../chords";
+import { filterCommands, markMatches } from "../command-search";
 import { useLink, type RenderLink } from "../link";
-import { cx, inlineKey } from "../utils";
+import { cx, inlineKey, isolate } from "../utils";
+import { Spinner } from "./Feedback";
 import { Kbd } from "./Primitives";
 import { useWords } from "./Provider";
 
+export { filterCommands } from "../command-search";
 export type { NavLinkRenderProps, RenderLink } from "../link";
 
 /* ============================================================
@@ -303,7 +307,9 @@ export function Pagination({
    Command palette
    ============================================================ */
 export interface Command {
+  /** Unique in the list, and the same on every render: the highlight stays on it while results load. */
   id: string;
+  /** The name, and what the search looks in. */
   label: string;
   /** Section heading the command is listed under. */
   group?: string;
@@ -314,40 +320,26 @@ export interface Command {
   /** Keys shown as <kbd>: ["G", "H"]. Display only. */
   shortcut?: readonly string[];
   icon?: ReactNode;
+  /** Draws the label your way, for a row with an avatar or a second line. You get the label with its matches marked. */
+  render?: (label: ReactNode) => ReactNode;
+  /** A choice and its state, such as a theme: true shows a check mark. */
+  checked?: boolean;
+  /** Never filtered out: "Search everything for “abc”". Listed after the matches. */
+  always?: boolean;
   disabled?: boolean;
   onSelect?: () => void;
 }
 
-/** Rank commands for a query. Empty query keeps the original order. */
-export function filterCommands(commands: readonly Command[], query: string): Command[] {
-  const q = query.trim().toLowerCase();
-  if (!q) return [...commands];
-  const scored: [Command, number][] = [];
-  for (const c of commands) {
-    const label = c.label.toLowerCase();
-    let score = -1;
-    if (label.startsWith(q)) score = 3;
-    else if (label.split(/\s+/).some((w) => w.startsWith(q))) score = 2;
-    else if (label.includes(q)) score = 1;
-    else if (c.keywords?.some((k) => k.toLowerCase().includes(q))) score = 0;
-    if (score >= 0) scored.push([c, score]);
-  }
-  return scored.sort((a, b) => b[1] - a[1]).map(([c]) => c);
-}
-
-function highlight(label: string, query: string): ReactNode {
-  const q = query.trim();
-  const i = q ? label.toLowerCase().indexOf(q.toLowerCase()) : -1;
-  if (i < 0) return label;
-  return <>{label.slice(0, i)}<mark>{label.slice(i, i + q.length)}</mark>{label.slice(i + q.length)}</>;
-}
+const highlight = (label: string, query: string): ReactNode =>
+  markMatches(label, query).map((part, i) => (part.match ? <mark key={i}>{part.text}</mark> : <Fragment key={i}>{part.text}</Fragment>));
 
 /** Ctrl+K / ⌘K toggles. Returns [open, setOpen]. */
 export function useCommandPalette(key = "k"): [boolean, (open: boolean) => void] {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === key) {
+      // In an editor that links text with Ctrl+K, the key is taken already.
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && !e.defaultPrevented && isKey(e, key.toLowerCase())) {
         e.preventDefault();
         setOpen((o) => !o);
       }
@@ -358,10 +350,48 @@ export function useCommandPalette(key = "k"): [boolean, (open: boolean) => void]
   return [open, setOpen];
 }
 
+/**
+ * The ids of the last commands used, newest first, kept in localStorage. Looking them up, and leaving out
+ * what the user may no longer see, is up to the app. Empty during server rendering.
+ *
+ * ```tsx
+ * const [recent, remember] = useRecentCommands("my-app-recent");
+ * <CommandPalette onRun={(c) => remember(c.id)} … />
+ * ```
+ */
+export function useRecentCommands(storageKey: string, limit = 5): [ids: string[], remember: (id: string) => void] {
+  const [ids, setIds] = useState<string[]>([]);
+  const read = useCallback((): string[] => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) ?? "[]") as unknown;
+      return Array.isArray(saved) ? saved.filter((id) => typeof id === "string").slice(0, limit) : [];
+    } catch { return []; }
+  }, [storageKey, limit]);
+  useEffect(() => setIds(read()), [read]);
+  const shown = useRef(ids);
+  useEffect(() => { shown.current = ids; });
+  const remember = useCallback((id: string) => {
+    const before = read(); // another tab may have added some
+    const next = [id, ...(before.length ? before : shown.current).filter((other) => other !== id)].slice(0, limit);
+    try { localStorage.setItem(storageKey, JSON.stringify(next)); } catch { /* private mode, quota */ }
+    setIds(next);
+  }, [read, storageKey, limit]);
+  return [ids, remember];
+}
+
 export interface CommandPaletteProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   commands: readonly Command[];
+  /** The search text, when you keep it yourself, for example to load results. It is cleared when the palette closes. */
+  query?: string;
+  onQueryChange?: (query: string) => void;
+  /** Results are on their way: adds a busy row under the ones already there. */
+  loading?: boolean;
+  /** Keep the group headings while searching. Groups then follow their best match. Default: one ranked list. */
+  keepGroups?: boolean;
+  /** Runs for every command, before its own `onSelect`. */
+  onRun?: (command: Command) => void;
   placeholder?: string;
   /** Shown when nothing matches. */
   empty?: ReactNode;
@@ -373,46 +403,74 @@ export interface CommandPaletteProps {
 }
 /**
  * Searchable command list in a modal <dialog> (focus trap, Esc and backdrop close for free).
+ * The highlight starts on the best match. After that it stays on its command, also when more results arrive.
  * ```tsx
  * const [open, setOpen] = useCommandPalette();
  * <CommandPalette open={open} onOpenChange={setOpen} commands={cmds} />
  * ```
  */
 export function CommandPalette({
-  open, onOpenChange, commands, placeholder, empty, label: labelProp, hideFooter, className,
+  open, onOpenChange, commands, query: queryProp, onQueryChange, loading, keepGroups, onRun, placeholder, empty, label: labelProp,
+  hideFooter, className,
 }: CommandPaletteProps) {
   const { commandPalette: t } = useWords().labels;
   const label = labelProp ?? t.label;
   const ref = useRef<HTMLDialogElement>(null);
-  const listRef = useRef<HTMLUListElement>(null);
-  const [query, setQuery] = useState("");
-  const [active, setActive] = useState(0);
+  const listRef = useRef<HTMLDivElement>(null);
+  const pointer = useRef("");
+  const wasOpen = useRef(false);
+  const [typed, setTyped] = useState("");
+  const query = queryProp ?? typed;
+  const setQuery = (next: string) => {
+    setTyped(next);
+    if (next !== query) onQueryChange?.(next);
+  };
   const base = useId();
 
   const results = useMemo(() => filterCommands(commands, query), [commands, query]);
+  const searching = query.trim() !== "";
   // Group only when not searching, so ranking stays visible.
   const sections = useMemo(() => {
-    if (query.trim()) return [{ group: undefined as string | undefined, items: results }];
+    if (searching && !keepGroups) return [{ group: undefined as string | undefined, items: results }];
     const map = new Map<string | undefined, Command[]>();
     for (const c of results) map.set(c.group, [...(map.get(c.group) ?? []), c]);
     return [...map].map(([group, items]) => ({ group, items }));
-  }, [results, query]);
+  }, [results, searching, keepGroups]);
   const flat = useMemo(() => sections.flatMap((s) => s.items), [sections]);
+
+  // The highlight is a command, not a place in the list: results that load later must not slip another one under Enter.
+  const [held, setHeld] = useState<{ query: string; id: string } | null>(null);
+  const heldAt = held?.query === query.trim() ? flat.findIndex((c) => c.id === held.id) : -1;
+  const active = heldAt >= 0 ? heldAt : Math.max(0, flat.findIndex((c) => !c.disabled));
+  const setActive = (i: number) => { if (flat[i]) setHeld({ query: query.trim(), id: flat[i].id }); };
+  useLayoutEffect(() => {
+    if (open && heldAt < 0 && flat.length) setActive(active);
+  });
 
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (open && !d.open) {
+    if (open && !d.open) d.showModal();
+    else if (!open && d.open) d.close();
+    if (!open && wasOpen.current) { // start fresh next time
+      setHeld(null);
       setQuery("");
-      setActive(0);
-      d.showModal();
-    } else if (!open && d.open) d.close();
+      pointer.current = "";
+    }
+    wasOpen.current = open;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  useEffect(() => setActive(0), [query]);
   useEffect(() => {
     listRef.current?.querySelector<HTMLElement>(`[data-index="${active}"]`)?.scrollIntoView({ block: "nearest" });
-  }, [active]);
+  }, [active, query]);
+  // Rows that move under a resting pointer also send events. Only a pointer that moves picks a row.
+  const onPointerMove = (e: PointerEvent, i: number) => {
+    const at = `${e.clientX} ${e.clientY}`;
+    const moved = pointer.current !== "" && pointer.current !== at;
+    pointer.current = at;
+    if (moved && i !== active && !flat[i]?.disabled) setActive(i);
+  };
 
   // Run the command after the dialog has closed and returned focus,
   // so navigation or focus changes made by onSelect are not undone.
@@ -426,7 +484,9 @@ export function CommandPalette({
     const c = pending.current;
     pending.current = null;
     if (open) onOpenChange(false);
-    c?.onSelect?.();
+    if (!c) return;
+    onRun?.(c);
+    c.onSelect?.();
   };
 
   const move = (dir: 1 | -1) => {
@@ -439,6 +499,7 @@ export function CommandPalette({
     setActive(i);
   };
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.nativeEvent.isComposing) return; // Enter and the arrows belong to the input method
     if (e.key === "ArrowDown") { e.preventDefault(); move(1); }
     else if (e.key === "ArrowUp") { e.preventDefault(); move(-1); }
     else if (e.key === "Home" && e.ctrlKey) { e.preventDefault(); setActive(0); }
@@ -448,6 +509,35 @@ export function CommandPalette({
 
   const optId = (i: number) => `${base}-opt-${i}`;
   let index = -1;
+  const option = (c: Command) => {
+    index++;
+    const i = index;
+    const text = highlight(c.label, query);
+    return (
+      <div
+        key={c.id}
+        id={optId(i)}
+        data-index={i}
+        role="option"
+        aria-selected={i === active}
+        aria-checked={c.checked}
+        aria-disabled={c.disabled || undefined}
+        className="amo-palette__item"
+        onPointerMove={(e) => onPointerMove(e, i)}
+        onClick={() => run(c)}
+      >
+        {c.icon != null && <span className="amo-palette__icon" aria-hidden="true">{c.icon}</span>}
+        {c.render ? <div className="amo-palette__custom">{c.render(text)}</div> : <span className="amo-palette__label">{text}</span>}
+        {c.hint != null && <span className="amo-palette__hint">{c.hint}</span>}
+        {c.shortcut && (
+          <span className="amo-palette__keys" aria-hidden="true">
+            {c.shortcut.map((k) => <Kbd key={k}>{k}</Kbd>)}
+          </span>
+        )}
+        {c.checked !== undefined && <span className="amo-palette__check" aria-hidden="true">{c.checked && "✓"}</span>}
+      </div>
+    );
+  };
   return (
     <dialog
       ref={ref}
@@ -476,46 +566,27 @@ export function CommandPalette({
               autoComplete="off"
             />
           </div>
-          <ul ref={listRef} id={`${base}-list`} className="amo-palette__list" role="listbox" aria-label={label}>
-            {flat.length === 0 && <li className="amo-palette__empty" role="presentation">{empty === undefined ? t.empty : empty}</li>}
-            {sections.map((s, si) => (
-              <Fragment key={s.group ?? `_${si}`}>
-                {s.group && <li className="amo-palette__group" role="presentation">{s.group}</li>}
-                {s.items.map((c) => {
-                  index++;
-                  const i = index;
-                  return (
-                    <li
-                      key={c.id}
-                      id={optId(i)}
-                      data-index={i}
-                      role="option"
-                      aria-selected={i === active}
-                      aria-disabled={c.disabled || undefined}
-                      className="amo-palette__item"
-                      onPointerMove={() => !c.disabled && i !== active && setActive(i)}
-                      onClick={() => run(c)}
-                    >
-                      {c.icon != null && <span className="amo-palette__icon" aria-hidden="true">{c.icon}</span>}
-                      <span className="amo-palette__label">{highlight(c.label, query)}</span>
-                      {c.hint != null && <span className="amo-palette__hint">{c.hint}</span>}
-                      {c.shortcut && (
-                        <span className="amo-palette__keys" aria-hidden="true">
-                          {c.shortcut.map((k) => <Kbd key={k}>{k}</Kbd>)}
-                        </span>
-                      )}
-                    </li>
-                  );
-                })}
+          <div ref={listRef} id={`${base}-list`} className="amo-palette__list" role="listbox" aria-label={label} aria-busy={loading || undefined}>
+            {flat.length === 0 && !loading && <div className="amo-palette__empty" role="presentation">{empty === undefined ? t.empty : empty}</div>}
+            {sections.map((s, si) => (s.group ? (
+              <div key={s.group} role="group" aria-label={s.group}>
+                <div className="amo-palette__group" aria-hidden="true">{s.group}</div>
+                {s.items.map(option)}
+              </div>
+            ) : (
+              <Fragment key="">
+                {si > 0 && <div role="presentation" className="amo-palette__sep" />}
+                {s.items.map(option)}
               </Fragment>
-            ))}
-          </ul>
+            )))}
+          </div>
+          <div className="amo-palette__busy" role="status">{loading && <><Spinner size="sm" label={null} />{t.loading}</>}</div>
           {!hideFooter && (
             <div className="amo-palette__foot" aria-hidden="true">
               <span><Kbd>↑</Kbd><Kbd>↓</Kbd> {t.move}</span>
               <span><Kbd>↵</Kbd> {t.run}</span>
               <span><Kbd>Esc</Kbd> {t.close}</span>
-              <span style={{ marginInlineStart: "auto" }}>{flat.length} / {commands.length}</span>
+              <span style={{ marginInlineStart: "auto" }}>{isolate(`${flat.length} / ${commands.length}`)}</span>
             </div>
           )}
         </>

@@ -31,7 +31,7 @@ export const uk: AmoLabels = {
   combobox: { placeholder: "Пошук…", empty: "Нічого не знайдено", toggle: "Показати варіанти" },
   commandPalette: {
     label: "Палітра команд", placeholder: "Введіть команду або запит", empty: "Нічого не знайдено",
-    move: "Перейти", run: "Виконати", close: "Закрити",
+    loading: "Триває пошук", move: "Перейти", run: "Виконати", close: "Закрити",
   },
   composer: { send: "Надіслати", stop: "Зупинити", attach: "Додати файли" },
   contextMenu: { label: "Контекстне меню" },

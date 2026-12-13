@@ -53,6 +53,7 @@ src/enhance.ts          second entry point: vanilla JS for pages without React
 src/test-setup.ts       third entry point: jsdom stand-ins for tests, ours and apps'
 src/shell-state.ts      what AppShell and Sidebar remember, and their pre-paint script as a string
 src/chords.ts           useChords(), and isKey() / isTyping() for every page-wide shortcut
+src/command-search.ts   filterCommands() and the marks in labels: words, accents, ranking
 src/utils.ts            cx, vars, space, px, RTL helpers, seededRandom
 src/chart-math.ts       ticks, durations, aligned periods: the numbers behind Chart.tsx
 src/position.ts         place(): floating placement, shared by all overlays
