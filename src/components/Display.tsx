@@ -263,6 +263,10 @@ export function Empty({
   );
 }
 
+/** @internal What to tell the user about an error: its own words, if it has any. */
+export const errorText = (error: unknown): string | undefined =>
+  error instanceof Error ? error.message : typeof error === "string" ? error : undefined;
+
 /* ============================================================
    Data state
    ============================================================ */
@@ -313,7 +317,7 @@ export function DataState<T = unknown>(props: DataStateProps<T>) {
         role="alert"
         tone="fault"
         title={t.error}
-        description={error instanceof Error ? error.message : typeof error === "string" ? error : undefined}
+        description={errorText(error)}
         actions={onRetry && <Button size="sm" onClick={() => onRetry()}>{t.retry}</Button>}
       />
     );

@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, test, vi } from "vitest";
-import { DataTable, toCSV, type DataTableColumn, type DataTableProps } from "amo-ui";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { DataTable, readTableParams, toCSV, writeTableParams, type DataTableColumn, type DataTableProps } from "amo-ui";
 import { expectAccessible } from "./axe";
 
 interface Member { id: string; name: string; level: number | null; role: "admin" | "member" }
@@ -125,7 +125,7 @@ test("manual mode shows rows as given and reports what to fetch", async () => {
   await user.click(press(/Name/));
   expect(onSortChange).toHaveBeenLastCalledWith({ key: "name", direction: "ascending" });
   expect(onPageChange).toHaveBeenLastCalledWith(1);
-  await user.type(screen.getByRole("searchbox"), "z");
+  await user.type(screen.getByRole("searchbox"), "z{Enter}");
   expect(onQueryChange).toHaveBeenLastCalledWith("z");
   expect(names()).toEqual(["M4", "M2"]); // order and rows untouched
 });
@@ -153,5 +153,167 @@ describe("toCSV", () => {
   });
   test("csvValue={false} drops a column", () => {
     expect(toCSV([{ key: "a", header: "A" }, { key: "b", header: "B", csvValue: false }], [{ a: 1, b: 2 }])).toBe("A\r\n1");
+  });
+});
+
+describe("search delay", () => {
+  const type = (text: string) => fireEvent.change(screen.getByRole("searchbox"), { target: { value: text } });
+  const text = () => screen.getByRole<HTMLInputElement>("searchbox").value;
+  const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+  const table = (props: Partial<DataTableProps<Member>>) => <DataTable label="Members" manual total={40} columns={columns} rows={rows} rowKey={(r) => r.id} {...props} />;
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+
+  test("manual mode reports once per pause in typing", () => {
+    const onQueryChange = vi.fn();
+    render(table({ onQueryChange }));
+    for (const part of ["m", "mo", "mos"]) { type(part); wait(200); }
+    expect(text()).toBe("mos");
+    expect(onQueryChange).not.toHaveBeenCalled();
+    wait(50);
+    expect(onQueryChange.mock.calls).toEqual([["mos"]]);
+    type("moss");
+    wait(250);
+    expect(onQueryChange.mock.calls).toEqual([["mos"], ["moss"]]);
+  });
+
+  test("Enter reports at once, and not again after the pause", () => {
+    const onQueryChange = vi.fn();
+    render(table({ onQueryChange }));
+    type("moss");
+    fireEvent.keyDown(screen.getByRole("searchbox"), { key: "Enter" });
+    expect(onQueryChange.mock.calls).toEqual([["moss"]]);
+    wait(1000);
+    expect(onQueryChange).toHaveBeenCalledOnce();
+  });
+
+  test("a change from outside replaces the text and what was waiting", () => {
+    const onQueryChange = vi.fn();
+    const { rerender } = render(table({ query: "a", onQueryChange }));
+    type("ab");
+    rerender(table({ query: "from the URL", onQueryChange }));
+    expect(text()).toBe("from the URL");
+    wait(1000);
+    expect(onQueryChange).not.toHaveBeenCalled();
+  });
+
+  test("our own change coming back late doesn't undo later typing", () => {
+    const onQueryChange = vi.fn();
+    const { rerender } = render(table({ query: "", onQueryChange }));
+    type("a");
+    wait(250);
+    type("ab");
+    rerender(table({ query: "a", onQueryChange }));
+    expect(text()).toBe("ab");
+    wait(250);
+    expect(onQueryChange.mock.calls).toEqual([["a"], ["ab"]]);
+  });
+
+  test("leaving the page drops a waiting search", () => {
+    const onQueryChange = vi.fn();
+    const { unmount } = render(table({ onQueryChange }));
+    type("a");
+    unmount();
+    wait(1000);
+    expect(onQueryChange).not.toHaveBeenCalled();
+  });
+});
+
+describe("errors", () => {
+  test("without rows the error takes the table's place, and the retry hands focus to it", async () => {
+    const onRetry = vi.fn();
+    const user = setup({ rows: [], error: new Error("Too slow"), onRetry });
+    expect(screen.getByRole("alert").textContent).toContain("Too slow");
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(screen.queryByText(/Nothing here yet|0 rows/)).toBeNull();
+    await expectAccessible();
+    await user.click(press("Try again"));
+    expect(onRetry).toHaveBeenCalledOnce();
+    expect(document.activeElement).toBe(screen.getByRole("group", { name: "Members" }));
+  });
+  test("with rows on screen it stands above them", () => {
+    setup({ error: "Offline" });
+    expect(screen.getByRole("alert").textContent).toContain("Offline");
+    expect(names()).toHaveLength(5);
+  });
+  test("a new load hides it", () => {
+    setup({ rows: [], error: "Offline", loading: true });
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(status()).toBe("Loading…");
+  });
+});
+
+test("hiding the sorted column goes back to the default sort and page one", async () => {
+  const onSortChange = vi.fn();
+  const user = setup({ defaultSort: { key: "name", direction: "descending" }, onSortChange });
+  await user.click(press(/Level/));
+  await user.click(press("Next page"));
+  await user.click(press("Columns"));
+  await user.click(screen.getByRole("menuitemcheckbox", { name: "Role" }));
+  expect(onSortChange).toHaveBeenCalledOnce();
+  await user.click(screen.getByRole("menuitemcheckbox", { name: "Level" }));
+  expect(onSortChange).toHaveBeenLastCalledWith({ key: "name", direction: "descending" });
+  expect(names()[0]).toBe("M12");
+});
+
+test("the range pager steps and stops at both ends", async () => {
+  const user = setup({ pager: "range" });
+  const button = (name: string) => screen.getByRole<HTMLButtonElement>("button", { name });
+  expect(screen.queryByRole("button", { name: /^Page / })).toBeNull();
+  expect(button("Previous page").disabled).toBe(true);
+  await user.click(button("Next page"));
+  await user.click(button("Next page"));
+  expect(status()).toBe("11–12 of 12");
+  expect(button("Next page").disabled).toBe(true);
+  await expectAccessible();
+});
+
+describe("cards", () => {
+  test("the Sort menu starts a column its own way and flips the active one", async () => {
+    const onSortChange = vi.fn();
+    const user = setup({ cards: true, onSortChange, columns: [columns[0]!, { ...columns[1]!, firstSort: "descending" }, columns[2]!] });
+    const pick = async (name: string | RegExp) => { await user.click(press(/^Sort/)); await user.click(screen.getByRole("menuitemradio", { name })); };
+    await pick("Level");
+    expect(onSortChange).toHaveBeenLastCalledWith({ key: "level", direction: "descending" });
+    expect(press(/^Sort/).textContent).toBe("Sort: Level");
+    await pick(/Level/);
+    expect(onSortChange).toHaveBeenLastCalledWith({ key: "level", direction: "ascending" });
+    await user.click(press(/^Sort/));
+    expect(screen.getAllByRole("menuitemradio").map((i) => i.getAttribute("aria-checked"))).toEqual(["false", "true"]);
+  });
+  test("cells keep their roles and carry their column's name", async () => {
+    setup({ cards: true, selectable: true });
+    const row = screen.getAllByRole("row")[1]!;
+    expect([...row.children].map((c) => [c.getAttribute("role"), c.getAttribute("data-label")])).toEqual([
+      ["cell", "Select all rows on this page"], ["rowheader", "Name"], ["cell", "Level"], ["cell", "Role"],
+    ]);
+    await expectAccessible();
+  });
+});
+
+describe("URL parameters", () => {
+  const options = { columns, defaultSort: { key: "name", direction: "ascending" } } as const;
+  test.each([
+    ["", { sort: options.defaultSort, page: 1, query: "" }],
+    ["?sort=-level&page=3&q=a%20b", { sort: { key: "level", direction: "descending" }, page: 3, query: "a b" }],
+    ["?sort=", { sort: null, page: 1, query: "" }],
+    ["?sort=role&page=-2", { sort: options.defaultSort, page: 1, query: "" }], // role can't sort
+    ["?sort=password&page=1e9", { sort: options.defaultSort, page: 1, query: "" }],
+  ] as const)("reads %j", (search, state) => expect(readTableParams(search, options)).toEqual(state));
+
+  test("writes only what differs, keeps the rest, and reads back the same", () => {
+    const write = (search: string, state: object) => writeTableParams(search, state, options).toString();
+    expect(write("?tab=voice&page=2", { page: 1 })).toBe("tab=voice");
+    expect(write("?page=2", { sort: { key: "level", direction: "descending" } })).toBe("page=2&sort=-level");
+    expect(write("?sort=-level&q=x", { sort: options.defaultSort, query: "" })).toBe("");
+    expect(write("", { sort: null })).toBe("sort=");
+    expect(readTableParams(write("", { sort: null, page: 4, query: "ї & =" }), options)).toEqual({ sort: null, page: 4, query: "ї & =" });
+  });
+
+  test("a prefix keeps two tables apart", () => {
+    const params = writeTableParams("?page=2", { page: 5 }, { columns, prefix: "m-" });
+    expect(params.toString()).toBe("page=2&m-page=5");
+    expect(readTableParams(params, { columns }).page).toBe(2);
+    expect(readTableParams(params, { columns, prefix: "m-" }).page).toBe(5);
   });
 });

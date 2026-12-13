@@ -25,7 +25,7 @@ test("a table scrolls inside its frame, so the brackets are not cut off", () => 
   const { container } = render(table());
   const frame = container.firstElementChild!;
   expect(frame.className).toBe("amo-table-wrap mine");
-  expect(frame.hasAttribute("style")).toBe(false);
+  expect((frame as HTMLElement).style.maxHeight).toBe("");
   expect(frame.firstElementChild!.getAttribute("style")).toBe("max-height: 200px; overflow-y: auto;");
   expect(frame.firstElementChild!.firstElementChild).toBe(screen.getByRole("table"));
 });

@@ -91,6 +91,10 @@ export interface AmoLabels {
     clearFilters: string;
     /** Clears search and filters, in the toolbar. */
     reset: string;
+    /** Menu that sorts where there are no headers, and the directions it reads out. */
+    sort: string;
+    ascending: string;
+    descending: string;
     columns: string;
     resetColumns: string;
     export: string;
@@ -186,6 +190,7 @@ export const en: AmoLabels = {
   dataTable: {
     search: (label) => `Search ${label}`, searchPlaceholder: "Search",
     empty: "Nothing here yet", noMatch: "No rows match", clearFilters: "Clear filters", reset: "Reset",
+    sort: "Sort", ascending: "ascending", descending: "descending",
     columns: "Columns", resetColumns: "Reset columns",
     export: "Export", exportSelected: (n, format) => `Export ${format(n)}`,
     selected: (n, format) => `${format(n)} selected`, selectAll: (n, format) => `Select all ${format(n)}`, clearSelection: "Clear",

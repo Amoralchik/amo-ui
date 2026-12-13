@@ -9,9 +9,9 @@ const columns: DataTableColumn<Member, Col>[] = [
   { key: "name", header: "Member", rowHeader: true, sortable: true },
   { key: "role", header: "Role", sortable: true, render: (m) => (m.role === "Member" ? m.role : <Tag>{m.role}</Tag>) },
   { key: "status", header: "Status", render: (m) => <Status tone={m.status === "online" ? "ok" : m.status === "idle" ? "accent" : undefined}>{m.status}</Status> },
-  { key: "level", header: "Level", align: "end", sortable: true, firstSort: "descending" },
-  { key: "messages", header: "Messages", align: "end", sortable: true, firstSort: "descending", render: (m) => m.messages.toLocaleString("en-US") },
-  { key: "voiceMin", header: "Voice", label: "Voice minutes", align: "end", sortable: true, firstSort: "descending", render: (m) => hours(m.voiceMin) },
+  { key: "level", header: "Level", numeric: true, sortable: true, firstSort: "descending" },
+  { key: "messages", header: "Messages", numeric: true, sortable: true, firstSort: "descending", render: (m) => m.messages.toLocaleString("en-US") },
+  { key: "voiceMin", header: "Voice", label: "Voice minutes", numeric: true, sortable: true, firstSort: "descending", render: (m) => hours(m.voiceMin) },
   { key: "topChannel", header: "Top channel", render: (m) => <bdi>#{m.topChannel}</bdi> },
   { key: "joined", header: "Joined", mono: true, sortable: true, defaultHidden: true },
 ];

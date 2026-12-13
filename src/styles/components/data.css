@@ -52,6 +52,22 @@
 /* Pinned columns stay put while the rest scrolls sideways (the offset is inline). */
 .amo-table [data-pin] { position: sticky; z-index: 1; background: var(--amo-surface, var(--amo-paper)); }
 .amo-table thead th[data-pin] { z-index: 3; }
+@media (max-width: 760px) { .amo-table [data-pin] { max-width: 44vw; overflow-wrap: anywhere; } }
+/* Columns are out of view on this side. Drawn left to right, then mirrored. */
+.amo-table-wrap:is([data-more-start], [data-more-end])::after {
+  --_shade: color-mix(in srgb, var(--amo-ink) 16%, transparent);
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, var(--_shade), transparent) var(--_pin, 0px) 0 / var(--_start, 0px) 100% no-repeat,
+    linear-gradient(270deg, var(--_shade), transparent) 100% 0 / var(--_end, 0px) 100% no-repeat;
+  transform: scaleX(var(--amo-dir));
+}
+.amo-table-wrap[data-more-start] { --_start: 12px; }
+.amo-table-wrap[data-more-end] { --_end: 12px; }
 /* Marks where the pinned part ends. */
 .amo-table [data-pin]:not(:has(+ [data-pin])) { box-shadow: calc(1px * var(--amo-dir)) 0 0 var(--amo-line); }
 .amo-table tbody tr:last-child > * { border-bottom: 0; }
@@ -60,6 +76,7 @@
 .amo-table [data-align="end"] { text-align: end; }
 .amo-table [data-align="center"] { text-align: center; }
 .amo-table :is(td, th)[data-mono] { font-family: var(--amo-font-mono); font-size: 12.5px; }
+.amo-table [data-numeric] { white-space: nowrap; }
 .amo-table--dense { --_cell: var(--amo-box-cell-dense-y) var(--amo-box-cell-dense-x); }
 .amo-table--striped tbody tr:nth-child(even) > * { background: var(--amo-paper-2); }
 .amo-table--ruled td + td, .amo-table--ruled th + th { border-inline-start: var(--amo-border-hair) solid var(--amo-line); }
