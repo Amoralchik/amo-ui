@@ -1,56 +1,67 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 — 2026-12-13
 
-- **Changed precedence:** all styles now sit in cascade layers (`amo.tokens`, `amo.reset`, `amo.base`, `amo.components`, `amo.utilities`). Any unlayered rule of yours beats the library, even a weak one. Overrides of `.amo-*` keep working and no longer need extra specificity, but an unlayered reset like `* { padding: 0 }` now strips component padding: move it into a layer before `amo`. With Tailwind 4, declare `@layer theme, base, amo, components, utilities;` first. See the README.
+Makes the library fit into apps that already have their own look, language and stylesheet, and covers a whole dashboard page. There was no 0.2.0: the number follows the project's plan.
+
+### Changes to check when you update
+
+- **Cascade layers.** All styles now sit in cascade layers (`amo.tokens`, `amo.reset`, `amo.base`, `amo.components`, `amo.utilities`). Any unlayered rule of yours beats the library, even a weak one. Overrides of `.amo-*` keep working and no longer need extra specificity, but an unlayered reset like `* { padding: 0 }` now strips component padding: move it into a layer before `amo`. With Tailwind 4, declare `@layer theme, base, amo, components, utilities;` first. See the README.
+- **Set your build targets.** Vite and Next.js rewrite `light-dark()` for older browsers, and then nested themes (`<Theme inverse>`, `<Theme theme>`, terminals) lose their colors. Set `build.cssTarget` in Vite or `browserslist` in Next.js, as shown in the README. 0.1.0 had the same problem.
+- Tables sort text by the provider's locale, `en-US` by default, not by the browser's language. Server and browser now agree on the order.
+- `Tooltip` no longer wraps its child. `.amo-tooltip-anchor` is gone, `className` goes on the tooltip itself, and the child must take a `ref` and event props. Plain text in a tooltip becomes a tab stop; turn that off with `focusable={false}`.
+- `.amo-table-wrap` is now only the frame of a `Table`. The table scrolls in `.amo-table-scroll` inside it, so overrides of the scrolling belong there. Plain HTML with the table directly in `.amo-table-wrap` still works.
+- With `manual`, `DataTable` reports a search 250ms after the last key instead of on every key. Enter reports it at once, and `searchDelay={0}` brings the old behavior back.
+- Hiding the sorted column of a `DataTable` goes back to `defaultSort`.
+- A toast replaced by `id` keeps its place in the stack and starts its countdown again. With several `ToastProvider`s on a page, only the one mounted last shows toasts.
+- The type `StatProps` is now a union, so an interface can't `extend` it. Use `type MyProps = StatProps & { … }`.
+
+### New
+
 - New `amo-ui/core.css`: tokens and components without the reset or any bare-element styles, for apps that already have their own.
 - **Skins.** A documented set of tokens an app may change, so it can keep its own look: `--amo-surface`, `--amo-surface-raised`, `--amo-control-border`, `--amo-control-border-color`, `--amo-heading-weight` / `-style` / `-width` / `-transform`, `--amo-hover-lift` and `--amo-hover-invert`, next to the existing colors and fonts. `amo-ui/contract.json` lists them; other `--amo-*` tokens are private. The default look has not changed.
 - New `amo-ui/skins/workspace.css` (dashboards: tinted page, white surfaces, 1px borders, no lift) and `amo-ui/skins/editorial.css` (the default). Turn one on with `data-amo-skin` or `<Theme skin>`.
 - **Languages and links.** New `AmoProvider` sets the language (`locale`, `labels`) and your router's link (`renderLink`) for every component, and `useAmo()` reads them. Every word the components show or read out can now be translated. Ukrainian and Russian ship as `amo-ui/locales/uk` and `amo-ui/locales/ru`. Without the provider nothing needs to change.
 - `renderLink` now also reaches `Button`, `Link`, `Card`, `Item`, `BarList`, `IndexRow`, `DropdownMenu`, `Menubar`, `ContextMenu` and `Attachment`, through the provider. Its props can be any `<a>` prop, so pass on everything you get.
-- **Changed:** tables sort text by the provider's locale, `en-US` by default, not by the browser's language. Server and browser now agree on the order.
 - `formatValue()` and `formatBytes()` take a locale.
 - **Tooltip** moved to the top layer: no scrolling box cuts it off, and it flips and stays on screen. It opens on keyboard focus only, so a menu or dialog that closes no longer opens its trigger's tooltip. A tap opens hints on plain text, the pointer can move onto the tip, and a click hides it.
-- **Changed:** `Tooltip` no longer wraps its child. `.amo-tooltip-anchor` is gone, `className` goes on the tooltip itself, and the child must take a `ref` and event props. Plain text in a tooltip becomes a tab stop; turn that off with `focusable={false}`.
 - `Tooltip` has a `shortcut`, renders only its child when `content` is empty, replaces the native title of `IconButton`, and can be the `trigger` of a menu or popover.
 - New `Truncate`: cuts text to one or more `lines` and shows the full text in a tooltip only when it is cut.
 - **Theme state.** New `ThemeProvider` and `useTheme()`: they remember the theme and accent, take your own named `accents`, bring the last custom color back, cross-fade changes, and keep `theme-color` and other tabs in step. New `amo-ui/theme-script` with `themeScript()`, an inline script that paints the saved choice before anything renders, and `themeScriptHash()` for a Content-Security-Policy. `useRootTheme()` still works for apps without storage.
 - **Marks.** Corner brackets: `frame="brackets"` on `Panel`, `Card`, `Stat`, `Empty` and `Table`, or the `.amo-brackets` class. A skin turns them on everywhere with the new `--amo-bracket-size`. New `SectionTitle`, `<Hl variant="slab">`, `Ground` (a faint pattern behind the page) and `<PageHeader variant="display">` with `bar` and `art`.
 - `Topo` has a `tile` width: it repeats one seamless tile over a large area.
-- **Changed:** `.amo-table-wrap` is now only the frame of a `Table`. The table scrolls in `.amo-table-scroll` inside it, so overrides of the scrolling belong there. Plain HTML with the table directly in `.amo-table-wrap` still works.
 - **Stats and loading.** `Stat` has `loading` (placeholders as tall as the text, so nothing moves), `note`, `compare` with the previous period, and `href`. Long values wrap inside the tile, and the number follows the density. New `DataState` shows loading, an error with a retry button, an empty state or the content. `Empty` has `tone="fault"`.
 - `AutoGrid` takes a fixed number of `cols` per screen size, and `stagger` fades its children in once.
 - **Data table.** `DataTable` has `cards`, which turns rows into cards with a Sort menu where space is short, `error` and `onRetry`, and `pager="range"`. New `readTableParams()` and `writeTableParams()` keep sort, page and search text in the URL with any router.
-- **Changed:** with `manual`, `DataTable` reports a search 250ms after the last key instead of on every key. Enter reports it at once, and `searchDelay={0}` brings the old behavior back.
-- **Changed:** hiding the sorted column of a `DataTable` goes back to `defaultSort`.
 - Table columns take `minWidth` and `numeric`. A shade shows on the side where columns are out of view, and a pinned column takes at most 44% of a phone's width.
 - **Toasts from anywhere.** New `toast()`, with `toast.ok()`, `.info()`, `.warn()`, `.fault()`, `.busy()` and `.dismiss()`, works outside components too. `useToast()` shares the same list. A `busy` toast stays until you replace or dismiss it. `state: null`, or `stateLabels={false}` on `ToastProvider`, hides the state label.
-- **Changed:** a toast replaced by `id` keeps its place in the stack and starts its countdown again. With several `ToastProvider`s on a page, only the one mounted last shows toasts.
-- Fixed: with reduced motion turned on, toasts with a countdown disappeared at once.
-- Fixed: a toast raised while a modal dialog was open sat behind it and could not be clicked. Toasts now move into the open dialog and keep their countdown.
-- Fixed: a toast's action could not replace that toast by `id`.
 - **Tailwind 4.** New `amo-ui/tailwind.css` turns the tokens into utilities, such as `bg-paper`, `text-ink` and `bg-amo-accent`. They follow nested themes and accents.
-- **Setup guides** for Vite with Tailwind, Next.js, plain HTML, apps with their own colors or a `.dark` class, React 18 and self-hosted fonts, in `docs/guides/`. Next.js needs a `browserslist`, or nested dark areas turn light.
+- **Setup guides** for Vite with Tailwind, Next.js, plain HTML, apps with their own colors or a `.dark` class, React 18 and self-hosted fonts, in `docs/guides/`.
 - **Density.** `data-density="compact"` on the page or any subtree, or `<Theme density>`, makes controls, tables, menus, cards and text smaller for dashboards. Touch screens keep 44px targets and 16px fields. The default sizes have not changed.
 - New `xs` size for `Button` and `IconButton` (28px, 24px in compact).
 - New `data-amo-hover="lift | invert | none"` and `<Theme hover>`, for the page or any subtree.
 - `accentTokens()` and `accentStyle()` take your own surfaces as a third argument, so custom accents are readable on them. `npm run contrast -- --light … --dark …` checks the built-in colors the same way.
 - New `warn` tone and `--amo-warn` for `Alert`, toasts, `Tag`, `Status`, `Dot`, `Badge`, `Avatar`, `Progress`, `ArcGauge` and `Terminal` lines.
-- **Vite apps need a setting:** Vite 8's default CSS target breaks nested themes (`<Theme inverse>`, `<Theme theme>`, terminals) in production builds. Set `build.cssTarget` as shown in the README. The docs site had the same problem and is fixed.
 - New `amo-ui/test-setup`: lets app tests open dialogs, menus and popovers in jsdom.
-- Fixed: Esc on an open menu, select, combobox or popover inside a `Dialog` or `Sheet` closed the dialog as well. Esc now closes one layer at a time.
-- Fixed: `autoFocus` inside `Dialog` and `Sheet` was ignored and focus landed on the close button. `AlertDialog` now always starts on Cancel.
-- Fixed: charts inside a nested accent (`<Theme accent>`, `data-accent`, `accentStyle()`) drew highlights in the page's accent. Inside `.amo-accent-block`, chart ink and highlights now use the text color of the block.
-- Fixed: the focus color of a custom accent was only checked on the first light background, not on the second.
-- Fixed: `SegmentedBar` percentages were hard to read on most colors (as low as 2.5:1). Each chart color now has its own text color.
-- Fixed: row numbers on selected table rows had low contrast in dark mode.
-- Fixed: charts could make the whole page scroll sideways on phones, because their hidden data table kept its full width.
-- Fixed: the data tables behind charts had an empty column header, and loading `DataTable` rows had empty row headers.
-- Fixed: the close buttons of `Alert`, `Dialog`, `Sheet` and toasts, and the `TopBar` menu button, showed the browser's grey button style.
-- Fixed: `Dialog` lost its centring next to resets that remove the browser's `margin: auto`, such as Tailwind's.
-- Fixed: `Dialog`, `CommandPalette` and toasts felt laggy. Their four-step wipe showed nothing for 60ms and then jumped; they now fade and slide in smoothly over 140ms, like popovers.
-- Fixed: in dark mode, fault dialog headers and highlighted danger menu items had white text on light red (2.8:1). They now use dark text.
 - New token `--amo-on-status`: text on a solid `--amo-fault` or `--amo-ok` fill. `npm run contrast` checks it.
+
+### Fixed
+
+- With reduced motion turned on, toasts with a countdown disappeared at once.
+- A toast raised while a modal dialog was open sat behind it and could not be clicked. Toasts now move into the open dialog and keep their countdown.
+- A toast's action could not replace that toast by `id`.
+- Esc on an open menu, select, combobox or popover inside a `Dialog` or `Sheet` closed the dialog as well. Esc now closes one layer at a time.
+- `autoFocus` inside `Dialog` and `Sheet` was ignored and focus landed on the close button. `AlertDialog` now always starts on Cancel.
+- Charts inside a nested accent (`<Theme accent>`, `data-accent`, `accentStyle()`) drew highlights in the page's accent. Inside `.amo-accent-block`, chart ink and highlights now use the text color of the block.
+- The focus color of a custom accent was only checked on the first light background, not on the second.
+- `SegmentedBar` percentages were hard to read on most colors (as low as 2.5:1). Each chart color now has its own text color.
+- Row numbers on selected table rows had low contrast in dark mode.
+- Charts could make the whole page scroll sideways on phones, because their hidden data table kept its full width.
+- The data tables behind charts had an empty column header, and loading `DataTable` rows had empty row headers.
+- The close buttons of `Alert`, `Dialog`, `Sheet` and toasts, and the `TopBar` menu button, showed the browser's grey button style.
+- `Dialog` lost its centring next to resets that remove the browser's `margin: auto`, such as Tailwind's.
+- `Dialog`, `CommandPalette` and toasts felt laggy. Their four-step wipe showed nothing for 60ms and then jumped; they now fade and slide in smoothly over 140ms, like popovers.
+- In dark mode, fault dialog headers and highlighted danger menu items had white text on light red (2.8:1). They now use dark text.
 
 ## 0.1.0 — 2026-12-12
 
