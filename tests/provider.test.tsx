@@ -166,7 +166,7 @@ const Shell = () => (
   <AppShell header={<SidebarTrigger />} sidebar={<Sidebar groups={[{ id: "1", items: [{ href: "/a", label: "Огляд" }] }]} />}>Вміст</AppShell>
 );
 const Members = () => (
-  <DataTable label="Учасники" columns={COLUMNS} rows={ROWS} rowKey={(r) => r.id} selectable exportName="а"
+  <DataTable label="Учасники" columns={COLUMNS} rows={ROWS} rowKey={(r) => r.id} selectable cards defaultSort={{ key: "load", direction: "descending" }} exportName="а"
     filters={[{ key: "name", label: "Назва", options: [{ value: "Вузол 1" }] }]} />
 );
 
@@ -261,6 +261,11 @@ test("no English in what opens, changes or fails", async () => {
   view.unmount();
 
   view = speak(<Members />);
+  for (const path of ["dataTable.descending", "dataTable.ascending"]) {
+    await user.click(button("dataTable.sort"));
+    clean();
+    await user.click(screen.getByRole("menuitemradio", { name: label(path) })); // flips it
+  }
   await user.click(button("dataTable.columns"));
   clean();
   await user.keyboard("{Escape}");

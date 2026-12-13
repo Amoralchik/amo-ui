@@ -39,6 +39,7 @@ export const uk: AmoLabels = {
   dataTable: {
     search: (label) => `Пошук: ${label}`, searchPlaceholder: "Пошук",
     empty: "Тут поки нічого немає", noMatch: "Немає відповідних рядків", clearFilters: "Очистити фільтри", reset: "Скинути",
+    sort: "Сортування", ascending: "за зростанням", descending: "за спаданням",
     columns: "Стовпці", resetColumns: "Скинути стовпці",
     export: "Експорт", exportSelected: (n, format) => `Експортувати ${format(n)}`,
     selected: (n, format) => `Вибрано: ${format(n)}`, selectAll: (n, format) => `Вибрати всі ${format(n)}`, clearSelection: "Зняти вибір",

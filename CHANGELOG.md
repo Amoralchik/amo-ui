@@ -20,6 +20,10 @@
 - **Changed:** `.amo-table-wrap` is now only the frame of a `Table`. The table scrolls in `.amo-table-scroll` inside it, so overrides of the scrolling belong there. Plain HTML with the table directly in `.amo-table-wrap` still works.
 - **Stats and loading.** `Stat` has `loading` (placeholders as tall as the text, so nothing moves), `note`, `compare` with the previous period, and `href`. Long values wrap inside the tile, and the number follows the density. New `DataState` shows loading, an error with a retry button, an empty state or the content. `Empty` has `tone="fault"`.
 - `AutoGrid` takes a fixed number of `cols` per screen size, and `stagger` fades its children in once.
+- **Data table.** `DataTable` has `cards`, which turns rows into cards with a Sort menu where space is short, `error` and `onRetry`, and `pager="range"`. New `readTableParams()` and `writeTableParams()` keep sort, page and search text in the URL with any router.
+- **Changed:** with `manual`, `DataTable` reports a search 250ms after the last key instead of on every key. Enter reports it at once, and `searchDelay={0}` brings the old behavior back.
+- **Changed:** hiding the sorted column of a `DataTable` goes back to `defaultSort`.
+- Table columns take `minWidth` and `numeric`. A shade shows on the side where columns are out of view, and a pinned column takes at most 44% of a phone's width.
 - **Density.** `data-density="compact"` on the page or any subtree, or `<Theme density>`, makes controls, tables, menus, cards and text smaller for dashboards. Touch screens keep 44px targets and 16px fields. The default sizes have not changed.
 - New `xs` size for `Button` and `IconButton` (28px, 24px in compact).
 - New `data-amo-hover="lift | invert | none"` and `<Theme hover>`, for the page or any subtree.

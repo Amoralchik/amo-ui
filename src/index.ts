@@ -116,6 +116,8 @@ export type {
   RangePickerProps, RangePreset, RangeValue, InputOTPProps,
 } from "./components/Dates";
 export { DataTable, toCSV } from "./components/DataTable";
+export { readTableParams, writeTableParams } from "./table-params";
+export type { TableParams, TableParamsOptions } from "./table-params";
 export type { DataTableColumn, DataTableFilter, DataTableProps, DataTableSelection, FilterValues } from "./components/DataTable";
 export { Carousel } from "./components/Carousel";
 export type { CarouselProps } from "./components/Carousel";

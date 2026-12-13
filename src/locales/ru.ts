@@ -39,6 +39,7 @@ export const ru: AmoLabels = {
   dataTable: {
     search: (label) => `Поиск: ${label}`, searchPlaceholder: "Поиск",
     empty: "Здесь пока ничего нет", noMatch: "Нет подходящих строк", clearFilters: "Очистить фильтры", reset: "Сбросить",
+    sort: "Сортировка", ascending: "по возрастанию", descending: "по убыванию",
     columns: "Столбцы", resetColumns: "Сбросить столбцы",
     export: "Экспорт", exportSelected: (n, format) => `Экспортировать ${format(n)}`,
     selected: (n, format) => `Выбрано: ${format(n)}`, selectAll: (n, format) => `Выбрать все ${format(n)}`, clearSelection: "Снять выбор",

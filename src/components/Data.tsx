@@ -1,8 +1,8 @@
 import {
-  Children, Fragment, useId, useMemo, useState,
+  Children, Fragment, useEffect, useId, useMemo, useRef, useState,
   type ComponentPropsWithRef, type CSSProperties, type Key, type ReactNode,
 } from "react";
-import { cx, frameClass, isolate, px, seededRandom, vars, type Frame, type Length } from "../utils";
+import { cx, frameClass, isolate, isRtl, px, seededRandom, vars, type Frame, type Length } from "../utils";
 import { accentTokens } from "../accent";
 import { useLink } from "../link";
 import { useWords } from "./Provider";
@@ -26,6 +26,10 @@ export interface TableColumn<T, K extends string = string> {
   /** Monospace cells (ids, hashes, timestamps). */
   mono?: boolean;
   width?: Length;
+  /** The column never gets narrower; the table scrolls sideways instead. */
+  minWidth?: Length;
+  /** For numbers: aligned to the end, and never broken over two lines. */
+  numeric?: boolean;
   /** Use a <th scope="row"> for this column's cells. */
   rowHeader?: boolean;
   /** First click sorts this way. Default "ascending"; "descending" suits counts. */
@@ -62,6 +66,8 @@ export interface TableProps<T, K extends string = string> extends Omit<Component
   frame?: Frame;
   /** Class for the outer frame. The table scrolls in a box inside it. */
   wrapperClassName?: string;
+  /** @internal DataTable's cards: names each cell, and keeps the roles that CSS takes away from a restyled table. */
+  cardLabel?: (column: TableColumn<T, K>) => string;
 }
 
 /** @internal */
@@ -84,12 +90,38 @@ export function sortRows<T>(rows: readonly T[], columns: readonly TableColumn<T,
   });
 }
 
+/** Marks the sides where columns are scrolled out of view, for the shade at the edge. */
+function useOverflowHint() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current!;
+    const frame = el.parentElement!;
+    const measure = () => {
+      const at = Math.abs(el.scrollLeft);
+      frame.toggleAttribute("data-more-start", at > 1);
+      frame.toggleAttribute("data-more-end", el.scrollWidth - el.clientWidth - at > 1);
+      // The shade starts where the pinned columns end.
+      const pin = at > 1 ? [...el.querySelectorAll("thead [data-pin]")].at(-1)?.getBoundingClientRect() : undefined;
+      const box = el.getBoundingClientRect();
+      frame.style.setProperty("--_pin", `${pin ? Math.max(0, isRtl(el) ? box.right - pin.left : pin.right - box.left) : 0}px`);
+    };
+    measure();
+    el.addEventListener("scroll", measure, { passive: true });
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    ro?.observe(el);
+    if (el.firstElementChild) ro?.observe(el.firstElementChild);
+    return () => { el.removeEventListener("scroll", measure); ro?.disconnect(); };
+  }, []);
+  return ref;
+}
+
 /** Table with sortable columns (aria-sort), sticky header and tabular numbers. */
 export function Table<T, K extends string = string>({
   columns, rows, rowKey, caption, empty: emptyProp, dense, striped, ruled, numbered,
-  sort, defaultSort = null, onSortChange, manualSort, isSelected, maxHeight, frame, wrapperClassName, className, ...rest
+  sort, defaultSort = null, onSortChange, manualSort, isSelected, maxHeight, frame, wrapperClassName, cardLabel, className, ...rest
 }: TableProps<T, K>) {
   const { labels: t, locale } = useWords();
+  const scroller = useOverflowHint();
   const empty = emptyProp === undefined ? t.table.empty : emptyProp;
   const [inner, setInner] = useState<SortState<K> | null>(defaultSort);
   const current = sort === undefined ? inner : sort;
@@ -113,13 +145,18 @@ export function Table<T, K extends string = string>({
   const pinned = (c: TableColumn<T, K>): CSSProperties | undefined =>
     // 1px past the edge: at fractional scaling, scrolled cells would peek through beside it.
     c.pin ? { insetInlineStart: c.pin === true ? -1 : px(c.pin) } : undefined;
+  const alignOf = (c: TableColumn<T, K>) => {
+    const align = c.align ?? (c.numeric ? "end" : "start");
+    return align === "start" ? undefined : align;
+  };
+  const role = (name: string) => (cardLabel ? name : undefined);
   return (
     <div className={cx("amo-table-wrap", frameClass(frame), wrapperClassName)}>
-      <div className="amo-table-scroll" style={maxHeight !== undefined ? { maxHeight: px(maxHeight), overflowY: "auto" } : undefined}>
-        <table className={cx("amo-table", dense && "amo-table--dense", striped && "amo-table--striped", ruled && "amo-table--ruled", className)} {...rest}>
+      <div ref={scroller} className="amo-table-scroll" style={maxHeight !== undefined ? { maxHeight: px(maxHeight), overflowY: "auto" } : undefined}>
+        <table role={role("table")} className={cx("amo-table", dense && "amo-table--dense", striped && "amo-table--striped", ruled && "amo-table--ruled", className)} {...rest}>
           {caption != null && <caption>{caption}</caption>}
-          <thead>
-            <tr>
+          <thead role={role("rowgroup")}>
+            <tr role={role("row")}>
               {numbered && <th scope="col" className="amo-table__index"><span className="amo-sr-only">{t.table.row}</span>#</th>}
               {columns.map((c) => {
                 const canSort = c.sortable || c.sortValue !== undefined;
@@ -128,10 +165,13 @@ export function Table<T, K extends string = string>({
                   <th
                     key={c.key}
                     scope="col"
-                    data-align={c.align && c.align !== "start" ? c.align : undefined}
+                    role={role("columnheader")}
+                    data-align={alignOf(c)}
                     aria-sort={canSort ? state ?? "none" : undefined}
                     data-pin={c.pin ? "" : undefined}
-                    style={c.width !== undefined || c.pin ? { width: px(c.width), ...pinned(c) } : undefined}
+                    data-select={c.key === "__select" ? "" : undefined}
+                    data-label={c.key === "__select" ? cardLabel?.(c) : undefined}
+                    style={c.width !== undefined || c.minWidth !== undefined || c.pin ? { width: px(c.width), minWidth: px(c.minWidth), ...pinned(c) } : undefined}
                   >
                     {canSort ? <button type="button" className="amo-table__sort" onClick={() => toggle(c.key)}>{c.header}</button> : c.header}
                   </th>
@@ -139,17 +179,21 @@ export function Table<T, K extends string = string>({
               })}
             </tr>
           </thead>
-          <tbody>
+          <tbody role={role("rowgroup")}>
             {sorted.length === 0 && (
-              <tr className="amo-table__empty"><td colSpan={columns.length + (numbered ? 1 : 0)}>{empty}</td></tr>
+              <tr role={role("row")} className="amo-table__empty"><td role={role("cell")} colSpan={columns.length + (numbered ? 1 : 0)}>{empty}</td></tr>
             )}
             {sorted.map(([row, original], i) => (
-              <tr key={rowKey ? rowKey(row, original) : original} aria-selected={isSelected ? isSelected(row) : undefined}>
+              <tr key={rowKey ? rowKey(row, original) : original} role={role("row")} aria-selected={isSelected ? isSelected(row) : undefined}>
                 {numbered && <td className="amo-table__index">{String(i + 1).padStart(pad, "0")}</td>}
                 {columns.map((c) => {
                   const content = c.render ? c.render(row, original) : isolate(cellValue(row, c.key) as ReactNode);
                   const props = {
-                    "data-align": c.align && c.align !== "start" ? c.align : undefined,
+                    role: role(c.rowHeader ? "rowheader" : "cell"),
+                    "data-label": cardLabel?.(c),
+                    "data-align": alignOf(c),
+                    "data-select": (c.key as string) === "__select" ? "" : undefined,
+                    "data-numeric": c.numeric ? "" : undefined,
                     "data-mono": c.mono ? "" : undefined,
                     "data-pin": c.pin ? "" : undefined,
                     style: pinned(c),

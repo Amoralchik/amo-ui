@@ -380,6 +380,8 @@ filled with the accent instead.
 - Ink frame, hairline rows, sticky mono header, tabular numbers, hover on
   `paper-2`. Align comparable numbers to the end.
 - Striping is an option, not the default.
+- A 12px ink shade marks the side where columns are out of view. On phones a data table
+  can turn its rows into cards.
 
 ### Feedback
 - States read like a system log: INITIALIZING, STABLE, FAULT.

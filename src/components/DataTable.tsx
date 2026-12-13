@@ -1,9 +1,10 @@
-import { useEffect, useId, useMemo, useRef, useState, type ComponentPropsWithRef, type ReactNode } from "react";
+import { isValidElement, useEffect, useId, useMemo, useRef, useState, type ComponentPropsWithRef, type ReactNode } from "react";
 import { formatNumber } from "../format";
 import { cx, px, type Length } from "../utils";
-import { Button } from "./Button";
+import { Button, IconButton } from "./Button";
 import { Table, cellValue, sortRows, type SortState, type TableColumn } from "./Data";
-import { Skeleton } from "./Display";
+import { DataState, Skeleton, errorText } from "./Display";
+import { Alert } from "./Feedback";
 import { Checkbox, Input, Select } from "./Form";
 import { Pagination } from "./Navigation";
 import { DropdownMenu, type MenuEntry } from "./Overlay";
@@ -91,6 +92,8 @@ export interface DataTableProps<T, K extends string = string> extends Omit<Compo
   searchPlaceholder?: string;
   query?: string;
   onQueryChange?: (query: string) => void;
+  /** Milliseconds without typing before the search applies. Enter applies it at once. Default 250 with `manual`, else 0. */
+  searchDelay?: number;
 
   /** Menus of checkboxes: options inside one filter are "or", filters combine with "and". */
   filters?: readonly DataTableFilter<T>[];
@@ -107,6 +110,8 @@ export interface DataTableProps<T, K extends string = string> extends Omit<Compo
   /** Current page, 1-based. */
   page?: number;
   onPageChange?: (page: number) => void;
+  /** "pages": numbered pages. "range": only previous and next beside "1–25 of 340", for dense lists. Default "pages". */
+  pager?: "pages" | "range";
 
   selectable?: boolean;
   selected?: readonly string[];
@@ -135,6 +140,10 @@ export interface DataTableProps<T, K extends string = string> extends Omit<Compo
   total?: number;
   /** Skeleton rows on the first load; after that the old rows dim. */
   loading?: boolean;
+  /** The load failed: an Error or a sentence. Shown instead of an empty table, or above the rows already there. */
+  error?: unknown;
+  /** Adds a "Try again" button to the error. */
+  onRetry?: () => void;
   /** Shown when there are no rows at all. */
   empty?: ReactNode;
   /** Extra controls at the right of the toolbar. */
@@ -144,6 +153,11 @@ export interface DataTableProps<T, K extends string = string> extends Omit<Compo
   maxHeight?: Length;
   /** Narrower than this, the table scrolls sideways. */
   minWidth?: Length;
+  /**
+   * Where the table has less than 640px, show each row as a card: the row header as its title, the other
+   * columns as label and value. The toolbar then gets a Sort menu, as cards have no headers to click.
+   */
+  cards?: boolean;
 }
 
 function useControlled<V>(value: V | undefined, initial: V, onChange?: (v: V) => void): [V, (v: V) => void] {
@@ -151,6 +165,41 @@ function useControlled<V>(value: V | undefined, initial: V, onChange?: (v: V) =>
   return [value === undefined ? inner : value, (v) => { if (value === undefined) setInner(v); onChange?.(v); }];
 }
 
+/** The search field's own text, handed on after a pause in typing. */
+function useDelayedText(value: string, delay: number, commit: (text: string) => void) {
+  const [draft, setDraft] = useState(value);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const known = useRef(value); // what we sent or received last
+  const latest = useRef({ value, commit });
+  useEffect(() => { latest.current = { value, commit }; });
+  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => {
+    // Only a change from outside replaces the text: our own comes back while the user may type on.
+    if (value === known.current) return;
+    known.current = value;
+    clearTimeout(timer.current);
+    setDraft(value);
+  }, [value]);
+  const send = (text: string) => {
+    clearTimeout(timer.current);
+    known.current = text;
+    if (text !== latest.current.value) latest.current.commit(text);
+  };
+  return {
+    text: delay > 0 ? draft : value,
+    type: (text: string) => {
+      setDraft(text);
+      clearTimeout(timer.current);
+      if (delay > 0) timer.current = setTimeout(() => send(text), delay);
+      else send(text);
+    },
+    send,
+    /** Drop text that is not sent yet. */
+    clear: () => { clearTimeout(timer.current); setDraft(""); },
+  };
+}
+
+const SELECT = "__select";
 const SELECT_WIDTH = 44;
 
 /**
@@ -159,14 +208,14 @@ const SELECT_WIDTH = 44;
  */
 export function DataTable<T, K extends string = string>({
   label, columns, rows, rowKey, rowLabel, sort: sortProp, defaultSort = null, onSortChange,
-  searchable = true, searchPlaceholder, query: queryProp, onQueryChange,
+  searchable = true, searchPlaceholder, query: queryProp, onQueryChange, searchDelay,
   filters, filterValues: filterProp, onFilterValuesChange,
-  pageSize: sizeProp, defaultPageSize = 10, onPageSizeChange, pageSizes = [10, 25, 50], page: pageProp, onPageChange,
+  pageSize: sizeProp, defaultPageSize = 10, onPageSizeChange, pageSizes = [10, 25, 50], page: pageProp, onPageChange, pager = "pages",
   selectable, selected: selectedProp, defaultSelected = [], onSelectedChange, bulkActions,
-  columnMenu = true, storageKey, pinFirst, exportName, onExport, manual, total, loading, empty: emptyProp,
-  toolbar, dense, striped, maxHeight, minWidth, className, ...rest
+  columnMenu = true, storageKey, pinFirst, exportName, onExport, manual, total, loading, error, onRetry, empty: emptyProp,
+  toolbar, dense, striped, maxHeight, minWidth, cards, className, ...rest
 }: DataTableProps<T, K>) {
-  const { labels: { dataTable: t }, locale } = useWords();
+  const { labels: { dataTable: t, dataState, pagination }, locale } = useWords();
   const num = (n: number) => formatNumber(n, locale);
   const empty = emptyProp === undefined ? t.empty : emptyProp;
   // Inside, keys are plain strings: the checkbox column adds one of its own.
@@ -182,25 +231,36 @@ export function DataTable<T, K extends string = string>({
   const [rawPage, setPage] = useControlled(pageProp, 1, onPageChange);
   const [selected, setSelected] = useControlled<readonly string[]>(selectedProp, defaultSelected, onSelectedChange);
 
+  const toFirst = () => { if (rawPage !== 1) setPage(1); };
+  const search = useDelayedText(query, searchDelay ?? (manual ? 250 : 0), (text) => { setQuery(text); toFirst(); });
+
   // Hidden columns. Storage is read after mount so prerendered markup matches.
   const defaultHidden = () => cols.filter((c) => c.defaultHidden).map((c) => c.key);
   const [hidden, setHiddenState] = useState<readonly string[]>(defaultHidden);
+  const canHide = (c: Col) => c.hideable ?? !c.rowHeader;
+  const applyHidden = (next: readonly string[]) => {
+    setHiddenState(next);
+    // Rows in the order of a column nobody can see look random.
+    const gone = sort && next.includes(sort.key) && !hidden.includes(sort.key) && cols.some((c) => c.key === sort.key && canHide(c));
+    if (!gone || (sort.key === defaultSort?.key && sort.direction === defaultSort.direction)) return;
+    setSort(defaultSort);
+    toFirst();
+  };
   useEffect(() => {
     if (!storageKey) return;
     try {
       const saved: unknown = JSON.parse(localStorage.getItem(storageKey) ?? "null");
-      if (Array.isArray(saved)) setHiddenState(saved.filter((k): k is string => typeof k === "string"));
+      if (Array.isArray(saved)) applyHidden(saved.filter((k): k is string => typeof k === "string"));
     } catch { /* blocked or broken storage: keep the defaults */ }
   }, [storageKey]);
   const setHidden = (next: readonly string[] | null) => {
-    setHiddenState(next ?? defaultHidden());
+    applyHidden(next ?? defaultHidden());
     if (!storageKey) return;
     try {
       if (next) localStorage.setItem(storageKey, JSON.stringify(next));
       else localStorage.removeItem(storageKey);
     } catch { /* blocked storage */ }
   };
-  const canHide = (c: Col) => c.hideable ?? !c.rowHeader;
   const visible = cols.filter((c) => !canHide(c) || !hidden.includes(c.key));
 
   // Search and filter, then sort, then cut the page.
@@ -230,11 +290,11 @@ export function DataTable<T, K extends string = string>({
 
   const anyFilter = Object.values(values).some((v) => v.length > 0);
   const filtering = query.trim() !== "" || anyFilter;
-  const toFirst = () => { if (rawPage !== 1) setPage(1); };
   const setFilter = (key: string, next: readonly string[]) => { setValues({ ...values, [key]: next }); toFirst(); };
   // These buttons disappear once used, so focus moves to the table instead of being lost.
   const refocus = () => body.current?.focus({ preventScroll: true });
   const clearFilters = () => {
+    search.clear();
     if (query) setQuery("");
     if (anyFilter) setValues({});
     toFirst();
@@ -275,7 +335,7 @@ export function DataTable<T, K extends string = string>({
   }));
   if (selectable) {
     tableColumns.unshift({
-      key: "__select",
+      key: SELECT,
       width: SELECT_WIDTH,
       pin: pinFirst,
       header: (
@@ -310,6 +370,24 @@ export function DataTable<T, K extends string = string>({
     { key: "__reset", label: t.resetColumns, onSelect: () => setHidden(null) },
   ];
 
+  // For the cards: picking a new column starts with its own first direction, picking the active one flips it.
+  const sortItems = visible.filter((c) => c.sortable || c.sortValue !== undefined).map((c): MenuEntry => {
+    const active = sort?.key === c.key ? sort.direction : undefined;
+    const next = !active ? c.firstSort ?? "ascending" : active === "ascending" ? "descending" : "ascending";
+    return {
+      type: "radio",
+      key: c.key,
+      label: columnLabel(c),
+      checked: !!active,
+      shortcut: active && <><span className="amo-sr-only">{t[active]}</span><span aria-hidden="true">{active === "ascending" ? "↑" : "↓"}</span></>,
+      onSelect: () => { setSort({ key: c.key as K, direction: next }); toFirst(); },
+    };
+  });
+  const sorted = visible.find((c) => c.key === sort?.key);
+
+  const failed = !loading && error != null && error !== false;
+  const retry = onRetry && (() => { refocus(); onRetry(); });
+
   const canExport = exportName !== undefined || !!onExport;
   const sizes = size ? [...new Set([...pageSizes, size])].sort((a, b) => a - b) : [];
   const readout = size && count > 0
@@ -317,7 +395,7 @@ export function DataTable<T, K extends string = string>({
     : t.rows(count, num);
 
   return (
-    <div className={cx("amo-datatable", className)} {...rest}>
+    <div className={cx("amo-datatable", cards && "amo-datatable--cards", className)} {...rest}>
       <div className="amo-datatable__bar">
         {searchable && (
           <Input
@@ -326,8 +404,9 @@ export function DataTable<T, K extends string = string>({
             className="amo-datatable__search"
             aria-label={t.search(label)}
             placeholder={searchPlaceholder ?? t.searchPlaceholder}
-            value={query}
-            onChange={(e) => { setQuery(e.target.value); toFirst(); }}
+            value={search.text}
+            onChange={(e) => search.type(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) search.send(e.currentTarget.value); }}
           />
         )}
         {selected.length > 0 ? (
@@ -360,6 +439,13 @@ export function DataTable<T, K extends string = string>({
             {filtering && <Button size="sm" variant="ghost" onClick={clearFilters}>{t.reset}</Button>}
             <span className="amo-datatable__gap" />
             {toolbar}
+            {cards && sortItems.length > 0 && (
+              <DropdownMenu
+                align="end"
+                trigger={<Button size="sm" className="amo-datatable__sort">{t.sort}{sorted && `: ${columnLabel(sorted)}`}</Button>}
+                items={sortItems}
+              />
+            )}
             {columnMenu && hideables.length > 0 && (
               <DropdownMenu align="end" trigger={<Button size="sm">{t.columns}</Button>} items={columnItems} />
             )}
@@ -369,7 +455,17 @@ export function DataTable<T, K extends string = string>({
       </div>
 
       <div ref={body} className="amo-datatable__body" role="group" aria-label={label} tabIndex={-1}>
-        <Table<T, string>
+        {failed && rows.length > 0 && (isValidElement(error) ? error : (
+          <Alert
+            tone="fault"
+            className="amo-datatable__fault"
+            title={dataState.error}
+            actions={retry && <Button size="sm" onClick={retry}>{dataState.retry}</Button>}
+          >
+            {errorText(error)}
+          </Alert>
+        ))}
+        {failed && rows.length === 0 ? <DataState status="error" error={error} onRetry={retry}>{null}</DataState> : <Table<T, string>
           aria-label={label}
           aria-busy={loading || undefined}
           className={cx(!!loading && !skeleton && "is-stale")}
@@ -390,11 +486,18 @@ export function DataTable<T, K extends string = string>({
               <Button size="sm" onClick={clearFilters}>{t.clearFilters}</Button>
             </span>
           ) : empty}
-        />
+          cardLabel={cards ? (c) => (c.key === SELECT ? t.selectPage : columnLabel(c as Col)) : undefined}
+        />}
       </div>
 
       <div className="amo-datatable__foot">
-        <span role="status" className="amo-datatable__count">{skeleton ? t.loading : <bdi>{readout}</bdi>}</span>
+        <span role="status" className="amo-datatable__count">{skeleton ? t.loading : failed && count === 0 ? "" : <bdi>{readout}</bdi>}</span>
+        {pager === "range" && pages > 1 && (
+          <nav className="amo-datatable__pager" aria-label={t.pages(label)}>
+            <IconButton size="sm" label={pagination.prevPage} icon={<span className="amo-mirror">←</span>} disabled={page <= 1} onClick={() => setPage(page - 1)} />
+            <IconButton size="sm" label={pagination.nextPage} icon={<span className="amo-mirror">→</span>} disabled={page >= pages} onClick={() => setPage(page + 1)} />
+          </nav>
+        )}
         {size !== false && pageSizes.length > 0 && sizes.length > 1 && (
           <span className="amo-datatable__size">
             <label htmlFor={sizeId}>{t.pageSize}</label>
@@ -412,7 +515,7 @@ export function DataTable<T, K extends string = string>({
             />
           </span>
         )}
-        {pages > 1 && <Pagination page={page} count={pages} onPageChange={setPage} aria-label={t.pages(label)} />}
+        {pager === "pages" && pages > 1 && <Pagination page={page} count={pages} onPageChange={setPage} aria-label={t.pages(label)} />}
       </div>
     </div>
   );
