@@ -81,6 +81,12 @@ export const ru: AmoLabels = {
     upTo: (days) => `Не больше ${days} ${plural(days, "дня", "дней", "дней")}`,
   },
   resizable: { handle: "Изменить размер" },
+  saveBar: {
+    region: "Сохранение изменений", unsaved: "Несохранённые изменения",
+    changed: (count) => `Изменения в ${count} ${plural(count, "разделе", "разделах", "разделах")}`,
+    save: "Сохранить", saving: "Сохранение", discard: "Отменить изменения", failed: (label) => `Не удалось сохранить: ${label}`,
+    leaveTitle: "Уйти без сохранения?", leaveText: "Ваши изменения будут потеряны.", leave: "Уйти", stay: "Остаться",
+  },
   selectMenu: { placeholder: "Выберите…", empty: "Нет вариантов" },
   sheet: { label: "Панель" },
   shell: { navigation: "Навигация", toggleSidebar: "Свернуть или развернуть боковую панель", more: "Ещё" },

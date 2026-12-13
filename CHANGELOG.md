@@ -11,7 +11,7 @@
 - `--shell-side`, `--shell-rail` and `--shell-h` are no longer declared on `.amo-shell`. Setting them works as before, and now also from around the shell. Your own CSS that reads them needs a fallback, like `var(--shell-side, 248px)`.
 - `filterCommands()` and `CommandPalette` match every word of the search on its own. Rows found only by a keyword still come last.
 - The list of a `CommandPalette` is made of `<div>`s instead of `<ul>` and `<li>`, with one around each group. Class names are the same. Check CSS of yours that selects by tag or direct child.
-- `AmoLabels` has new labels: `chart.average`, `chart.series`, `commandPalette.loading`, `shell.more`, the groups `accentPicker`, `colorEditor` and `colorPicker`, `toggleGroup.limit`, and `allTime`, `custom`, `lastDays`, `daysField`, `daysLimit`, `apply` and `upTo` in `rangePicker`. Add them if you wrote your own translation.
+- `AmoLabels` has new labels: `chart.average`, `chart.series`, `commandPalette.loading`, `shell.more`, the groups `accentPicker`, `colorEditor`, `colorPicker` and `saveBar`, `toggleGroup.limit`, and `allTime`, `custom`, `lastDays`, `daysField`, `daysLimit`, `apply` and `upTo` in `rangePicker`. Add them if you wrote your own translation.
 
 ### New
 
@@ -38,6 +38,8 @@
 - `timeZone` on `RangePicker` takes "today" from another zone. `todayIn()` and `rangeBounds()` give the day, and the moments a range begins and ends there, daylight saving included.
 - **Colors.** `ColorPicker` is a field that opens a color editor, `ColorEditor` the editor alone, and `Swatch` a small square of one color or two. `onChange` fires while dragging, `onChangeEnd` once it is done.
 - `AccentPicker` shows the accents of the `ThemeProvider` as swatches, with one for the user's own color. `useTheme()` gives `accentVars`, to draw your own.
+- **Unsaved changes.** `UnsavedChanges` collects the forms of a page with `useDirtySection()`: one bar with Discard and Save, and a question before leaving. Saving goes in page order and stops at the first failure. A new setup guide connects it to React Router or Next.js.
+- `SaveBar` is the bar alone, `useDraft()` the state of one form, and `useUnsavedGuard()` the question alone. Toasts stay above the bar.
 - `summary` on charts: one line above the plot, read out with it.
 - `ArcGauge` fits a table row at 28px.
 - Charts with unchanged data skip most of their work when the page around them renders again: the data tables and the cells of a `Heatmap` stay as they are.

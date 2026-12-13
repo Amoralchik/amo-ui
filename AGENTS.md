@@ -61,6 +61,8 @@ src/position.ts         place(): floating placement, shared by all overlays
 src/layer.ts            useLayer(): top layer, outside clicks, Esc; withTrigger()
 src/color.ts            hex ↔ hue, saturation, brightness, for the color editor
 src/accent.ts           any hex → AA-checked accent tokens
+src/unsaved.ts          the sections of <UnsavedChanges>, and useUnsavedGuard()
+src/draft.ts            useDraft(): saved, edited, and whether they differ
 src/toast-store.ts      toast(): one list for the whole page, shown by ToastProvider
 src/toast-host.ts       where toasts render: <body>, or the open modal dialog
 src/theme-state.ts      saved theme: format, painting, and the inline script as a string

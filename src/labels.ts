@@ -168,6 +168,21 @@ export interface AmoLabels {
     upTo: (days: number) => string;
   };
   resizable: { handle: string };
+  saveBar: {
+    region: string;
+    unsaved: string;
+    /** How many sections have changes. */
+    changed: (count: number) => string;
+    save: string;
+    saving: string;
+    discard: string;
+    /** `label` is the section's name. */
+    failed: (label: string) => string;
+    leaveTitle: string;
+    leaveText: string;
+    leave: string;
+    stay: string;
+  };
   selectMenu: { placeholder: string; empty: string };
   sheet: { label: string };
   shell: { navigation: string; toggleSidebar: string; more: string };
@@ -256,6 +271,11 @@ export const en: AmoLabels = {
     daysField: "Last days", daysLimit: (max) => `1 to ${max}`, apply: "Apply", upTo: (days) => (days === 1 ? "One day at most" : `Up to ${days} days`),
   },
   resizable: { handle: "Resize" },
+  saveBar: {
+    region: "Save changes", unsaved: "Unsaved changes", changed: (count) => `Changes in ${count} ${count === 1 ? "section" : "sections"}`,
+    save: "Save", saving: "Saving", discard: "Discard", failed: (label) => `Could not save: ${label}`,
+    leaveTitle: "Leave without saving?", leaveText: "Your changes will be lost.", leave: "Leave", stay: "Stay",
+  },
   selectMenu: { placeholder: "Select…", empty: "No options" },
   sheet: { label: "Panel" },
   shell: { navigation: "Navigation", toggleSidebar: "Toggle sidebar", more: "More" },

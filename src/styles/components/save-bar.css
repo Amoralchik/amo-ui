@@ -1,0 +1,30 @@
+/* ============================================================
+   save-bar.css: the bar for unsaved changes.
+   It is last in the page and sticks to the bottom, so at the end
+   of the page it has its own place and covers nothing.
+   ============================================================ */
+.amo-save-bar {
+  --_from: 8px;
+  position: sticky;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: var(--amo-z-sticky);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: var(--amo-space-5);
+  padding: 10px 14px;
+  border: var(--amo-control-border) solid var(--amo-line-strong);
+  background: var(--amo-surface-raised, var(--amo-paper));
+  color: var(--amo-ink);
+  box-shadow: var(--amo-shadow-hard);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .amo-save-bar { animation: amo-pop-in var(--amo-motion-base) var(--amo-motion-ease); }
+}
+.amo-save-bar__text { flex: 1 1 180px; min-width: 0; font-size: var(--amo-fs-sm); line-height: 1.4; }
+.amo-save-bar__title { font-weight: 700; }
+.amo-save-bar__detail { color: var(--amo-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.amo-save-bar__reason { color: var(--amo-ink-2); }
+.amo-save-bar__error { color: var(--amo-fault); font-weight: 600; }
+.amo-save-bar__actions { display: flex; gap: 8px; margin-inline-start: auto; }

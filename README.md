@@ -42,7 +42,7 @@ The CSS works on its own too. Every component is a thin typed wrapper over `amo-
 | `amo-ui/skins/*.css` | Optional looks, loaded after one of the two above. See [Skins](#skins). |
 | `amo-ui/tailwind.css` | The tokens as Tailwind 4 utilities: `bg-paper`, `text-ink`, `border-line`, `bg-amo-accent`. |
 
-The [setup guides](docs/guides/README.md) go step by step from an empty project: [Vite and Tailwind 4](docs/guides/vite-tailwind.md), [Next.js](docs/guides/nextjs.md), [plain HTML](docs/guides/plain-html.md), [your own colors or a `.dark` class](docs/guides/own-tokens.md), [React 18](docs/guides/react-18.md) and [self-hosted fonts](docs/guides/fonts.md).
+The [setup guides](docs/guides/README.md) go step by step from an empty project: [Vite and Tailwind 4](docs/guides/vite-tailwind.md), [Next.js](docs/guides/nextjs.md), [plain HTML](docs/guides/plain-html.md), [your own colors or a `.dark` class](docs/guides/own-tokens.md), [React 18](docs/guides/react-18.md), [self-hosted fonts](docs/guides/fonts.md) and [asking before unsaved changes are lost](docs/guides/unsaved-changes.md).
 
 `styles.css` and `core.css` put every rule in a cascade layer named `amo`, so your unlayered CSS always wins, whatever its specificity. If your own CSS uses layers, say where `amo` goes **before** importing anything. With Tailwind 4:
 
@@ -239,7 +239,7 @@ Create `labels` and `renderLink` outside your component, or every render updates
 | **Type** | `Text` (display → micro) `Heading` `Hl` `Mark` |
 | **Patterns** | `Checker` `Stripes` `Hatch` `Dots` `GridPaper` `QuarterMark` `Block` `Ground` |
 | **Primitives** | `Button` `IconButton` `ButtonGroup` `Link` `Tag` `Dot` `Status` `Meta` `KeyValue` `Kbd` `Divider` `Steps` |
-| **Forms** | `Field` `Fieldset` `Input` `InputGroup` `InputAddon` `Textarea` `Select` `Checkbox` `Radio` `Switch` `Range` `Segmented` `ColorPicker` `ColorEditor` `Swatch` |
+| **Forms** | `Field` `Fieldset` `Input` `InputGroup` `InputAddon` `Textarea` `Select` `Checkbox` `Radio` `Switch` `Range` `Segmented` `ColorPicker` `ColorEditor` `Swatch` `SaveBar` `UnsavedChanges` + `useDirtySection()` `useDraft()` `useUnsavedGuard()` |
 | **Containers** | `Card` `SpecCard` `Panel` `Stat` `Terminal` `TerminalComment` `TerminalGlyph` `CodeBlock` `Barcode` |
 | **Navigation** | `TopBar` `Tabs` `Breadcrumb` `Pagination` `CommandPalette` + `useCommandPalette()` `useRecentCommands()` `SiteFooter` |
 | **Overlays** | `Popover` `HoverCard` `DropdownMenu` `ContextMenu` `SelectMenu` `Combobox` `Sheet` `Drawer` `AlertDialog` + `place()` |
