@@ -59,6 +59,7 @@ src/utils.ts            cx, vars, space, px, RTL helpers, seededRandom
 src/chart-math.ts       ticks, durations, aligned periods: the numbers behind Chart.tsx
 src/position.ts         place(): floating placement, shared by all overlays
 src/layer.ts            useLayer(): top layer, outside clicks, Esc; withTrigger()
+src/color.ts            hex ↔ hue, saturation, brightness, for the color editor
 src/accent.ts           any hex → AA-checked accent tokens
 src/toast-store.ts      toast(): one list for the whole page, shown by ToastProvider
 src/toast-host.ts       where toasts render: <body>, or the open modal dialog

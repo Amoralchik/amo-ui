@@ -203,7 +203,8 @@ export function Foundations({ accent, setAccent }: PageProps) {
             { prop: "themeColor", type: "[light, dark] | false", note: 'For <meta name="theme-color">. Default: the paper colors.' },
             { prop: "migrate", type: "(stored) => { theme, accent, customAccent }", note: "Runs once when nothing is saved yet, to carry over old keys." },
             { prop: "transition", type: "boolean", note: "Cross-fades themes and presets. Off under reduced motion, and while a custom color is dragged." },
-            { prop: "useTheme()", type: "state and setters", note: "theme, resolvedTheme, accent, accents, customAccent, setTheme, setAccent, setCustomAccent." },
+            { prop: "useTheme()", type: "state and setters", note: "theme, resolvedTheme, accent, accents, customAccent, setTheme, setAccent, setCustomAccent, accentVars." },
+            { prop: "<AccentPicker>", type: "names?, custom?, onChangeEnd?", note: "The presets as swatches, and one for any color. names is what tooltips and screen readers say. onChangeEnd gets { accent, customAccent }, for saving to a server." },
             { prop: "themeScript(options)", type: "string", note: "From amo-ui/theme-script, for an inline <script> in <head>. Same options as the provider." },
             { prop: "themeScriptHash(options)", type: "Promise<string>", note: "The script's hash for a Content-Security-Policy. shellScriptHash() is the one for AppShell and Sidebar." },
           ]} />

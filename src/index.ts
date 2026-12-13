@@ -37,6 +37,9 @@ export type { ButtonProps, ButtonVariant, ButtonSize, IconButtonProps } from "./
 export { Link, Tag, Dot, Status, Meta, KeyValue, Kbd, Divider, Steps } from "./components/Primitives";
 export type { LinkProps, Tone, TagProps, DotProps, StatusProps, MetaProps, KeyValueProps, DividerProps, StepsProps } from "./components/Primitives";
 
+export { AccentPicker, ColorEditor, ColorPicker, Swatch } from "./components/Color";
+export type { AccentPickerProps, ColorEditorProps, ColorPickerProps, SwatchProps } from "./components/Color";
+
 export {
   Field, useField, Fieldset, Input, InputGroup, InputAddon, Textarea, Select,
   Checkbox, Radio, Switch, Range, Segmented,

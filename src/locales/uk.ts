@@ -7,6 +7,7 @@ const plural = (n: number, one: string, few: string, many: string) => ({ one, fe
 /** Ukrainian labels for `<AmoProvider locale="uk" labels={uk}>`. */
 export const uk: AmoLabels = {
   tone: { neutral: "Примітка", info: "До відома", ok: "Стабільно", warn: "Увага", fault: "Збій", busy: "Запуск" },
+  accentPicker: { label: "Акцентний колір", custom: "Власний колір" },
   alert: { dismiss: "Закрити" },
   alertDialog: { confirm: "Підтвердити", cancel: "Скасувати", label: "[ Підтвердження ]", faultLabel: "[ Підтвердження ] Це не можна скасувати" },
   attachment: {
@@ -48,6 +49,11 @@ export const uk: AmoLabels = {
     rows: (n, format) => `${format(n)} ${plural(n, "рядок", "рядки", "рядків")}`,
     loading: "Завантаження…", pageSize: "Рядків", pages: (label) => `${label}: сторінки`,
   },
+  colorEditor: {
+    label: "Колір", area: "Насиченість і яскравість", areaValue: (s, b) => `Насиченість ${s}%, яскравість ${b}%`,
+    hue: "Відтінок", hueValue: (degrees) => `${degrees}°`, hex: "Код кольору",
+  },
+  colorPicker: { placeholder: "Виберіть колір", panel: "Вибір кольору", clear: "Очистити" },
   datePicker: { placeholder: "Виберіть дату", panel: "Вибір дати", clear: "Очистити" },
   dialog: { close: "Закрити", label: "Діалог", faultLabel: "[ Збій ]" },
   indexRow: { entry: "ЗАПИС" },

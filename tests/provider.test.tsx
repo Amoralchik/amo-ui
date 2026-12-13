@@ -5,15 +5,15 @@ import { useState, type ReactNode } from "react";
 import { expect, test, vi } from "vitest";
 import * as lib from "amo-ui";
 import {
-  Accordion, Alert, AlertDialog, AmoProvider, AppShell, ArcGauge, AspectRatio, Attachment, AttachmentList, AutoGrid, Avatar, AvatarGroup,
+  AccentPicker, Accordion, Alert, AlertDialog, AmoProvider, AppShell, ArcGauge, AspectRatio, Attachment, AttachmentList, AutoGrid, Avatar, AvatarGroup,
   Badge, BarChart, BarList, Barcode, Block, Breadcrumb, Bubble, Button, ButtonGroup, Calendar, Card, Carousel, ChartLegend, Checkbox,
-  Checker, CircleIcon, Cluster, CodeBlock, ComboChart, Collapsible, Combobox, CommandPalette, Composer, Container, ContextMenu, CornerMeta, DataTable,
+  Checker, CircleIcon, Cluster, CodeBlock, ComboChart, Collapsible, Combobox, ColorEditor, ColorPicker, CommandPalette, Composer, Container, ContextMenu, CornerMeta, DataTable,
   DatePicker, Dialog, Divider, DonutChart, Dot, Dots, Drawer, DropdownMenu, Empty, DataState, Field, Fieldset, Grid, GridPaper, GridSpan, Hatch,
   Heading, Heatmap, Histogram, Hl, HoverCard, IconButton, IndexList, IndexRow, Input, InputAddon, InputGroup, InputOTP, Item, ItemGroup,
   Kbd, KeyValue, LineChart, Link, Mark, Marquee, Menubar, Message, MessageScroller, MessageText, Meta, NavigationMenu, PageHeader, Pagination,
   Panel, Popover, Progress, QuarterMark, Questionnaire, Radio, RailLayout, Range, RangePicker, ResizableGroup, ResizablePanel, ScrollArea,
   Section, SectionHead, SectionTitle, Segmented, SegmentedBar, Select, SelectMenu, Sheet, Sidebar, SidebarTrigger, SiteFooter, Skeleton, Sparkline,
-  SpecCard, Spinner, SpinnerText, Split, Stack, Stat, Status, Steps, Stripes, Suggestions, Surface, Switch, Table, Tabs, Tag, Terminal,
+  SpecCard, Spinner, SpinnerText, Split, Stack, Stat, Status, Steps, Stripes, Suggestions, Surface, Swatch, Switch, Table, Tabs, Tag, Terminal,
   TerminalComment, TerminalGlyph, Text, Textarea, Theme, ThemeProvider, ToastProvider, Toggle, ToggleGroup, Tooltip, TopBar, Topo, Ground, Trace, Truncate, VerticalText,
   en, useAmo, useToast, type AmoLabels, type RenderLink,
 } from "amo-ui";
@@ -157,6 +157,9 @@ const Dates = () => (
     <RangePicker aria-label="Період" today={DAY} /><RangePicker variant="inline" allTime lastDays={90} maxSpan={30} aria-label="Фільтр" today={DAY} defaultValue={{ from: DAY, to: DAY, days: 1 }} /><InputOTP />
   </>
 );
+const Colors = () => (
+  <ThemeProvider storageKey={null}><ColorPicker aria-label="Роль" /><ColorPicker aria-label="Обраний колір" defaultValue="#112233" clearable /><ColorEditor /><Swatch color="#fff" label="Білий" /><AccentPicker names={{ acid: "Лайм", signal: "Сигнал", cobalt: "Кобальт" }} /></ThemeProvider>
+);
 const Overlays = () => (
   <>
     <Popover trigger={<Button>Відкрити</Button>} label="Вікно">а</Popover><HoverCard trigger={<Link href="/a">Профіль</Link>}>а</HoverCard>
@@ -176,7 +179,7 @@ const speak = (ui: ReactNode) => render(<AmoProvider locale="uk" labels={marked}
 const label = (path: string) => new RegExp(`⟦${path.replace(".", "\\.")}⟧`);
 const button = (path: string) => screen.getByRole("button", { name: label(path) });
 
-const still: Record<string, () => ReactNode> = { Layout, Primitives, Containers, Navigation, Display, Charts, Conversation, Dates, Overlays, Shell, Members, Feedback };
+const still: Record<string, () => ReactNode> = { Layout, Primitives, Containers, Navigation, Display, Charts, Conversation, Dates, Colors, Overlays, Shell, Members, Feedback };
 test.each(Object.entries(still))("%s: no English in text or spoken attributes", (_name, Page) => {
   speak(<Page />);
   expect(english()).toEqual([]);
@@ -224,6 +227,11 @@ test("no English in what opens, changes or fails", async () => {
   clean();
   await user.keyboard("{Escape}");
   await user.click(screen.getByRole("button", { name: new RegExp(label("rangePicker.custom")) }));
+  clean();
+  view.unmount();
+
+  view = speak(<Colors />);
+  await user.click(screen.getByRole("button", { name: "Обраний колір" }));
   clean();
   view.unmount();
 

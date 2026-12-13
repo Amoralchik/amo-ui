@@ -28,6 +28,8 @@ export interface ThemeControls extends ThemeState {
   resolvedTheme: "light" | "dark";
   /** Names of the presets, in order. */
   accents: readonly string[];
+  /** CSS variables of each preset, for a picker of your own: put them and `data-accent` on its swatch. Empty for the built-in ones. */
+  accentVars: Readonly<Record<string, Readonly<Record<string, string>>>>;
   setTheme: (theme: ThemeMode) => void;
   /** A preset name, or "custom" to go back to the last custom color. */
   setAccent: (accent: string) => void;
@@ -163,6 +165,7 @@ export function ThemeProvider({ migrate, transition = true, children, ...options
   const value = useMemo<ThemeControls>(() => ({
     ...state,
     accents: Object.keys(config.accents),
+    accentVars: config.accents,
     setTheme: (theme) => store.set({ theme }, fade.current),
     setAccent: (accent) => store.set({ accent }, fade.current),
     setCustomAccent: (customAccent) => store.set({ customAccent, ...(customAccent !== null && { accent: "custom" }) }, false),

@@ -7,6 +7,7 @@ const plural = (n: number, one: string, few: string, many: string) => ({ one, fe
 /** Russian labels for `<AmoProvider locale="ru" labels={ru}>`. */
 export const ru: AmoLabels = {
   tone: { neutral: "Примечание", info: "К сведению", ok: "Стабильно", warn: "Внимание", fault: "Сбой", busy: "Запуск" },
+  accentPicker: { label: "Акцентный цвет", custom: "Свой цвет" },
   alert: { dismiss: "Закрыть" },
   alertDialog: { confirm: "Подтвердить", cancel: "Отмена", label: "[ Подтверждение ]", faultLabel: "[ Подтверждение ] Это нельзя отменить" },
   attachment: {
@@ -48,6 +49,11 @@ export const ru: AmoLabels = {
     rows: (n, format) => `${format(n)} ${plural(n, "строка", "строки", "строк")}`,
     loading: "Загрузка…", pageSize: "Строк", pages: (label) => `${label}: страницы`,
   },
+  colorEditor: {
+    label: "Цвет", area: "Насыщенность и яркость", areaValue: (s, b) => `Насыщенность ${s}%, яркость ${b}%`,
+    hue: "Оттенок", hueValue: (degrees) => `${degrees}°`, hex: "Код цвета",
+  },
+  colorPicker: { placeholder: "Выберите цвет", panel: "Выбор цвета", clear: "Очистить" },
   datePicker: { placeholder: "Выберите дату", panel: "Выбор даты", clear: "Очистить" },
   dialog: { close: "Закрыть", label: "Диалог", faultLabel: "[ Сбой ]" },
   indexRow: { entry: "ЗАПИСЬ" },

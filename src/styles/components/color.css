@@ -1,0 +1,113 @@
+/* ============================================================
+   color.css
+   .amo-swatch          a square of one color, or of two halves
+   .amo-color-editor    saturation/brightness area, hue strip, hex field
+   .amo-colorpicker     the panel and text of the field that opens it
+   .amo-accent-picker   the provider's accents as swatches
+   Colors here are content, so most are fixed: the same in both themes.
+   ============================================================ */
+
+/* Plain HTML: <span class="amo-swatch" style="--swatch-color: #ff5a1f"></span> */
+.amo-swatch {
+  --_fill: var(--_a, var(--swatch-color, transparent));
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--swatch-size, 1em);
+  height: var(--swatch-size, 1em);
+  border: var(--amo-border-hair) solid var(--amo-control-border-color, var(--amo-line-strong));
+  background: linear-gradient(calc(90deg * var(--amo-dir)), var(--_fill) 50%, var(--_b, var(--_fill)) 50%);
+  vertical-align: -0.125em;
+  forced-color-adjust: none;
+}
+.amo-swatch--sm { --swatch-size: 14px; }
+.amo-swatch--md { --swatch-size: 20px; }
+.amo-swatch--lg { --swatch-size: 28px; }
+/* Drawn, not a letter: a check mark from a font sits differently on every system. */
+.amo-swatch.is-checked::after {
+  content: "";
+  width: 30%;
+  height: 58%;
+  margin-top: -12%;
+  border: solid var(--_on, var(--amo-ink));
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+}
+.amo-swatch--none { background: linear-gradient(135deg, transparent calc(50% - 1px), var(--amo-fault) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)); }
+
+/* ---- editor ---- */
+.amo-color-editor { display: grid; gap: var(--amo-space-4); width: 240px; max-width: 100%; }
+.amo-color-editor__area,
+.amo-color-editor__hue {
+  position: relative;
+  border: var(--amo-border-hair) solid var(--amo-control-border-color, var(--amo-line-strong));
+  cursor: crosshair;
+  touch-action: none; /* a drag moves the slider, not the page */
+  user-select: none;
+  forced-color-adjust: none;
+}
+.amo-color-editor__area {
+  height: 160px;
+  background:
+    linear-gradient(to top, #000, transparent),
+    linear-gradient(calc(90deg * var(--amo-dir)), #fff, transparent),
+    hsl(var(--_h) 100% 50%);
+}
+.amo-color-editor__hue {
+  height: max(18px, var(--amo-control-min));
+  background: linear-gradient(calc(90deg * var(--amo-dir)), #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+}
+.amo-color-editor__thumb {
+  position: absolute;
+  inset-inline-start: calc(var(--_s) * 1%);
+  top: calc(100% - var(--_v) * 1%);
+  width: 18px;
+  height: 18px;
+  margin-block-start: -9px;
+  margin-inline-start: -9px;
+  border: 2px solid #fff;
+  background: var(--_color);
+  box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #000;
+  transition-property: none; /* reduced motion gives everything a tiny transition: the thumb would trail the pointer */
+}
+.amo-color-editor__hue > .amo-color-editor__thumb {
+  inset-inline-start: calc(var(--_h) / 360 * 100%);
+  top: -4px;
+  bottom: -4px;
+  width: 12px;
+  height: auto;
+  margin-block-start: 0;
+  margin-inline-start: -6px;
+  background: hsl(var(--_h) 100% 50%);
+}
+.amo-color-editor__thumb:focus-visible { outline: var(--amo-border-rule) solid var(--amo-focus); outline-offset: 3px; }
+.amo-color-editor__hex { display: flex; align-items: center; gap: 10px; }
+.amo-color-editor__hex > .amo-input { flex: 1; min-width: 0; }
+
+/* ---- field ---- */
+.amo-pop.amo-colorpicker__panel { padding: var(--amo-space-4); max-height: calc(100dvh - 16px); }
+.amo-colorpicker__hex { font-family: var(--amo-font-mono); font-size: var(--amo-control-fs-sm); }
+
+/* ---- accents ---- */
+.amo-accent-picker { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.amo-accent-picker__item {
+  --swatch-size: max(var(--amo-control-h-xs), var(--amo-control-min));
+  display: grid;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.amo-accent-picker__item:hover > .amo-swatch { box-shadow: inset 0 0 0 1px var(--amo-control-border-color, var(--amo-line-strong)); }
+.amo-accent-picker__item:focus-visible { outline: var(--amo-border-rule) solid var(--amo-focus); outline-offset: 2px; }
+/* The strip of hues says that this one can be changed. Until it is, the whole square is one. */
+.amo-accent-picker__custom { position: relative; }
+.amo-accent-picker__custom::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 22%;
+  background: linear-gradient(calc(90deg * var(--amo-dir)), #f00, #ff0, #0f0, #0ff, #00f, #f0f);
+}
+.amo-accent-picker__custom.is-unset::before { height: 100%; }
+.amo-accent-picker__custom.is-checked::after { margin-top: -32%; }

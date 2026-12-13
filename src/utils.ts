@@ -51,6 +51,16 @@ export function inlineKey(e: { key: string; currentTarget: Element }): string {
   return isRtl(e.currentTarget) === (e.key === "ArrowRight") ? "ArrowLeft" : "ArrowRight";
 }
 
+/** @internal Arrow keys, Home and End for a row of buttons that is one tab stop. Keys from anything else inside are left alone. */
+export function roveFocus(e: { key: string; currentTarget: Element; target: EventTarget; preventDefault: () => void }, buttons: readonly HTMLElement[]) {
+  const at = buttons.indexOf(e.target as HTMLElement);
+  if (at < 0) return;
+  const next = ({ ArrowRight: at + 1, ArrowDown: at + 1, ArrowLeft: at - 1, ArrowUp: at - 1, Home: 0, End: -1 } as Record<string, number>)[inlineKey(e)];
+  if (next === undefined) return;
+  e.preventDefault();
+  buttons.at(next % buttons.length)?.focus();
+}
+
 /** Block-level tags that layout components may render as. */
 export type BlockTag =
   | "div" | "section" | "article" | "aside" | "header" | "footer" | "main" | "nav" | "ul" | "ol" | "li" | "form" | "span";

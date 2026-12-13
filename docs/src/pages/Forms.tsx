@@ -11,7 +11,7 @@ export function Forms() {
         title={<><Hl>Input</Hl>/<br />Output</>}
         lede="Native elements, restyled. The switch, the segmented control and the checks are all real inputs, so forms, autofill and keyboard support behave as usual."
         toc={[["field", "A / Field & input"], ["select", "B / Select & textarea"], ["choice", "C / Check & radio"],
-          ["switch", "D / Switch"], ["range", "E / Range"], ["segmented", "F / Segmented"], ["example", "G / Example"]]}
+          ["switch", "D / Switch"], ["range", "E / Range"], ["segmented", "F / Segmented"], ["color", "G / Color"], ["example", "H / Example"]]}
       />
 
       <DocBlock id="field" num="A / Field & input" title="Field"
@@ -58,7 +58,22 @@ export function Forms() {
         ]} />
       </DocBlock>
 
-      <DocBlock id="example" num="G / Example" title="Deploy a node"
+      <DocBlock id="color" num="G / Color" title="Color"
+        intro={<><code>ColorPicker</code> is a field that opens an editor: saturation and brightness on a square, hue on a strip, and a hex field. Arrow keys move one step, Shift or the Page keys ten. For the accent of the whole app, use <a className="amo-link" href="#/foundations/theme-state"><code>AccentPicker</code></a>.</>}>
+        <Demo name="forms/ColorPickerDemo" layout="block" />
+        <Demo name="forms/ColorEditorDemo" label="ColorEditor" layout="block" />
+        <Demo name="forms/SwatchDemo" label="Swatch" />
+        <ApiTable rows={[
+          { prop: "value / defaultValue", type: "string | null", note: "Any hex color. ColorPicker and ColorEditor both give back #rrggbb." },
+          { prop: "onChange", type: "(color) => void", note: "Live, for every step of a drag. A cleared ColorPicker gives null." },
+          { prop: "onChangeEnd", type: "(color) => void", note: "Once, when the pointer or key is let go or the hex field is left. Save to a server here." },
+          { prop: "name / clearable / placeholder / size", type: "ColorPicker", note: "name submits #rrggbb, or an empty value." },
+          { prop: "Swatch color", type: "string | [string, string]", note: "Any CSS color. Two split the square in half." },
+          { prop: "Swatch checked / label / size", type: 'boolean / string / "sm" | "md" | "lg"', note: "The tick is ink or white, whichever reads better on a hex color. Screen readers skip a swatch without a label." },
+        ]} />
+      </DocBlock>
+
+      <DocBlock id="example" num="H / Example" title="Deploy a node"
         intro="Everything together: layout components, fields with validation, one primary action and one quiet action. Deploy unlocks once you tick the box.">
         <Demo name="forms/DeployForm" layout="block" surface="grid-paper" />
       </DocBlock>

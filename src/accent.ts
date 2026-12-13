@@ -13,14 +13,16 @@ const PAPER_DARK: readonly string[] = ["#0d0d10", "#16161a"];
 const INK = "#0c0c0e";
 const WHITE = "#ffffff";
 
-function parse(hex: string): RGB {
+/** @internal */
+export function parse(hex: string): RGB {
   const h = hex.replace("#", "");
   const full = h.length === 3 ? [...h].map((c) => c + c).join("") : h;
   const n = parseInt(full, 16);
   if (full.length !== 6 || Number.isNaN(n)) throw new Error(`amo-ui: "${hex}" is not a hex color (#rgb or #rrggbb)`);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
-const toHex = ([r, g, b]: RGB) => `#${[r, g, b].map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
+/** @internal */
+export const toHex = ([r, g, b]: RGB) => `#${[r, g, b].map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
 const mix = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
 function luminance(rgb: RGB): number {
@@ -35,6 +37,12 @@ export function contrast(a: string, b: string): number {
   const la = luminance(parse(a)), lb = luminance(parse(b));
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
+
+/** @internal Ink or white, whichever reads better on all of these. */
+export const readableOn = (...colors: string[]): string => {
+  const worst = (text: string) => Math.min(...colors.map((c) => contrast(text, c)));
+  return worst(INK) >= worst(WHITE) ? INK : WHITE;
+};
 
 /** Move `color` toward `target` in small steps until it reaches `ratio` against every background. */
 function adjust(color: string, target: string, backgrounds: readonly string[], ratio: number): string {
@@ -79,7 +87,7 @@ export function accentTokens(
   { light = PAPER_LIGHT, dark = PAPER_DARK }: AccentSurfaces = {},
 ): AccentTokens {
   const accent = toHex(parse(color));
-  const onAccent = contrast(INK, accent) >= contrast(WHITE, accent) ? INK : WHITE;
+  const onAccent = readableOn(accent);
   const deep = toHex(mix(parse(accent), parse(INK), 0.14));
   const textLight = adjust(accent, INK, light, 4.5);
   const textDark = adjust(accent, WHITE, dark, 4.5);
