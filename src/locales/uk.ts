@@ -73,7 +73,7 @@ export const uk: AmoLabels = {
   resizable: { handle: "Змінити розмір" },
   selectMenu: { placeholder: "Виберіть…", empty: "Немає варіантів" },
   sheet: { label: "Панель" },
-  shell: { navigation: "Навігація", toggleSidebar: "Згорнути або розгорнути бічну панель" },
+  shell: { navigation: "Навігація", toggleSidebar: "Згорнути або розгорнути бічну панель", more: "Більше" },
   spinner: { label: "Завантаження" },
   stat: { loading: "Завантаження", up: "Зростання", down: "Спад" },
   table: { empty: "Немає даних", row: "Рядок" },

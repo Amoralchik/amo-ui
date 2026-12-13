@@ -15,16 +15,25 @@ export function Shell() {
       />
 
       <DocBlock id="app-shell" num="A / App shell" title="App shell & sidebar"
-        intro={<>Fold the rail with the trigger or <code>Ctrl+B</code>; the choice is remembered. Folded, labels move into tooltips and group headings become rules. Below 900px the same sidebar opens as a drawer and closes when you follow a link. Pass your router's link through <code>renderLink</code>.</>}>
+        intro={<>Fold the rail with the trigger or <code>Ctrl+B</code>; the choice is remembered. Folded, labels move into tooltips and group headings become rules. Below 900px the same sidebar opens as a drawer and closes when you follow a link. With many links, mark the important ones <code>pinned</code>: the rail keeps those and the current page, and the rest go into one menu. In this demo, press <code>G</code>, then <code>4</code> for Members.</>}>
         <Demo name="shell/ShellDemo" layout="block" />
         <ApiTable rows={[
           { prop: "AppShell sidebar / header", type: "ReactNode", note: "Header is sticky; put SidebarTrigger in it." },
           { prop: "collapsed / defaultCollapsed / onCollapsedChange", type: "boolean / (collapsed) => void", note: "Controlled or uncontrolled." },
-          { prop: "storageKey / shortcut", type: "string | null / string | false", note: "Defaults \"amo-sidebar\" and \"b\" (Ctrl/⌘+B)." },
-          { prop: "Sidebar groups", type: "{ id, label?, items, foldable?, defaultFolded? }[]", note: "Items: { href, label, icon?, badge?, active?, items? } (one level of sub-links)." },
+          { prop: "storageKey / shortcut", type: "string | null / string | false", note: "Defaults \"amo-sidebar\" and \"b\" (Ctrl/⌘+B). The shortcut rests while the user types." },
+          { prop: "nonce", type: "string", note: "Server-rendered pages get a small inline script, so the remembered state is there from the first paint. A strict Content-Security-Policy needs its nonce, or await shellScriptHash() from amo-ui/theme-script." },
+          { prop: "--shell-side / --shell-rail / --shell-h", type: "CSS length", note: "Width, folded width and height: 248px, 60px and 100dvh. Set them on the shell or around it." },
+          { prop: "Sidebar groups", type: "{ id, label?, items, foldable?, defaultFolded? }[]", note: "Items: { href, label, icon?, badge?, items?, active?, match?, pinned?, shortcut? }, with one level of sub-links." },
+          { prop: "folded / onFoldedChange / storageKey", type: "string[] / (ids) => void / string", note: "The folded groups: your own state, or remembered under a key. Arriving on a page in a folded group opens it." },
           { prop: "header / collapsedHeader / footer", type: "ReactNode", note: "Brand row, its folded form, account row." },
-          { prop: "currentHref / renderLink", type: "string / RenderLink", note: "Marks aria-current; same renderLink as TopBar." },
+          { prop: "currentHref", type: "string", note: "The link that fits best is current: /members on /members/42, unless a link to /members/42 exists." },
+          { prop: "match", type: "string | string[] | (currentHref) => boolean", note: "On a link: the pages it stands for, when its href doesn't say it. [] keeps it to its exact href." },
+          { prop: "pinned", type: "boolean", note: "On a link: stays in the folded rail. The rest go behind one More button." },
+          { prop: "shortcut", type: "ReactNode", note: "On a link: a key hint in the folded tooltip and the More menu. useChords() makes it work." },
+          { prop: "drawerHead", type: "ReactNode", note: "Above the groups in the phone drawer: search, or the most used links." },
+          { prop: "renderLink", type: "RenderLink", note: "Your router's link, if AmoProvider doesn't have it already." },
           { prop: "useSidebar()", type: "SidebarState", note: "collapsed, isMobile, inDrawer, toggle… for your own header and footer parts." },
+          { prop: "useChords(chords, options?)", type: '{ "g 1": () => void }', note: "Keys in a row. They rest while the user types, holds Ctrl, ⌘ or Alt, or has a menu or modal dialog open. Options: timeout (1000 ms) and disabled: offer users a way to turn them off." },
         ]} />
       </DocBlock>
 

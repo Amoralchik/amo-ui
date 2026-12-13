@@ -149,7 +149,7 @@ export interface AmoLabels {
   resizable: { handle: string };
   selectMenu: { placeholder: string; empty: string };
   sheet: { label: string };
-  shell: { navigation: string; toggleSidebar: string };
+  shell: { navigation: string; toggleSidebar: string; more: string };
   spinner: { label: string };
   stat: { loading: string; up: string; down: string };
   table: { empty: string; row: string };
@@ -228,7 +228,7 @@ export const en: AmoLabels = {
   resizable: { handle: "Resize" },
   selectMenu: { placeholder: "Select…", empty: "No options" },
   sheet: { label: "Panel" },
-  shell: { navigation: "Navigation", toggleSidebar: "Toggle sidebar" },
+  shell: { navigation: "Navigation", toggleSidebar: "Toggle sidebar", more: "More" },
   spinner: { label: "Loading" },
   stat: { loading: "Loading", up: "Up", down: "Down" },
   table: { empty: "No data", row: "Row" },

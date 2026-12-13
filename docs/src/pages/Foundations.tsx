@@ -205,7 +205,7 @@ export function Foundations({ accent, setAccent }: PageProps) {
             { prop: "transition", type: "boolean", note: "Cross-fades themes and presets. Off under reduced motion, and while a custom color is dragged." },
             { prop: "useTheme()", type: "state and setters", note: "theme, resolvedTheme, accent, accents, customAccent, setTheme, setAccent, setCustomAccent." },
             { prop: "themeScript(options)", type: "string", note: "From amo-ui/theme-script, for an inline <script> in <head>. Same options as the provider." },
-            { prop: "themeScriptHash(options)", type: "Promise<string>", note: "The script's hash for a Content-Security-Policy." },
+            { prop: "themeScriptHash(options)", type: "Promise<string>", note: "The script's hash for a Content-Security-Policy. shellScriptHash() is the one for AppShell and Sidebar." },
           ]} />
         </Section>
 
