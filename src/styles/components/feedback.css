@@ -279,6 +279,23 @@
 /* ============================================================
    Toast
    ============================================================ */
+/* Sits in <body>, or in the top layer while a modal dialog is open. Never hidden, as that would
+   restart the countdowns, and only a holder: the list inside is placed against the screen. */
+.amo-toaster-host { font-size: var(--amo-fs-body); text-align: start; }
+.amo-toaster-host[popover] {
+  display: block;
+  position: fixed;
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  overflow: visible;
+  pointer-events: none;
+}
 .amo-toaster {
   position: fixed;
   z-index: var(--amo-z-toast);
@@ -323,6 +340,13 @@
   .amo-toast[data-leaving] { animation: amo-toast-out var(--amo-motion-fast) linear forwards; }
 }
 @keyframes amo-toast-out { to { opacity: 0; translate: 0 var(--_from); } }
+/* The stripes sit on the bar, outside the padding. */
+.amo-toast--busy {
+  border-inline-start-color: transparent;
+  background-image: linear-gradient(var(--amo-surface-raised, var(--amo-paper)) 0 0), repeating-linear-gradient(-45deg, var(--amo-ink) 0 4px, var(--amo-accent) 4px 8px);
+  background-clip: padding-box, border-box;
+  background-origin: border-box;
+}
 .amo-toast__state {
   font-family: var(--amo-font-mono);
   font-size: var(--amo-fs-micro);
@@ -331,6 +355,7 @@
   text-transform: uppercase;
   color: var(--amo-ink-3);
 }
+.amo-toast--busy .amo-toast__state::after { content: ""; display: inline-block; width: 0.6em; height: 1em; margin-inline-start: 8px; vertical-align: -0.15em; background: currentColor; animation: amo-blink 0.8s steps(1, end) infinite; }
 .amo-toast--ok .amo-toast__state { color: var(--amo-ok); }
 .amo-toast--warn .amo-toast__state { color: var(--amo-warn); }
 .amo-toast--fault .amo-toast__state { color: var(--amo-fault); }
@@ -351,4 +376,9 @@
 }
 .amo-toast:hover .amo-toast__timer,
 .amo-toast:focus-within .amo-toast__timer { animation-play-state: paused; }
+/* This animation is the timer, so reduced motion hides the line but must not shorten it.
+   base.css and reset.css leave it out, and !important holds against a reset of the app. */
+@media (prefers-reduced-motion: reduce) {
+  .amo-toast__timer { opacity: 0; animation-duration: var(--_dur, 5000ms) !important; }
+}
 @keyframes amo-toast-timer { from { transform: scaleX(1); } to { transform: scaleX(0); } }

@@ -70,7 +70,7 @@ const OPTIONS = [{ value: "1", label: "Один" }, { value: "2", label: "Два
 
 function Toasts() {
   const { toast } = useToast();
-  return <Button onClick={() => (["neutral", "info", "ok", "warn", "fault"] as const).forEach((tone) => toast({ title: "Готово", tone, id: tone }))}>Сповістити</Button>;
+  return <Button onClick={() => (["neutral", "info", "ok", "warn", "fault", "busy"] as const).forEach((tone) => toast({ title: "Готово", tone, id: tone }))}>Сповістити</Button>;
 }
 
 const Layout = () => (
@@ -112,7 +112,7 @@ const Feedback = () => (
   <>
     {(["neutral", "info", "ok", "warn", "fault", "busy"] as const).map((tone) => <Alert key={tone} tone={tone} onDismiss={nothing}>Текст</Alert>)}
     <Progress value={40} /><Spinner /><SpinnerText /><Truncate>Довгий текст</Truncate><Tooltip content="Підказка" shortcut="Ж"><Button>Наведіть</Button></Tooltip>
-    <ToastProvider><Toasts /></ToastProvider>
+    <ToastProvider max={6}><Toasts /></ToastProvider>
   </>
 );
 const Display = () => (

@@ -51,6 +51,8 @@ src/utils.ts            cx, vars, space, px, RTL helpers, seededRandom
 src/position.ts         place(): floating placement, shared by all overlays
 src/layer.ts            useLayer(): top layer, outside clicks, Esc; withTrigger()
 src/accent.ts           any hex → AA-checked accent tokens
+src/toast-store.ts      toast(): one list for the whole page, shown by ToastProvider
+src/toast-host.ts       where toasts render: <body>, or the open modal dialog
 src/theme-state.ts      saved theme: format, painting, and the inline script as a string
 src/theme-script.ts     fourth entry point: themeScript(), no React
 docs/src/pages/         one page per component group

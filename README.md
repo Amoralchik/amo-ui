@@ -241,7 +241,7 @@ Create `labels` and `renderLink` outside your component, or every render updates
 | **Conversation** | `Message` `Bubble` `MessageText` (safe markdown subset) `MessageScroller` `Suggestions` `Trace` `Attachment` `Composer` `Questionnaire` |
 | **Dates** | `Calendar` `DatePicker` `RangePicker` `InputOTP` and date helpers (`toISODate`, `formatRange`, …) |
 | **Charts** | `LineChart` `BarChart` `Histogram` `BarList` `Sparkline` `DonutChart` `SegmentedBar` `Heatmap` `ChartLegend` (plain SVG/HTML, no chart library) |
-| **Feedback** | `Alert` `Progress` `Spinner` `SpinnerText` `Tooltip` `Truncate` `Dialog` `ToastProvider` + `useToast()` |
+| **Feedback** | `Alert` `Progress` `Spinner` `SpinnerText` `Tooltip` `Truncate` `Dialog` `ToastProvider` + `toast()` `useToast()` |
 | **Data & ornament** | `Table` `ArcGauge` `Marquee` `Topo` `CircleIcon` `CornerMeta` `IndexList` `IndexRow` |
 
 Every link can render through your router: see [Languages and links](#languages-and-links).
