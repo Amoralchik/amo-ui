@@ -69,6 +69,10 @@ export const ru: AmoLabels = {
     placeholder: "Выберите период", panel: "Выбор периода", presets: "Готовые периоды",
     today: "Сегодня", last7Days: "Последние 7 дней", last30Days: "Последние 30 дней", last90Days: "Последние 90 дней",
     pickRange: "Выберите дату начала и конца", pickEnd: (from) => `С ${from}: выберите дату конца`,
+    allTime: "Всё время", custom: "Другой период",
+    lastDays: (days) => `${plural(days, "Последний", "Последние", "Последние")} ${days} ${plural(days, "день", "дня", "дней")}`,
+    daysField: "Последние дни", daysLimit: (max) => `От 1 до ${max}`, apply: "Применить",
+    upTo: (days) => `Не больше ${days} ${plural(days, "дня", "дней", "дней")}`,
   },
   resizable: { handle: "Изменить размер" },
   selectMenu: { placeholder: "Выберите…", empty: "Нет вариантов" },
@@ -78,5 +82,6 @@ export const ru: AmoLabels = {
   stat: { loading: "Загрузка", up: "Рост", down: "Спад" },
   table: { empty: "Нет данных", row: "Строка" },
   toast: { region: "Уведомления", dismiss: "Закрыть уведомление" },
+  toggleGroup: { limit: (max) => `Не больше ${max}. Выключите что-то, чтобы выбрать другое.` },
   trace: { pending: "ожидает", running: "выполняется", done: "готово", failed: "ошибка" },
 };

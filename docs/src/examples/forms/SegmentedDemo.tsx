@@ -28,6 +28,12 @@ export default function SegmentedDemo() {
           { value: "mesh", label: "Mesh", disabled: true },
         ]}
       />
+      <Segmented
+        aria-label="Channel"
+        variant="pills"
+        defaultValue="all"
+        options={["All", "General", "Memes", "Art", "Music", "Voice", "Support"].map((label) => ({ value: label.toLowerCase(), label }))}
+      />
     </>
   );
 }

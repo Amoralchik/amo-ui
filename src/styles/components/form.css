@@ -311,4 +311,18 @@
 .amo-segmented input:checked + span { background: var(--amo-ink); color: var(--amo-paper); font-weight: 700; }
 .amo-segmented input:focus-visible + span { outline: var(--amo-border-rule) solid var(--amo-focus); outline-offset: 2px; position: relative; z-index: 1; }
 .amo-segmented input:disabled + span { color: var(--amo-ink-3); }
+/* Pills: separate boxes that wrap. --amo-pill-fill is 1 for an accent fill, 0 for a thick ink border. */
+.amo-segmented--pills { flex-wrap: wrap; gap: 6px; border: 0; background: none; }
+.amo-segmented--pills > label + label { border-inline-start: 0; }
+.amo-segmented--pills span {
+  min-height: max(var(--amo-control-h-xs), var(--amo-control-min));
+  border: var(--amo-border-hair) solid var(--amo-control-border-color, var(--amo-line-strong));
+  background: var(--amo-surface, var(--amo-paper));
+}
+.amo-segmented--pills input:checked + span {
+  border-color: var(--amo-ink);
+  background: color-mix(in srgb, var(--amo-accent) calc(var(--amo-pill-fill, 1) * 100%), var(--amo-surface, var(--amo-paper)));
+  color: color-mix(in srgb, var(--amo-on-accent) calc(var(--amo-pill-fill, 1) * 100%), var(--amo-ink));
+  box-shadow: inset 0 0 0 calc((1 - var(--amo-pill-fill, 1)) * 1px) var(--amo-ink);
+}
 .amo-segmented--lg span { padding: calc(var(--amo-control-h-sm) / 4 + 2px) calc(var(--amo-control-px-sm) + 2px); font-size: var(--amo-fs-label); }

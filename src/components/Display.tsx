@@ -458,31 +458,46 @@ interface ToggleGroupBase<T extends string> extends Omit<ComponentPropsWithRef<"
   /** Accessible name of the group. */
   label: string;
   size?: "sm" | "md";
+  /** "pills": separate boxes that wrap onto more lines, for filters with many options. Default "joined". */
+  variant?: "joined" | "pills";
 }
 export interface ToggleGroupSingleProps<T extends string = string> extends ToggleGroupBase<T> {
   type: "single";
+  /** Pressing the active button keeps it on. */
+  required?: false;
   value?: T | null;
   defaultValue?: T | null;
   onValueChange?: (value: T | null) => void;
 }
+/** Like single, but once a button is on, one always is. */
+export interface ToggleGroupRequiredProps<T extends string = string> extends ToggleGroupBase<T> {
+  type: "single";
+  required: true;
+  value?: T | null;
+  defaultValue?: T | null;
+  onValueChange?: (value: T) => void;
+}
 export interface ToggleGroupMultipleProps<T extends string = string> extends ToggleGroupBase<T> {
   type: "multiple";
+  /** The most that can be on. At the limit the others are disabled, and a line under the buttons says why. */
+  max?: number;
   value?: readonly T[];
   defaultValue?: readonly T[];
   onValueChange?: (value: T[]) => void;
 }
-export type ToggleGroupProps<T extends string = string> = ToggleGroupSingleProps<T> | ToggleGroupMultipleProps<T>;
+export type ToggleGroupProps<T extends string = string> = ToggleGroupSingleProps<T> | ToggleGroupRequiredProps<T> | ToggleGroupMultipleProps<T>;
 
 /**
- * Joined toggle buttons. single: one or none on (pressing the active one turns it off);
+ * Toggle buttons, joined or as pills. single: one or none on (pressing the active one turns it off, unless `required`);
  * multiple: any combination. One tab stop; arrow keys move between buttons.
  * For a required one-of-N choice with form semantics, use Segmented.
  */
 export function ToggleGroup<T extends string = string>(props: ToggleGroupProps<T>) {
   const {
-    items, label, size = "md", className, onKeyDown,
-    type: _type, value: _value, defaultValue: _default, onValueChange: _change, ...rest
-  } = props;
+    items, label, size = "md", variant = "joined", className, onKeyDown,
+    type: _type, value: _value, defaultValue: _default, onValueChange: _change, required: _required, max: _max, ...rest
+  } = props as ToggleGroupProps<T> & { required?: boolean; max?: number };
+  const { toggleGroup: t } = useWords().labels;
 
   const initial: T[] = props.type === "single"
     ? (props.defaultValue != null ? [props.defaultValue] : [])
@@ -494,9 +509,20 @@ export function ToggleGroup<T extends string = string>(props: ToggleGroupProps<T
     : (controlled ? props.value! : inner);
   const [focus, setFocus] = useState(() => Math.max(0, items.findIndex((it) => current.includes(it.value))));
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
+  const max = props.type === "multiple" ? props.max : undefined;
+  const full = max !== undefined && current.length >= max;
+  const isOff = (it: ToggleGroupItem<T>) => !!it.disabled || (full && !current.includes(it.value));
+  // The tab stop can't be a disabled button.
+  const stop = items[focus] && !isOff(items[focus]) ? focus : items.findIndex((it) => !isOff(it));
 
   const press = (v: T) => {
     if (props.type === "single") {
+      if (props.required) {
+        if (current.includes(v)) return;
+        if (!controlled) setInner([v]);
+        props.onValueChange?.(v);
+        return;
+      }
       const next = current.includes(v) ? null : v;
       if (!controlled) setInner(next === null ? [] : [next]);
       props.onValueChange?.(next);
@@ -515,27 +541,27 @@ export function ToggleGroup<T extends string = string>(props: ToggleGroupProps<T
     e.preventDefault();
     const n = items.length;
     const from = refs.current.indexOf(document.activeElement as HTMLButtonElement);
-    let i = e.key === "Home" ? -1 : e.key === "End" ? n : from >= 0 ? from : focus;
+    let i = e.key === "Home" ? -1 : e.key === "End" ? n : from >= 0 ? from : stop;
     const dir = e.key === "End" ? -1 : step || 1;
     for (let k = 0; k < n; k++) {
       i = (i + dir + n) % n;
-      if (!items[i]!.disabled) break;
+      if (!isOff(items[i]!)) break;
     }
     setFocus(i);
     refs.current[i]?.focus();
   };
 
   return (
-    <div role="group" aria-label={label} className={cx("amo-toggle-group", className)} onKeyDown={move} {...rest}>
+    <div role="group" aria-label={label} className={cx("amo-toggle-group", variant === "pills" && "amo-toggle-group--pills", className)} onKeyDown={move} {...rest}>
       {items.map((it, i) => (
         <button
           key={it.value}
           ref={(el) => { refs.current[i] = el; }}
           type="button"
-          tabIndex={i === focus ? 0 : -1}
+          tabIndex={i === stop ? 0 : -1}
           aria-pressed={current.includes(it.value)}
           aria-label={it["aria-label"]}
-          disabled={it.disabled}
+          disabled={isOff(it)}
           className={cx("amo-toggle", size === "sm" && "amo-toggle--sm")}
           onFocus={() => setFocus(i)}
           onClick={() => press(it.value)}
@@ -543,6 +569,7 @@ export function ToggleGroup<T extends string = string>(props: ToggleGroupProps<T
           {it.label}
         </button>
       ))}
+      {max !== undefined && <p role="status" className="amo-toggle-group__note">{full && t.limit(max)}</p>}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import {
 } from "react";
 import { DEFAULT_LOCALE } from "../format";
 import type { AmoLabels } from "../labels";
+import { todayIn } from "../time-zone";
 import { cx, inlineKey } from "../utils";
 import { useFieldProps } from "./Form";
 import { Popover, type Align, type Side } from "./Overlay";
@@ -24,6 +25,7 @@ export const addMonths = (d: Date, n: number) => {
   return new Date(first.getFullYear(), first.getMonth(), Math.min(d.getDate(), daysIn(first.getFullYear(), first.getMonth())));
 };
 const startOfMonth = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
+const daysBetween = (a: Date, b: Date) => Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5);
 const monthIndex = (d: Date) => d.getFullYear() * 12 + d.getMonth();
 
 /** "2026-12-12" for forms and URLs. */
@@ -85,6 +87,8 @@ export interface CalendarRangeProps extends CalendarBase {
   value?: { from: Date; to?: Date } | null;
   defaultValue?: { from: Date; to?: Date } | null;
   onChange?: (range: { from: Date; to?: Date }) => void;
+  /** The longest range, in days. After the first pick, days further away can't be picked. */
+  maxSpan?: number;
 }
 export type CalendarProps = CalendarSingleProps | CalendarRangeProps;
 
@@ -95,8 +99,8 @@ export type CalendarProps = CalendarSingleProps | CalendarRangeProps;
 export function Calendar(props: CalendarProps) {
   const {
     month: monthProp, defaultMonth, onMonthChange, min, max, isDisabled, weekStartsOn = 1, locale: localeProp,
-    numberOfMonths = 1, today: todayProp, className, mode: _mode, value: _value, defaultValue: _dv, onChange: _oc, ...rest
-  } = props;
+    numberOfMonths = 1, today: todayProp, className, mode: _mode, value: _value, defaultValue: _dv, onChange: _oc, maxSpan, ...rest
+  } = props as CalendarProps & { maxSpan?: number };
   const words = useWords();
   const t = words.labels.calendar;
   const locale = localeProp ?? words.locale;
@@ -132,7 +136,8 @@ export function Calendar(props: CalendarProps) {
     gridRef.current?.querySelector<HTMLElement>(`[data-day="${key(roving)}"]`)?.focus();
   });
 
-  const disabled = (d: Date) => (min && key(d) < key(min)) || (max && key(d) > key(max)) || !!isDisabled?.(d);
+  const disabled = (d: Date) => (min && key(d) < key(min)) || (max && key(d) > key(max)) || !!isDisabled?.(d)
+    || (!!range && !range.to && maxSpan !== undefined && Math.abs(daysBetween(range.from, d)) >= maxSpan);
 
   const pick = (d: Date) => {
     if (disabled(d)) return;
@@ -270,7 +275,7 @@ export function Calendar(props: CalendarProps) {
                               className={cx("amo-calendar__day", (isRange ? isStart || isEnd : selected) && "is-selected", sameDay(d, today) && "is-today", off && isDisabled?.(d) && "is-blocked")}
                               onClick={() => pick(d)}
                               onFocus={() => { if (!sameDay(d, focused)) setFocused(d); }}
-                              onPointerEnter={isRange && range && !range.to ? () => setHover(d) : undefined}
+                              onPointerEnter={isRange && range && !range.to ? () => setHover(off ? null : d) : undefined}
                             >
                               {d.getDate()}
                             </button>
@@ -387,7 +392,12 @@ export interface RangePreset {
 export interface RangeValue extends DateRange {
   /** The preset it came from, if any. */
   preset?: string;
+  /** Set when it came from the "last N days" field: 45. Keep it to bring the range up to date later. */
+  days?: number;
 }
+/** Everything there is: no bounds. A picker only gives this with `allTime`. */
+export interface AllTime { from: null; to: null; preset: "all"; days?: undefined }
+export const ALL_TIME: AllTime = { from: null, to: null, preset: "all" };
 /** Today, last 7, 30 and 90 days (each including today). */
 export const DEFAULT_RANGE_PRESETS: readonly RangePreset[] = [
   { id: "today", label: "Today", range: (t) => ({ from: t, to: t }) },
@@ -399,23 +409,46 @@ export const DEFAULT_RANGE_PRESETS: readonly RangePreset[] = [
 const presetText = (p: RangePreset, t: AmoLabels["rangePicker"]) =>
   [t.today, t.last7Days, t.last30Days, t.last90Days][DEFAULT_RANGE_PRESETS.indexOf(p)] ?? p.label;
 
-export interface RangePickerProps extends Omit<ComponentPropsWithRef<"button">, "value" | "defaultValue" | "onChange"> {
-  value?: RangeValue;
-  defaultValue?: RangeValue;
-  onChange?: (value: RangeValue) => void;
+interface RangePickerBase extends Omit<ComponentPropsWithRef<"button">, "value" | "defaultValue" | "onChange"> {
   presets?: readonly RangePreset[];
+  /**
+   * "field": a button that opens a panel with the presets and the calendar. "inline": the presets as pills, and one
+   * more for a custom range. `ref` is then that last pill, and other props go to the group around them: give it an
+   * `aria-label`. Default "field".
+   */
+  variant?: "field" | "inline";
+  /** Adds a field for "last N days" under the calendar. The number is its upper limit. */
+  lastDays?: number;
+  /** The longest custom range, in days. Presets are yours to choose and are not limited. */
+  maxSpan?: number;
+  /** The zone "today" is taken from: "UTC", "Europe/Kyiv". Default: the user's. `rangeBounds()` turns a range into moments in a zone. */
+  timeZone?: string;
   min?: Date;
   max?: Date;
   weekStartsOn?: 0 | 1 | 6;
   locale?: string;
+  /** Override "today" (tests, server time). Wins over `timeZone`. */
   today?: Date;
   /** Shown when nothing is chosen. */
   placeholder?: string;
-  /** Submits from/to as YYYY-MM-DD under `${name}_from` and `${name}_to`. */
+  /** Submits from/to as YYYY-MM-DD under `${name}_from` and `${name}_to`. For all time both are empty. */
   name?: string;
   size?: "sm" | "md";
   side?: Side;
   align?: Align;
+}
+export interface RangePickerProps extends RangePickerBase {
+  allTime?: false;
+  value?: RangeValue;
+  defaultValue?: RangeValue;
+  onChange?: (value: RangeValue) => void;
+}
+export interface RangePickerAllTimeProps extends RangePickerBase {
+  /** Adds "All time" after the presets. Its value is `ALL_TIME`, with `from` and `to` null. */
+  allTime: true;
+  value?: RangeValue | AllTime;
+  defaultValue?: RangeValue | AllTime;
+  onChange?: (value: RangeValue | AllTime) => void;
 }
 
 /** Trigger ref that also feeds the caller's ref; after a pick, focus goes back to the field. */
@@ -443,47 +476,144 @@ function useNarrow() {
 }
 
 /**
- * The dashboard's date filter: presets as rows (a preset applies at once), a custom range
- * on a two-month calendar behind them. The field reads "Last 7 days" or "Dec 1 – 14".
+ * The dashboard's date filter: presets (a preset applies at once) and a custom range on a calendar.
+ * As a field it reads "Last 7 days" or "Dec 1 – 14" and opens a panel. Inline, the presets are pills
+ * on the page, and only a custom range opens one.
  */
-export function RangePicker(props: RangePickerProps) {
+export function RangePicker(props: RangePickerProps | RangePickerAllTimeProps) {
   const {
-    value: valueProp, defaultValue, onChange, presets = DEFAULT_RANGE_PRESETS, min, max, weekStartsOn, locale: localeProp,
-    today: todayProp, placeholder, name, size = "md", side, align, className, disabled, ref: outerRef, ...rest
+    value: valueProp, defaultValue, onChange: change, presets = DEFAULT_RANGE_PRESETS, min, max, weekStartsOn, locale: localeProp,
+    today: todayProp, timeZone, placeholder, name, size = "md", variant = "field", allTime, lastDays, maxSpan, side, align,
+    className, disabled, ref: outerRef, ...rest
   } = useFieldProps(props);
+  type Value = RangeValue | AllTime;
+  const onChange = change as ((value: Value) => void) | undefined;
   const trigger = useTriggerFocus(outerRef);
-  const today = useMemo(() => startOfDay(todayProp ?? new Date()), [todayProp]);
+  // Read on every render and click: a dashboard may stay open past midnight.
+  const dayNow = () => startOfDay(todayProp ?? todayIn(timeZone));
+  const today = dayNow();
   const words = useWords();
   const t = words.labels.rangePicker;
   const locale = localeProp ?? words.locale;
-  const [inner, setInner] = useState<RangeValue | undefined>(defaultValue);
+  const [inner, setInner] = useState<Value | undefined>(defaultValue);
   const value = valueProp ?? inner;
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<{ from: Date; to?: Date } | null>(null);
   const narrow = useNarrow();
   useEffect(() => { if (open) setDraft(null); }, [open]);
 
-  const commit = (v: RangeValue) => {
+  const commit = (v: Value, refocus = true) => {
     if (valueProp === undefined) setInner(v);
     onChange?.(v);
     setOpen(false);
-    trigger.refocus();
+    if (refocus) trigger.refocus();
   };
-  const preset = value?.preset ? presets.find((p) => p.id === value.preset) : undefined;
-  const presetLabel = preset && presetText(preset, t);
-  const text = value ? presetLabel ?? formatRange(value, locale, today) : null;
-  const shownRange = draft ?? (value ? { from: value.from, to: value.to } : null);
+  const commitDays = (days: number) => {
+    const day = dayNow();
+    const to = max && key(max) < key(day) ? startOfDay(max) : day;
+    const range = { from: addDays(to, 1 - days), to };
+    const same = presets.find((p) => { const r = p.range(day); return sameDay(r.from, range.from) && sameDay(r.to, range.to); });
+    commit(same ? { ...range, preset: same.id } : { ...range, days });
+  };
+  const choices = [
+    ...presets.map((p) => ({ id: p.id, text: presetText(p, t), value: (): Value => ({ ...p.range(dayNow()), preset: p.id }) })),
+    ...(allTime ? [{ id: ALL_TIME.preset, text: t.allTime, value: (): Value => ALL_TIME }] : []),
+  ];
+  const chosen = value?.preset !== undefined ? choices.findIndex((c) => c.id === value.preset) : -1;
+  const dates = value && value.from ? formatRange(value, locale, today) : null;
+  const named = chosen >= 0 ? choices[chosen]!.text : value?.days !== undefined ? t.lastDays(value.days) : undefined;
+  const shownRange = draft ?? (value && value.from ? { from: value.from, to: value.to } : null);
+  const dayLimit = lastDays === undefined ? 0 : Math.max(1, Math.min(
+    lastDays, maxSpan ?? Infinity, min ? daysBetween(min, max && key(max) < key(today) ? max : today) + 1 : Infinity,
+  ));
 
+  const hint = draft && !draft.to ? t.pickEnd(formatDate(draft.from, locale, today)) : t.pickRange;
+  const custom = (
+    <div className="amo-rangepicker__custom">
+      <Calendar
+        mode="range"
+        numberOfMonths={narrow ? 1 : 2}
+        value={shownRange}
+        defaultMonth={addMonths(value?.to ?? today, narrow ? 0 : -1)}
+        onChange={(r) => {
+          if (r.to) commit({ from: r.from, to: r.to });
+          else setDraft(r);
+        }}
+        min={min}
+        max={max}
+        maxSpan={maxSpan}
+        weekStartsOn={weekStartsOn}
+        locale={locale}
+        today={today}
+      />
+      <p className="amo-rangepicker__hint" aria-live="polite">{maxSpan === undefined ? hint : `${hint}. ${t.upTo(maxSpan)}`}</p>
+      {dayLimit > 0 && <LastDays limit={dayLimit} value={value?.days} onApply={commitDays} />}
+    </div>
+  );
+  const panel = { open, onOpenChange: setOpen, side, align, label: t.panel, flush: true, className: "amo-rangepicker__panel" };
+  // Both empty: all time. Not there at all: nothing chosen.
+  const fields = name && value && (
+    <>
+      <input type="hidden" name={`${name}_from`} value={value.from ? toISODate(value.from) : ""} />
+      <input type="hidden" name={`${name}_to`} value={value.to ? toISODate(value.to) : ""} />
+    </>
+  );
+
+  const [stop, setStop] = useState<number | null>(null);
+  if (variant === "inline") {
+    const isCustom = value !== undefined && chosen < 0;
+    const tabStop = stop ?? (isCustom ? choices.length : Math.max(0, chosen));
+    const pill = (i: number, on: boolean) => ({
+      type: "button" as const, disabled, tabIndex: i === tabStop ? 0 : -1, "aria-pressed": on, onFocus: () => setStop(i),
+      className: cx("amo-toggle", size === "sm" && "amo-toggle--sm"),
+    });
+    const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+      (rest.onKeyDown as ((e: KeyboardEvent) => void) | undefined)?.(e);
+      if (e.defaultPrevented) return;
+      const pills = [...e.currentTarget.querySelectorAll<HTMLButtonElement>(":scope > button")];
+      const at = pills.indexOf(e.target as HTMLButtonElement);
+      if (at < 0) return; // from the calendar
+      const moves: Record<string, number> = { ArrowRight: at + 1, ArrowDown: at + 1, ArrowLeft: at - 1, ArrowUp: at - 1, Home: 0, End: pills.length - 1 };
+      const next = moves[inlineKey(e)];
+      if (next === undefined) return;
+      e.preventDefault();
+      pills.at(next % pills.length)?.focus();
+    };
+    const { "aria-invalid": _invalid, required: _required, ...group } = rest as typeof rest & { required?: boolean };
+    const customText = isCustom ? named ?? dates : null;
+    return (
+      <>
+        <div
+          role="group"
+          className={cx("amo-toggle-group amo-toggle-group--pills amo-rangepills", className)}
+          {...(group as ComponentPropsWithRef<"div">)}
+          onKeyDown={onKeyDown}
+        >
+          {choices.map((c, i) => (
+            <button key={c.id} {...pill(i, i === chosen)} onClick={() => commit(c.value(), false)}>{c.text}</button>
+          ))}
+          <Popover
+            {...panel}
+            trigger={
+              <button ref={trigger.ref} aria-label={customText ? `${t.custom}: ${customText}` : undefined} {...pill(choices.length, isCustom)}>
+                <span className="amo-datepicker__glyph" aria-hidden="true" />
+                {customText ?? t.custom}
+              </button>
+            }
+          >
+            {custom}
+          </Popover>
+        </div>
+        {fields}
+      </>
+    );
+  }
+
+  const text = named ?? dates;
   return (
     <>
       <Popover
-        open={open}
-        onOpenChange={setOpen}
-        side={side}
-        align={align}
-        label={t.panel}
-        flush
-        className="amo-rangepicker__panel"
+        {...panel}
         trigger={
           <button
             ref={trigger.ref}
@@ -494,53 +624,59 @@ export function RangePicker(props: RangePickerProps) {
           >
             <span className="amo-datepicker__glyph" aria-hidden="true" />
             <span className={cx("amo-select-trigger__value", !text && "amo-select-trigger__placeholder")}>{text ?? placeholder ?? t.placeholder}</span>
-            {value && presetLabel && <span className="amo-rangepicker__dates">{formatRange(value, locale, today)}</span>}
+            {named !== undefined && dates && <span className="amo-rangepicker__dates">{dates}</span>}
           </button>
         }
       >
         <div className="amo-rangepicker">
           <ul role="list" className="amo-rangepicker__presets" aria-label={t.presets}>
-            {presets.map((p) => {
-              const on = value?.preset === p.id;
-              return (
-                <li key={p.id}>
-                  <button type="button" aria-pressed={on} onClick={() => commit({ ...p.range(today), preset: p.id })}>
-                    <span className="amo-rangepicker__check" aria-hidden="true">{on ? "✓" : ""}</span>
-                    {presetText(p, t)}
-                  </button>
-                </li>
-              );
-            })}
+            {choices.map((c, i) => (
+              <li key={c.id}>
+                <button type="button" aria-pressed={i === chosen} onClick={() => commit(c.value())}>
+                  <span className="amo-rangepicker__check" aria-hidden="true">{i === chosen ? "✓" : ""}</span>
+                  {c.text}
+                </button>
+              </li>
+            ))}
           </ul>
-          <div className="amo-rangepicker__custom">
-            <Calendar
-              mode="range"
-              numberOfMonths={narrow ? 1 : 2}
-              value={shownRange}
-              defaultMonth={addMonths(value?.to ?? today, narrow ? 0 : -1)}
-              onChange={(r) => {
-                if (r.to) commit({ from: r.from, to: r.to });
-                else setDraft(r);
-              }}
-              min={min}
-              max={max}
-              weekStartsOn={weekStartsOn}
-              locale={locale}
-              today={today}
-            />
-            <p className="amo-rangepicker__hint" aria-live="polite">
-              {draft && !draft.to ? t.pickEnd(formatDate(draft.from, locale, today)) : t.pickRange}
-            </p>
-          </div>
+          {custom}
         </div>
       </Popover>
-      {name && value && (
-        <>
-          <input type="hidden" name={`${name}_from`} value={toISODate(value.from)} />
-          <input type="hidden" name={`${name}_to`} value={toISODate(value.to)} />
-        </>
-      )}
+      {fields}
     </>
+  );
+}
+
+/** "Last N days" under the calendar. Not a <form>: the picker may stand in one. */
+function LastDays({ limit, value, onApply }: { limit: number; value: number | undefined; onApply: (days: number) => void }) {
+  const { rangePicker: t } = useWords().labels;
+  const [text, setText] = useState(value === undefined ? "" : String(value));
+  const [wrong, setWrong] = useState(false);
+  const id = useId();
+  const apply = () => {
+    const days = Number(text);
+    if (days >= 1 && days <= limit) onApply(days);
+    else setWrong(true);
+  };
+  return (
+    <div className="amo-rangepicker__days">
+      <label htmlFor={id} className="amo-field__label">{t.daysField}</label>
+      {/* Not type="number": an invalid one would silently block the form around the picker. */}
+      <input
+        id={id}
+        className="amo-input amo-input--sm"
+        inputMode="numeric"
+        autoComplete="off"
+        value={text}
+        aria-invalid={wrong || undefined}
+        aria-describedby={`${id}-limit`}
+        onChange={(e) => { setText(e.target.value.replace(/\D/g, "").slice(0, 5)); setWrong(false); }}
+        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); apply(); } }}
+      />
+      <button type="button" className="amo-btn amo-btn--sm" onClick={apply}>{t.apply}</button>
+      {/* Starts with a number, so its direction comes from the words. */}
+      <span id={`${id}-limit`} dir="auto" className={cx("amo-rangepicker__limit", wrong && "is-wrong")} role={wrong ? "alert" : undefined}>{t.daysLimit(limit)}</span>
+    </div>
   );
 }
 

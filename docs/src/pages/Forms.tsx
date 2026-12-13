@@ -48,8 +48,14 @@ export function Forms() {
       </DocBlock>
 
       <DocBlock id="segmented" num="F / Segmented" title="Segmented"
-        intro="A one-of-N picker built from native radios, so arrow keys move the selection. It's typed by its values. The theme and accent switches above use it.">
+        intro="A one-of-N picker built from native radios, so arrow keys move the selection. It's typed by its values. The theme and accent switches above use it. With five or more options, use pills: they wrap onto more lines on phones.">
         <Demo name="forms/SegmentedDemo" />
+        <ApiTable rows={[
+          { prop: "options", type: "{ value, label, disabled? }[]", note: "" },
+          { prop: "value / defaultValue / onChange", type: "V", note: "Controlled or uncontrolled." },
+          { prop: "variant", type: '"joined" | "pills"', note: "pills: separate boxes that wrap. The selected one is filled with the accent, or outlined in a skin that sets --amo-pill-fill to 0." },
+          { prop: "size / name", type: '"md" | "lg" / string', note: "name submits the value with a form." },
+        ]} />
       </DocBlock>
 
       <DocBlock id="example" num="G / Example" title="Deploy a node"

@@ -30,5 +30,6 @@
     --amo-control-border-color: initial;
     --amo-hover-lift: var(--amo-shadow-offset);
     --amo-hover-invert: 0;
+    --amo-pill-fill: initial;
   }
 }

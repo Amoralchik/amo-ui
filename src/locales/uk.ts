@@ -69,6 +69,10 @@ export const uk: AmoLabels = {
     placeholder: "Виберіть період", panel: "Вибір періоду", presets: "Готові періоди",
     today: "Сьогодні", last7Days: "Останні 7 днів", last30Days: "Останні 30 днів", last90Days: "Останні 90 днів",
     pickRange: "Виберіть дату початку та кінця", pickEnd: (from) => `Від ${from}: виберіть дату кінця`,
+    allTime: "Увесь час", custom: "Інший період",
+    lastDays: (days) => `${plural(days, "Останній", "Останні", "Останні")} ${days} ${plural(days, "день", "дні", "днів")}`,
+    daysField: "Останні дні", daysLimit: (max) => `Від 1 до ${max}`, apply: "Застосувати",
+    upTo: (days) => `Не більше ${days} ${plural(days, "дня", "днів", "днів")}`,
   },
   resizable: { handle: "Змінити розмір" },
   selectMenu: { placeholder: "Виберіть…", empty: "Немає варіантів" },
@@ -78,5 +82,6 @@ export const uk: AmoLabels = {
   stat: { loading: "Завантаження", up: "Зростання", down: "Спад" },
   table: { empty: "Немає даних", row: "Рядок" },
   toast: { region: "Сповіщення", dismiss: "Закрити сповіщення" },
+  toggleGroup: { limit: (max) => `Не більше ${max}. Вимкніть щось, щоб вибрати інше.` },
   trace: { pending: "очікує", running: "виконується", done: "готово", failed: "помилка" },
 };
