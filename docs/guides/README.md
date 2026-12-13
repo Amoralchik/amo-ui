@@ -1,6 +1,6 @@
 # Setup guides
 
-Each guide starts from an empty project and ends with a working page. Install AMO/UI first, as the [README](../../README.md#install--use) says. Release 0.1.0 is too old for these guides: it has no `core.css` or `tailwind.css` yet.
+Each guide starts from an empty project and ends with a working page. Install AMO/UI first, as the [README](../../README.md#install--use) says. The guides need version 0.3.0 or newer.
 
 | Your app | Guide |
 |---|---|
