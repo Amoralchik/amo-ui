@@ -253,7 +253,8 @@
   outline: none;
 }
 .amo-palette__input::placeholder { color: var(--amo-ink-3); text-transform: uppercase; font-size: 13px; letter-spacing: var(--amo-tracking-label); }
-.amo-palette__list { flex: 1; margin: 0; padding: 6px; overflow-y: auto; list-style: none; }
+.amo-palette__list { flex: 1; margin: 0; padding: 6px; overflow-y: auto; }
+.amo-palette__sep { height: 1px; margin: 6px 10px; background: var(--amo-line); }
 .amo-palette__group {
   padding: 12px 10px 6px;
   font-family: var(--amo-font-mono);
@@ -275,8 +276,10 @@
 .amo-palette__item[aria-disabled="true"] { color: var(--amo-ink-3); cursor: not-allowed; }
 .amo-palette__icon { display: grid; place-items: center; width: 24px; flex: none; font-family: var(--amo-font-mono); color: var(--amo-ink-2); }
 .amo-palette__label { flex: 1; min-width: 0; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.amo-palette__label mark { background: none; color: inherit; text-decoration: underline; text-decoration-color: var(--amo-accent); text-decoration-thickness: 3px; text-underline-offset: 3px; }
-.amo-palette__hint { font-family: var(--amo-font-mono); font-size: var(--amo-fs-micro); letter-spacing: 0.06em; text-transform: uppercase; color: var(--amo-ink-3); }
+.amo-palette__item mark { background: none; color: inherit; text-decoration: underline; text-decoration-color: var(--amo-accent); text-decoration-thickness: 3px; text-underline-offset: 3px; }
+.amo-palette__custom { flex: 1; min-width: 0; font-weight: 500; }
+.amo-palette__check { flex: none; width: 16px; font-family: var(--amo-font-mono); font-weight: 700; text-align: center; }
+.amo-palette__hint { flex: none; font-family: var(--amo-font-mono); font-size: var(--amo-fs-micro); letter-spacing: 0.06em; text-transform: uppercase; color: var(--amo-ink-3); }
 .amo-palette__keys { display: inline-flex; gap: 4px; }
 .amo-palette__empty {
   padding: 32px 16px;
@@ -287,6 +290,20 @@
   text-align: center;
   color: var(--amo-ink-3);
 }
+/* Below the list, so results that arrive don't move the ones that are there. */
+.amo-palette__busy {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 21px;
+  border-top: var(--amo-border-hair) solid var(--amo-line);
+  font-family: var(--amo-font-mono);
+  font-size: var(--amo-fs-micro);
+  letter-spacing: var(--amo-tracking-label);
+  text-transform: uppercase;
+  color: var(--amo-ink-2);
+}
+.amo-palette__busy:empty { display: contents; } /* still there for screen readers, which need it before the text */
 .amo-palette__foot {
   display: flex;
   flex-wrap: wrap;

@@ -92,30 +92,30 @@ export function App() {
   }, [paletteOpen, page]);
   const commands = useMemo<Command[]>(() => [
     ...PAGES.map((p) => ({
-      id: `page-${p.slug}`, group: "Pages", label: p.title, icon: p.num, hint: p === current ? "Current" : "Page",
+      id: `page-${p.slug}`, group: "Pages", label: p.title, icon: p.num, hint: "Page", checked: p === current || undefined,
       onSelect: () => { location.hash = `#/${p.slug}`; },
     })),
     ...sections.map((s) => ({
       id: `sec-${s.id}`, group: `On this page / ${current.title}`, label: s.title, icon: "#", hint: s.num,
       keywords: [s.num], onSelect: () => { location.hash = `#/${current.slug}/${s.id}`; },
     })),
-    ...(["light", "dark", "auto"] as const).map((theme) => ({
-      id: `theme-${theme}`, group: "Theme", label: `Theme: ${theme}`, icon: "◐", keywords: ["mode", "scheme"],
-      onSelect: () => setTheme(theme),
+    ...(["light", "dark", "auto"] as const).map((mode) => ({
+      id: `theme-${mode}`, group: "Theme", label: `Theme: ${mode}`, icon: "◐", checked: mode === theme, keywords: ["mode", "scheme"],
+      onSelect: () => setTheme(mode),
     })),
-    ...ACCENTS.map((accent) => ({
-      id: `accent-${accent}`, group: "Theme", label: `Accent: ${accent}`, icon: <i className="d-swatch-dot" data-accent={accent} />,
-      keywords: ["color"], onSelect: () => setAccent(accent),
+    ...ACCENTS.map((name) => ({
+      id: `accent-${name}`, group: "Theme", label: `Accent: ${name}`, icon: <i className="d-swatch-dot" data-accent={name} />,
+      checked: name === accent, keywords: ["color"], onSelect: () => setAccent(name),
     })),
     ...(["ltr", "rtl"] as const).map((dir) => ({
-      id: `dir-${dir}`, group: "Theme", label: `Direction: ${dir === "ltr" ? "left to right" : "right to left"}`, icon: "⇄", keywords: ["rtl", "ltr", "arabic", "hebrew"],
+      id: `dir-${dir}`, group: "Theme", label: `Direction: ${dir === "ltr" ? "left to right" : "right to left"}`, icon: "⇄", checked: dir === prefs.dir, keywords: ["rtl", "ltr", "arabic", "hebrew"],
       onSelect: () => setPrefs((p) => ({ ...p, dir })),
     })),
     ...(["comfortable", "compact"] as const).map((density) => ({
-      id: `density-${density}`, group: "Theme", label: `Density: ${density}`, icon: "≡", keywords: ["size", "dense", "dashboard"],
+      id: `density-${density}`, group: "Theme", label: `Density: ${density}`, icon: "≡", checked: density === prefs.density, keywords: ["size", "dense", "dashboard"],
       onSelect: () => setPrefs((p) => ({ ...p, density })),
     })),
-  ], [current, sections, setTheme, setAccent]);
+  ], [current, sections, theme, setTheme, accent, setAccent, prefs]);
 
   return (
     <ToastProvider>

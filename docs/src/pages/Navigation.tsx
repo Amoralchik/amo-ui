@@ -51,11 +51,20 @@ enhance(); // returns a cleanup function`} />
       </DocBlock>
 
       <DocBlock id="palette" num="E / Command palette" title="Command palette"
-        intro={<>A native modal <code>&lt;dialog&gt;</code>, which gives a focus trap, Esc to close and focus return for free. <code>useCommandPalette()</code> binds Ctrl+K / ⌘K. Matches are ranked: label start, then word start, then anywhere, then keywords. Press Ctrl+K anywhere in these docs to use the site palette.</>}>
+        intro={<>A native modal <code>&lt;dialog&gt;</code>, which gives a focus trap, Esc to close and focus return for free. <code>useCommandPalette()</code> binds Ctrl+K / ⌘K. Every word of the search has to match, in any order: "settings server" finds "Server: settings". Matches are ranked: label start, then word starts, then anywhere, then keywords. Case and accents don't count. Press Ctrl+K anywhere in these docs to use the site palette.</>}>
         <Demo name="navigation/PaletteDemo" />
+        <Demo name="navigation/PaletteSearchDemo" label="Loading results, recent commands, custom rows" />
         <ApiTable rows={[
           { prop: "open / onOpenChange", type: "boolean / (open) => void", note: "Controlled. Use with useCommandPalette()." },
           { prop: "commands", type: "Command[]", note: "{ id, label, group?, keywords?, hint?, shortcut?, icon?, disabled?, onSelect? }" },
+          { prop: "Command checked", type: "boolean", note: "A choice and its state: true shows a check mark." },
+          { prop: "Command always", type: "boolean", note: "Never filtered out, and listed after the matches. For \"Search everything for…\"." },
+          { prop: "Command render", type: "(label) => ReactNode", note: "Your own row content. The label comes with its matches marked, and label stays the text to search in." },
+          { prop: "query / onQueryChange", type: "string / (query) => void", note: "The search text, to load results for it. Cleared when the palette closes." },
+          { prop: "loading", type: "boolean", note: "A busy row under the results that are already there. The highlight stays on its command when more arrive, so keep ids stable." },
+          { prop: "keepGroups", type: "boolean", note: "Keeps the headings while searching, for rows that only their group tells apart." },
+          { prop: "onRun", type: "(command) => void", note: "Runs for every command, before its onSelect." },
+          { prop: "useRecentCommands(key, limit?)", type: "[ids, remember]", note: "The last 5 ids, kept in localStorage. Look them up yourself, so nobody sees a command they lost access to." },
           { prop: "placeholder / empty", type: "string / ReactNode", note: "Input placeholder and the no-match text." },
           { prop: "hideFooter", type: "boolean", note: "Hides the key hints and the result count." },
         ]} />

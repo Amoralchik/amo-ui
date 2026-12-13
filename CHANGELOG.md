@@ -9,7 +9,9 @@
 - `SegmentedBar` and `DonutChart` are now tab stops, like the other charts. The parts of a bar have a tooltip instead of a native `title`. A donut shows the part in a tooltip, and its center keeps the total.
 - `Sidebar` marks the link that fits `currentHref` best, not only an exact match: "/members" is now current on "/members/42". Set `match: []` on a link to keep it exact. Once a link is `active`, nothing else is matched.
 - `--shell-side`, `--shell-rail` and `--shell-h` are no longer declared on `.amo-shell`. Setting them works as before, and now also from around the shell. Your own CSS that reads them needs a fallback, like `var(--shell-side, 248px)`.
-- `AmoLabels` has three new labels, `chart.average`, `chart.series` and `shell.more`. Add them if you wrote your own translation.
+- `filterCommands()` and `CommandPalette` match every word of the search on its own. Rows found only by a keyword still come last.
+- The list of a `CommandPalette` is made of `<div>`s instead of `<ul>` and `<li>`, with one around each group. Class names are the same. Check CSS of yours that selects by tag or direct child.
+- `AmoLabels` has four new labels, `chart.average`, `chart.series`, `commandPalette.loading` and `shell.more`. Add them if you wrote your own translation.
 
 ### New
 
@@ -26,6 +28,10 @@
 - `match` on a sidebar link: the pages it stands for. `shortcut` on one: a key hint for the folded tooltip.
 - `useChords()` for shortcuts of several keys in a row, such as G then 1. They work on other keyboard layouts too, and rest while the user types.
 - `drawerHead` on `Sidebar`: search or the most used links, above the groups in the phone drawer.
+- **A palette that loads results.** `CommandPalette` takes `query`, `onQueryChange` and `loading`. The highlight stays on its command when more results arrive, so Enter never runs another one.
+- `CommandPalette` finds words in any order and ignores accents. `keepGroups` keeps the headings while searching, and `onRun` hears about every command.
+- Commands can be `checked`, stay in the list with `always`, and draw their own row with `render`.
+- `useRecentCommands()` remembers the last commands used.
 - `summary` on charts: one line above the plot, read out with it.
 - `ArcGauge` fits a table row at 28px.
 - Charts with unchanged data skip most of their work when the page around them renders again: the data tables and the cells of a `Heatmap` stay as they are.
@@ -35,6 +41,8 @@
 - Ctrl/⌘+B no longer folds the sidebar while the user types, where it means bold. It now works on keyboard layouts without a Latin B.
 - A `--shell-side` set on `AppShell` kept the sidebar from folding.
 - In the folded sidebar, a sub-link's page had no current link. Its parent is marked now.
+- In a `CommandPalette`, Enter no longer runs a command while an input method is composing, and rows that scroll under a resting pointer don't take the highlight. Screen readers now hear the group of a command.
+- Ctrl/⌘+K opens the palette on keyboard layouts without a Latin K, and leaves the key to an editor that has used it.
 - Chart tooltips stay inside the chart. On phones they could run off the card.
 - In right-to-left text, negative numbers in chart tooltips and data tables had their minus sign at the wrong end.
 - The last two dates under a narrow line chart could overlap.

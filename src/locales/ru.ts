@@ -31,7 +31,7 @@ export const ru: AmoLabels = {
   combobox: { placeholder: "Поиск…", empty: "Ничего не найдено", toggle: "Показать варианты" },
   commandPalette: {
     label: "Палитра команд", placeholder: "Введите команду или запрос", empty: "Ничего не найдено",
-    move: "Перейти", run: "Выполнить", close: "Закрыть",
+    loading: "Идёт поиск", move: "Перейти", run: "Выполнить", close: "Закрыть",
   },
   composer: { send: "Отправить", stop: "Остановить", attach: "Добавить файлы" },
   contextMenu: { label: "Контекстное меню" },

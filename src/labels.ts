@@ -79,6 +79,7 @@ export interface AmoLabels {
     label: string;
     placeholder: string;
     empty: string;
+    loading: string;
     /** Key hints in the footer. */
     move: string;
     run: string;
@@ -186,7 +187,7 @@ export const en: AmoLabels = {
   code: { copy: "Copy", copied: "Copied", failed: "Copy failed", text: "text" },
   combobox: { placeholder: "Search…", empty: "No matches", toggle: "Show options" },
   commandPalette: {
-    label: "Command palette", placeholder: "Type a command or search", empty: "No matches", move: "Move", run: "Run", close: "Close",
+    label: "Command palette", placeholder: "Type a command or search", empty: "No matches", loading: "Searching", move: "Move", run: "Run", close: "Close",
   },
   composer: { send: "Send", stop: "Stop", attach: "Attach files" },
   contextMenu: { label: "Context menu" },

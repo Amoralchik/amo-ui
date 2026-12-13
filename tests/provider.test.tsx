@@ -198,6 +198,7 @@ test("no English in what opens, changes or fails", async () => {
   for (const ui of [
     <Sheet key="1" open onOpenChange={nothing} title="Фільтри" />, <Drawer key="2" open onOpenChange={nothing} title="Фільтри" />,
     <CommandPalette key="3" open onOpenChange={nothing} commands={[]} />,
+    <CommandPalette key="3b" open loading onOpenChange={nothing} commands={[]} />,
     <DataTable key="4" label="Учасники" columns={COLUMNS} rows={[]} rowKey={(r: (typeof ROWS)[0]) => r.id} />,
     <DataTable key="5" label="Учасники" columns={COLUMNS} rows={[]} rowKey={(r: (typeof ROWS)[0]) => r.id} loading />,
   ]) { view = speak(ui); clean(); view.unmount(); }
