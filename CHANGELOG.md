@@ -7,7 +7,9 @@
 - Reference lines of a chart are now also in its data table, so screen readers get them.
 - `ArcGauge` under 72px shows only the arc and its number. The label is still read out.
 - `SegmentedBar` and `DonutChart` are now tab stops, like the other charts. The parts of a bar have a tooltip instead of a native `title`. A donut shows the part in a tooltip, and its center keeps the total.
-- `AmoLabels` has two new labels, `chart.average` and `chart.series`. Add them if you wrote your own translation.
+- `Sidebar` marks the link that fits `currentHref` best, not only an exact match: "/members" is now current on "/members/42". Set `match: []` on a link to keep it exact. Once a link is `active`, nothing else is matched.
+- `--shell-side`, `--shell-rail` and `--shell-h` are no longer declared on `.amo-shell`. Setting them works as before, and now also from around the shell. Your own CSS that reads them needs a fallback, like `var(--shell-side, 248px)`.
+- `AmoLabels` has three new labels, `chart.average`, `chart.series` and `shell.more`. Add them if you wrote your own translation.
 
 ### New
 
@@ -19,12 +21,20 @@
 - `Heatmap` has `ramp="accent"`, five steps of the nearest accent, and `rowTotal` for a sum or peak per row.
 - `SegmentedBar` has `ramp="accent"` for ranked parts and `rest` for what is left of the whole.
 - **Readable sparklines, segmented bars and donuts.** `Sparkline` takes `names`, one per value: hovering, touching and the arrow keys then read the points. `Stat` passes them on with `sparkNames` and `sparkFormat`. `SegmentedBar` and `DonutChart` do the same for their parts and light up the matching row of the legend.
+- **A folded rail that fits.** Mark links `pinned`: the folded `Sidebar` shows those and the current page, and the rest go into one "More" menu.
+- **Remembered groups.** `Sidebar` takes `storageKey`, or `folded` and `onFoldedChange`. Arriving on a page in a folded group opens it. Reloading brings back the rail and the groups without a jump, also on server-rendered pages; under a strict Content-Security-Policy, pass `nonce` to `AppShell` or use `shellScriptHash()`.
+- `match` on a sidebar link: the pages it stands for. `shortcut` on one: a key hint for the folded tooltip.
+- `useChords()` for shortcuts of several keys in a row, such as G then 1. They work on other keyboard layouts too, and rest while the user types.
+- `drawerHead` on `Sidebar`: search or the most used links, above the groups in the phone drawer.
 - `summary` on charts: one line above the plot, read out with it.
 - `ArcGauge` fits a table row at 28px.
 - Charts with unchanged data skip most of their work when the page around them renders again: the data tables and the cells of a `Heatmap` stay as they are.
 
 ### Fixed
 
+- Ctrl/⌘+B no longer folds the sidebar while the user types, where it means bold. It now works on keyboard layouts without a Latin B.
+- A `--shell-side` set on `AppShell` kept the sidebar from folding.
+- In the folded sidebar, a sub-link's page had no current link. Its parent is marked now.
 - Chart tooltips stay inside the chart. On phones they could run off the card.
 - In right-to-left text, negative numbers in chart tooltips and data tables had their minus sign at the wrong end.
 - The last two dates under a narrow line chart could overlap.

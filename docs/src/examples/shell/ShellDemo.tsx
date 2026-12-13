@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AppShell, Avatar, Breadcrumb, Button, Item, Kbd, PageHeader, Sidebar, SidebarTrigger, Stat, AutoGrid, useSidebar } from "amo-ui";
+import { AppShell, Avatar, Breadcrumb, Button, Cluster, Item, Kbd, PageHeader, Sidebar, SidebarTrigger, Stat, AutoGrid, useChords, useSidebar } from "amo-ui";
 
 function Brand() {
   const { collapsed } = useSidebar();
@@ -18,8 +18,13 @@ function Account() {
     : <Item size="sm" media={<Avatar name="Amo" size="sm" status="ok" />} title="amo" description="Owner" />;
 }
 
+/** Most used, in the folded rail and at the top of the phone drawer. Press G, then the number. */
+const GO = { "#overview": "1", "#live": "2", "#activity": "3", "#members": "4", "#levels": "5", "#settings": "6" };
+const pin = (href: keyof typeof GO) => ({ href, pinned: true, shortcut: `G ${GO[href]}` });
+
 export default function ShellDemo() {
   const [page, setPage] = useState("#overview");
+  useChords(Object.fromEntries(Object.entries(GO).map(([href, key]) => [`g ${key}`, () => setPage(href)])));
   return (
     <div className="d-shell-frame" onClick={(e) => {
       const a = (e.target as HTMLElement).closest("a");
@@ -31,24 +36,42 @@ export default function ShellDemo() {
           <Sidebar
             header={<Brand />}
             currentHref={page}
+            storageKey="amo-docs-shell-folds"
             footer={<Account />}
+            drawerHead={<Cluster gap={2}><Button size="sm" href="#live">Live</Button><Button size="sm" href="#members">Members</Button></Cluster>}
             groups={[
               { id: "main", items: [
-                { href: "#overview", label: "Overview", icon: "◎" },
-                { href: "#live", label: "Live", icon: "●", badge: 3 },
+                { ...pin("#overview"), label: "Overview", icon: "◎" },
+                { ...pin("#live"), label: "Live", icon: "●", badge: 3 },
+                { href: "#ask", label: "Ask Rem", icon: "?" },
               ] },
               { id: "insights", label: "Insights", foldable: true, items: [
-                { href: "#activity", label: "Activity", icon: "▤", items: [
+                { ...pin("#activity"), label: "Activity", icon: "▤", items: [
                   { href: "#activity-text", label: "Text" },
                   { href: "#activity-voice", label: "Voice" },
                 ] },
-                { href: "#members", label: "Members", icon: "☰" },
+                { ...pin("#members"), label: "Members", icon: "☰" },
                 { href: "#channels", label: "Channels", icon: "#" },
+                { href: "#voice", label: "Voice", icon: "◖" },
+                { href: "#music", label: "Music", icon: "♪" },
+                { href: "#emoji", label: "Emoji", icon: "☺" },
+                { href: "#retention", label: "Retention", icon: "↻" },
               ] },
               { id: "manage", label: "Manage", foldable: true, items: [
-                { href: "#levels", label: "Levels" },
-                { href: "#moderation", label: "Moderation" },
-                { href: "#settings", label: "Settings", icon: "⚙" },
+                { ...pin("#levels"), label: "Levels", icon: "▲" },
+                { href: "#moderation", label: "Moderation", icon: "⚑", badge: 2 },
+                { href: "#roles", label: "Roles", icon: "◈" },
+                { href: "#welcome", label: "Welcome", icon: "✉" },
+                { href: "#automations", label: "Automations", icon: "⇄" },
+                { href: "#events", label: "Events", icon: "▦" },
+              ] },
+              { id: "server", label: "Server", foldable: true, defaultFolded: true, items: [
+                { ...pin("#settings"), label: "Settings", icon: "⚙" },
+                { href: "#access", label: "Access", icon: "⊘" },
+                { href: "#audit", label: "Audit log", icon: "≡" },
+                { href: "#billing", label: "Billing", icon: "◇" },
+                { href: "#webhooks", label: "Webhooks", icon: "↯" },
+                { href: "#backups", label: "Backups", icon: "▣" },
               ] },
             ]}
           />

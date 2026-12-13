@@ -2,6 +2,7 @@
 // Styles are separate: import "amo-ui/styles.css" once at your app root.
 
 export { cx } from "./utils";
+export { useChords, type ChordOptions } from "./chords";
 export type { ClassValue, Space, SpaceKey, Length, Frame } from "./utils";
 
 export { Theme, useRootTheme, ACCENTS } from "./components/Theme";

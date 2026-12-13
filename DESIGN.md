@@ -272,7 +272,8 @@ Spacing uses the 4px-based scale in the tokens. Inside a component, 4–16px;
 between blocks, 16–32px; between sections, 64px and up.
 
 App screens use `AppShell`: a 248px sidebar that folds to a 60px rail, a 56px
-sticky header, and one content column.
+sticky header, and one content column. The folded rail should not scroll: pin the
+five to eight links people use most, and leave the rest to its "More" menu.
 
 **Responsive:** 760px is the main breakpoint, where grids collapse to one column,
 the meta rail moves on top and the top bar folds into a menu. The app sidebar

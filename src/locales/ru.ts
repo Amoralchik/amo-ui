@@ -73,7 +73,7 @@ export const ru: AmoLabels = {
   resizable: { handle: "Изменить размер" },
   selectMenu: { placeholder: "Выберите…", empty: "Нет вариантов" },
   sheet: { label: "Панель" },
-  shell: { navigation: "Навигация", toggleSidebar: "Свернуть или развернуть боковую панель" },
+  shell: { navigation: "Навигация", toggleSidebar: "Свернуть или развернуть боковую панель", more: "Ещё" },
   spinner: { label: "Загрузка" },
   stat: { loading: "Загрузка", up: "Рост", down: "Спад" },
   table: { empty: "Нет данных", row: "Строка" },

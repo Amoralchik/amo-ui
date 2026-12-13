@@ -4,23 +4,22 @@
    ============================================================ */
 
 /* ---- app shell ---- */
+/* --shell-side, --shell-rail and --shell-h are public: set them on the shell or around it. */
 .amo-shell {
-  --shell-h: 100dvh;
-  --shell-side: 248px;
-  --shell-rail: 60px;
   display: grid;
-  grid-template-columns: var(--shell-side) minmax(0, 1fr);
-  min-height: var(--shell-h);
+  grid-template-columns: var(--shell-side, 248px) minmax(0, 1fr);
+  min-height: var(--shell-h, 100dvh);
   background: var(--amo-paper);
 }
-.amo-shell--collapsed { --shell-side: var(--shell-rail); }
+.amo-shell--collapsed { grid-template-columns: var(--shell-rail, 60px) minmax(0, 1fr); }
 @media (prefers-reduced-motion: no-preference) {
-  .amo-shell { transition: grid-template-columns var(--amo-motion-base) var(--amo-motion-ease); }
+  /* Set after the first paint, so a remembered rail is just there. */
+  .amo-shell[data-amo-moves] { transition: grid-template-columns var(--amo-motion-base) var(--amo-motion-ease); }
 }
 .amo-shell__side {
   position: sticky;
   top: 0;
-  height: var(--shell-h);
+  height: var(--shell-h, 100dvh);
   min-width: 0;
   border-inline-end: var(--amo-border-hair) solid var(--amo-line-strong);
   background: var(--amo-paper);
@@ -43,7 +42,7 @@
 .amo-shell__drawer .amo-sheet__body { padding: 0; }
 .amo-shell__drawer .amo-sheet__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-width: 899.98px) {
-  .amo-shell { grid-template-columns: minmax(0, 1fr); }
+  .amo-shell, .amo-shell--collapsed { grid-template-columns: minmax(0, 1fr); }
   .amo-shell__side { display: none; }
 }
 
@@ -79,7 +78,8 @@
   padding: 8px 14px;
   border-bottom: var(--amo-border-hair) solid var(--amo-line-strong);
 }
-.amo-sidebar--collapsed .amo-sidebar__header { justify-content: center; padding-inline: 6px; }
+.amo-sidebar--collapsed .amo-sidebar__header { justify-content: center; padding-inline: 6px; overflow: hidden; }
+.amo-sidebar__drawer-head { display: grid; gap: 8px; padding: 10px 14px; border-bottom: var(--amo-border-hair) solid var(--amo-line-strong); }
 .amo-sidebar__nav {
   flex: 1;
   min-height: 0;
@@ -89,6 +89,7 @@
   scrollbar-color: var(--amo-ink-3) transparent;
 }
 .amo-sidebar__group + .amo-sidebar__group { margin-top: 14px; }
+.amo-sidebar__rest { margin-top: 1px; }
 .amo-sidebar__heading {
   display: flex;
   align-items: center;
@@ -126,6 +127,10 @@
   color: var(--amo-ink-2);
   text-decoration: none;
 }
+.amo-sidebar__more { width: 100%; border: 0; background: none; font: inherit; cursor: pointer; }
+/* All of it where the screen allows: a long menu that is cut looks complete. */
+.amo-pop.amo-sidebar__menu { max-height: calc(100dvh - 16px); }
+.amo-sidebar__more[aria-expanded="true"] { background: var(--amo-paper-2); color: var(--amo-ink); }
 .amo-sidebar__link:hover { background: var(--amo-paper-2); color: var(--amo-ink); }
 .amo-sidebar__link:focus-visible { outline: var(--amo-border-rule) solid var(--amo-focus); outline-offset: -2px; }
 .amo-sidebar__link.is-current { background: var(--amo-ink); color: var(--amo-paper); font-weight: 600; }
@@ -163,7 +168,7 @@
 .amo-sidebar--collapsed .amo-sidebar__nav { padding-inline: 6px; }
 .amo-sidebar--collapsed .amo-sidebar__link { justify-content: center; padding: 0; min-height: calc(var(--amo-control-h-sm) + 4px); }
 .amo-sidebar--collapsed .amo-sidebar__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.amo-sidebar--collapsed .amo-sidebar__badge {
+.amo-sidebar--collapsed .amo-sidebar__link .amo-sidebar__badge {
   position: absolute;
   top: 5px;
   inset-inline-end: 5px;
@@ -173,8 +178,12 @@
   padding: 0;
   font-size: 0;
 }
+.amo-sidebar--collapsed .amo-sidebar__heading::after { display: none; }
 .amo-sidebar--collapsed .amo-sidebar__heading { height: 0; padding: 0; margin: 0 8px 8px; border-top: var(--amo-border-hair) solid var(--amo-line-strong); font-size: 0; }
 .amo-sidebar--collapsed .amo-sidebar__group:first-child .amo-sidebar__heading { display: none; }
+/* React leaves these out. Server-rendered markup still has them until it starts. */
+.amo-sidebar--collapsed :is(.amo-sidebar__sub, .amo-sidebar__li--tucked) { display: none; }
+.amo-sidebar--collapsed .amo-sidebar__group:not(:has(> .amo-sidebar__list > .amo-sidebar__li:not(.amo-sidebar__li--tucked))) { display: none; }
 .amo-sidebar--collapsed .amo-sidebar__footer { display: flex; justify-content: center; padding-inline: 4px; }
 
 /* ---- page header ---- */

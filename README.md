@@ -160,7 +160,7 @@ plugins: [react(), {
 }]
 ```
 
-- **Content-Security-Policy:** `await themeScriptHash(themeOptions)` gives the value for `script-src`. It changes only with the options or the library version.
+- **Content-Security-Policy:** `await themeScriptHash(themeOptions)` gives the value for `script-src`. It changes only with the options or the library version. `AppShell` and `Sidebar` add a small script of their own on server-rendered pages: give `AppShell` a `nonce`, or add `await shellScriptHash()`.
 - **Custom colors:** `setCustomAccent("#ff2f8e")` uses and remembers any hex color, and `setAccent("custom")` goes back to it after a preset. Anything but a hex color throws.
 - **Old storage keys:** `migrate={(stored) => ({ theme: …, accent: …, customAccent: … })}` runs once, when nothing is saved yet. The script can't run it, so that one visit may flash.
 - Server rendering uses the defaults, and `useTheme()` has the saved choice right after hydration.
@@ -244,7 +244,7 @@ Create `labels` and `renderLink` outside your component, or every render updates
 | **Navigation** | `TopBar` `Tabs` `Breadcrumb` `Pagination` `CommandPalette` + `useCommandPalette()` `SiteFooter` |
 | **Overlays** | `Popover` `HoverCard` `DropdownMenu` `ContextMenu` `SelectMenu` `Combobox` `Sheet` `Drawer` `AlertDialog` + `place()` |
 | **Display** | `Accordion` `Collapsible` `Avatar` `AvatarGroup` `Badge` `Skeleton` `Empty` `DataState` `Item` `ItemGroup` `AspectRatio` `ScrollArea` `Toggle` `ToggleGroup` |
-| **Shell** | `AppShell` `Sidebar` `SidebarTrigger` `useSidebar` `PageHeader` `ResizableGroup` `ResizablePanel` `NavigationMenu` `Menubar` |
+| **Shell** | `AppShell` `Sidebar` `SidebarTrigger` `useSidebar` `useChords` `PageHeader` `ResizableGroup` `ResizablePanel` `NavigationMenu` `Menubar` |
 | **Data table** | `DataTable` (search, filters, columns menu, selection, paging, CSV, cards on phones, server mode) `toCSV` `readTableParams` `writeTableParams` |
 | **Carousel** | `Carousel` (native scroll-snap, optional autoplay) |
 | **Conversation** | `Message` `Bubble` `MessageText` (safe markdown subset) `MessageScroller` `Suggestions` `Trace` `Attachment` `Composer` `Questionnaire` |

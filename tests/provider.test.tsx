@@ -165,7 +165,7 @@ const Overlays = () => (
   </>
 );
 const Shell = () => (
-  <AppShell header={<SidebarTrigger />} sidebar={<Sidebar groups={[{ id: "1", items: [{ href: "/a", label: "Огляд" }] }]} />}>Вміст</AppShell>
+  <AppShell header={<SidebarTrigger />} defaultCollapsed sidebar={<Sidebar groups={[{ id: "1", items: [{ href: "/a", label: "Огляд", pinned: true }, { href: "/b", label: "Рівні" }] }]} />}>Вміст</AppShell>
 );
 const Members = () => (
   <DataTable label="Учасники" columns={COLUMNS} rows={ROWS} rowKey={(r) => r.id} selectable cards defaultSort={{ key: "load", direction: "descending" }} exportName="а"

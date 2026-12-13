@@ -51,6 +51,8 @@ src/link.tsx            useLink(): the app's router link, or a plain <a>
 src/format.ts           number formatting, and the default locale
 src/enhance.ts          second entry point: vanilla JS for pages without React
 src/test-setup.ts       third entry point: jsdom stand-ins for tests, ours and apps'
+src/shell-state.ts      what AppShell and Sidebar remember, and their pre-paint script as a string
+src/chords.ts           useChords(), and isKey() / isTyping() for every page-wide shortcut
 src/utils.ts            cx, vars, space, px, RTL helpers, seededRandom
 src/chart-math.ts       ticks, durations, aligned periods: the numbers behind Chart.tsx
 src/position.ts         place(): floating placement, shared by all overlays
@@ -150,7 +152,8 @@ The docs import `amo-ui` through an alias to `src/index.ts` and load
 
 - `paintTheme()` and the `SCRIPT` string in `src/theme-state.ts` must do the same.
   `tests/theme.test.tsx` compares them. No contrast logic in the string: the provider
-  saves finished colors. Nothing compiles it, so write old syntax, and no `<`.
+  saves finished colors. Nothing compiles it, so write old syntax, and no `<`. The same
+  goes for `SHELL_SCRIPT` in `src/shell-state.ts`, which does what AppShell and Sidebar do on mount.
 
 ### Components
 

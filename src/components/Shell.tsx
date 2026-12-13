@@ -1,24 +1,17 @@
 import {
-  Children, cloneElement, createContext, isValidElement, useCallback, useContext, useEffect, useId, useMemo,
-  useRef, useState,
+  Children, cloneElement, createContext, isValidElement, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo,
+  useRef, useState, useSyncExternalStore,
   type ComponentPropsWithRef, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactElement,
   type ReactNode,
 } from "react";
+import { isKey, isTyping } from "../chords";
+import { SHELL_SCRIPT, readFolds, readStore, writeStore, type Folds } from "../shell-state";
 import { cx, inlineKey, isRtl } from "../utils";
 import { rectOf, useLayer } from "../layer";
-import { useLink, type RenderLink } from "../link";
-import { MenuList, Sheet, type MenuEntry } from "./Overlay";
+import { LinkContext, useLink, type RenderLink } from "../link";
+import { DropdownMenu, MenuList, Sheet, type MenuEntry } from "./Overlay";
 import { useWords } from "./Provider";
 import { useTip } from "./Tooltip";
-
-const readStore = (key: string | undefined): string | null => {
-  if (!key || typeof localStorage === "undefined") return null;
-  try { return localStorage.getItem(key); } catch { return null; }
-};
-const writeStore = (key: string | undefined, value: string) => {
-  if (!key || typeof localStorage === "undefined") return;
-  try { localStorage.setItem(key, value); } catch { /* private mode, quota */ }
-};
 
 /* ============================================================
    App shell: sidebar + main column, collapse, mobile drawer
@@ -43,6 +36,16 @@ export interface SidebarState {
 }
 const SidebarContext = createContext<SidebarState | null>(null);
 const DrawerContext = createContext(false);
+const NonceContext = createContext<string | undefined>(undefined);
+
+const never = () => () => {};
+/** Puts the saved state on server-rendered markup before the first paint. Gone once React has taken over. */
+function Restore({ storageKey, nonce }: { storageKey: string | undefined; nonce: string | undefined }) {
+  const fromServer = useSyncExternalStore(never, () => false, () => true);
+  if (!fromServer || !storageKey) return null;
+  // Browsers hide the nonce from scripts, so it never matches on hydration.
+  return <script nonce={nonce} data-key={storageKey} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: SHELL_SCRIPT }} />;
+}
 
 /** Read the shell's sidebar state. Outside an AppShell it returns a fixed, expanded state. */
 export function useSidebar(): SidebarState {
@@ -76,8 +79,10 @@ export interface AppShellProps extends ComponentPropsWithRef<"div"> {
   onCollapsedChange?: (collapsed: boolean) => void;
   /** Remember the collapsed state in localStorage under this key. Pass null to turn off. Default "amo-sidebar". */
   storageKey?: string | null;
-  /** Ctrl/⌘ + this key toggles the sidebar. false turns it off. Default "b". */
+  /** Ctrl/⌘ + this key toggles the sidebar, except while typing. false turns it off. Default "b". */
   shortcut?: string | false;
+  /** For a Content-Security-Policy: the nonce of the small inline script that restores the saved state on server-rendered pages. */
+  nonce?: string;
   /** Title of the mobile drawer. Default "Navigation". */
   drawerTitle?: ReactNode;
 }
@@ -85,18 +90,29 @@ export interface AppShellProps extends ComponentPropsWithRef<"div"> {
 /**
  * Dashboard frame: a sticky sidebar that folds to an icon rail (remembered), a sticky header,
  * and the content. Below 900px the sidebar moves into a drawer at the start side.
+ * CSS variables: `--shell-side` (248px) and `--shell-rail` (60px) are its widths, `--shell-h` (100dvh) its height.
  */
 export function AppShell({
   sidebar, header, collapsed: collapsedProp, defaultCollapsed = false, onCollapsedChange, storageKey = "amo-sidebar",
-  shortcut = "b", drawerTitle, className, children, ...rest
+  shortcut = "b", drawerTitle, nonce, className, children, ...rest
 }: AppShellProps) {
   const { labels: t } = useWords();
   const key = storageKey ?? undefined;
   const [inner, setInner] = useState(defaultCollapsed);
-  useEffect(() => {
+  // A layout effect: the saved state is in place before the first paint.
+  useLayoutEffect(() => {
     const saved = readStore(key);
     if (saved !== null) setInner(saved === "1");
   }, [key]);
+  // The width only moves once the first one is on screen. An attribute React doesn't know, so it isn't touched again.
+  const side = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const shell = side.current?.parentElement;
+      if (shell && shell.offsetWidth >= 0) shell.setAttribute("data-amo-moves", ""); // offsetWidth settles the styles first
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
   const collapsed = collapsedProp ?? inner;
   const setCollapsed = useCallback((v: boolean) => {
     if (collapsedProp === undefined) setInner(v);
@@ -115,7 +131,7 @@ export function AppShell({
   useEffect(() => {
     if (!shortcut) return;
     const onKey = (e: globalThis.KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === shortcut) {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && !e.defaultPrevented && isKey(e, shortcut.toLowerCase()) && !isTyping(e)) {
         e.preventDefault();
         toggle();
       }
@@ -130,8 +146,11 @@ export function AppShell({
   );
   return (
     <SidebarContext.Provider value={value}>
-      <div className={cx("amo-shell", collapsed && "amo-shell--collapsed", className)} {...rest}>
-        <aside id={sidebarId} className="amo-shell__side" data-collapsed={collapsed || undefined}>{sidebar}</aside>
+      <div className={cx("amo-shell", collapsed && "amo-shell--collapsed", className)} suppressHydrationWarning {...rest}>
+        <aside ref={side} id={sidebarId} className="amo-shell__side" data-collapsed={collapsed || undefined}>
+          <NonceContext.Provider value={nonce}>{sidebar}</NonceContext.Provider>
+        </aside>
+        {collapsedProp === undefined && <Restore storageKey={key} nonce={nonce} />}
         <div className="amo-shell__main">
           {header != null && <div className="amo-shell__header">{header}</div>}
           <div className="amo-shell__content">{children}</div>
@@ -178,8 +197,18 @@ export interface SidebarLink {
   icon?: ReactNode;
   /** Count or marker on the right. Folded rail: a small square. */
   badge?: ReactNode;
-  /** Force the current-page state. Otherwise it matches currentHref. */
+  /** Force the current-page state. Once any link is `active`, currentHref is not matched at all. */
   active?: boolean;
+  /**
+   * The pages it stands for: one path or several, each with everything below it, or your own test. Default: `href`,
+   * so "/members" is current on "/members/42". `[]` keeps it to its exact `href`. When several links match, an exact
+   * `href` wins, then a function, then the longest path.
+   */
+  match?: string | readonly string[] | ((currentHref: string) => boolean);
+  /** Keep it in the folded rail. Once any link is pinned, the rail shows those and the current page, and the rest go into a "More" menu. */
+  pinned?: boolean;
+  /** A key hint for the folded tooltip and the "More" menu: "G 1". Only shown: wire the keys with `useChords()`. */
+  shortcut?: ReactNode;
   /** One level of sub-links, shown under it (hidden in the folded rail). */
   items?: readonly SidebarLink[];
 }
@@ -188,7 +217,7 @@ export interface SidebarGroup {
   /** Mono heading. Omit for an unlabelled first group. */
   label?: string;
   items: readonly SidebarLink[];
-  /** The heading folds the group (native <details>). */
+  /** The heading folds the group (native <details>). It opens by itself when the current page is in it. */
   foldable?: boolean;
   defaultFolded?: boolean;
 }
@@ -200,40 +229,141 @@ export interface SidebarProps extends Omit<ComponentPropsWithRef<"div">, "childr
   collapsedHeader?: ReactNode;
   /** Account row at the bottom. */
   footer?: ReactNode;
-  /** Path of the current page; the matching link gets aria-current="page". */
+  /** Above the groups in the phone drawer, where `header` is left out: a search field or the most used links. Following a link in it closes the drawer. */
+  drawerHead?: ReactNode;
+  /** Path of the current page. The link that fits best gets aria-current="page": see `match`. */
   currentHref?: string;
+  /** Ids of the folded groups, when you keep them yourself. */
+  folded?: readonly string[];
+  onFoldedChange?: (folded: string[]) => void;
+  /** Remember the folded groups in localStorage under this key. Default: not remembered. */
+  storageKey?: string;
   renderLink?: RenderLink;
   /** Name of the navigation landmark. Default "Main". */
   label?: string;
 }
 
+/** "/members" covers "/members/42", "/members?tab=roles" and "/members/". The start page covers only itself. */
+function covers(path: string, page: string) {
+  const base = path.replace(/\/+$/, "");
+  if (!page.startsWith(base)) return false;
+  return (base === "" || base === "#" ? /^\/?([?#]|$)/ : /^([/?#&]|$)/).test(page.slice(base.length));
+}
+/** How well a link fits the page. 0: not at all. */
+function fit({ href, match = href }: SidebarLink, page: string): number {
+  if (href === page) return Infinity;
+  if (typeof match === "function") return match(page) ? Number.MAX_VALUE : 0;
+  return Math.max(0, ...(typeof match === "string" ? [match] : match).map((path) => (covers(path, page) ? Math.max(1, path.length) : 0)));
+}
+function currentLinks(groups: readonly SidebarGroup[], page: string | undefined): SidebarLink[] {
+  const links = groups.flatMap((g) => g.items.flatMap((l) => [l, ...(l.items ?? [])]));
+  const forced = links.filter((l) => l.active);
+  if (forced.length || page === undefined) return forced;
+  let best: SidebarLink | undefined, score = 0;
+  for (const l of links) {
+    const s = l.active === undefined ? fit(l, page) : 0;
+    if (s > score) { best = l; score = s; }
+  }
+  return best ? [best] : [];
+}
+
 /** A folded link shows its label in a tip. The label is still in the link, so the tip is only for the eyes. */
-function SidebarItem({ tip: content, children, ...rest }: ComponentPropsWithRef<"li"> & { tip: string | null }) {
-  const { on, tip } = useTip({ content, side: "end", delay: 0, offset: 10 });
+function SidebarItem({ tip: content, shortcut, children, ...rest }: ComponentPropsWithRef<"li"> & { tip: string | null; shortcut?: ReactNode }) {
+  const { on, tip } = useTip({ content, shortcut, side: "end", delay: 0, offset: 10 });
   return <li {...rest} {...on}>{children}{tip}</li>;
 }
 
 const monogram = (label: string) => label.replace(/[^\p{L}\p{N}]/gu, "").slice(0, 2).toUpperCase();
 
+/** The links the folded rail has no room for. */
+function SidebarMore({ groups }: { groups: readonly SidebarGroup[] }) {
+  const { more } = useWords().labels.shell;
+  const [open, setOpen] = useState(false);
+  const items = groups.flatMap((g): MenuEntry[] => [
+    ...(g.label ? [{ type: "label", key: g.id, label: g.label } as const] : []),
+    ...g.items.map((l) => ({
+      key: `${g.id} ${l.href}`, href: l.href, icon: l.icon ?? monogram(l.label), shortcut: l.shortcut, textValue: l.label,
+      label: l.badge == null ? l.label : <>{l.label} <span className="amo-sidebar__badge">{l.badge}</span></>,
+    })),
+  ]);
+  return (
+    <SidebarItem className="amo-sidebar__li" tip={open ? null : more}>
+      <DropdownMenu
+        open={open}
+        onOpenChange={setOpen}
+        side="end"
+        align="end"
+        className="amo-sidebar__menu"
+        items={items}
+        trigger={
+          <button type="button" className="amo-sidebar__link amo-sidebar__more">
+            <span className="amo-sidebar__icon" aria-hidden="true">⋯</span>
+            <span className="amo-sidebar__text">{more}</span>
+            {groups.some((g) => g.items.some((l) => l.badge != null)) && <span className="amo-sidebar__badge" aria-hidden="true" />}
+          </button>
+        }
+      />
+    </SidebarItem>
+  );
+}
+
 /**
  * Data-driven dashboard index: groups with mono headings, icons, counts and a current page.
- * Inside an AppShell it folds to an icon rail with labels in tooltips.
+ * Inside an AppShell it folds to an icon rail with labels in tooltips. With many links, mark the important ones `pinned`.
  */
 export function Sidebar({
-  groups, header, collapsedHeader, footer, currentHref, renderLink: ownLink, label, className, ...rest
+  groups, header, collapsedHeader, footer, drawerHead, currentHref, folded: foldedProp, onFoldedChange, storageKey, renderLink: ownLink, label,
+  nonce, className, ...rest
 }: SidebarProps) {
   const { labels: t } = useWords();
   const renderLink = useLink(ownLink);
   const { collapsed, inDrawer, setMobileOpen } = useSidebar();
-  const isCurrent = (l: SidebarLink) => l.active ?? (currentHref !== undefined && currentHref === l.href);
+  const shellNonce = useContext(NonceContext);
+  const currents = currentLinks(groups, currentHref);
+  /** It, or a sub-link of it. */
+  const leadsHere = (l: SidebarLink) => currents.includes(l) || !!l.items?.some((s) => currents.includes(s));
+
+  const home = groups.find((g) => g.items.some(leadsHere));
+  const [folds, setFolds] = useState<Folds>(home ? { [home.id]: false } : {});
+  const isFolded = (g: SidebarGroup) => (foldedProp ? foldedProp.includes(g.id) : folds[g.id] ?? !!g.defaultFolded);
+  const fold = (id: string, folded: boolean) => {
+    if (!foldedProp) setFolds((f) => ({ ...f, [id]: folded }));
+    if (storageKey) writeStore(storageKey, JSON.stringify({ ...readFolds(storageKey), [id]: folded }));
+    onFoldedChange?.(groups.filter((g) => g.foldable && (g.id === id ? folded : isFolded(g))).map((g) => g.id));
+  };
+  // Layout effects: the groups are right before the first paint.
+  useLayoutEffect(() => {
+    if (storageKey) setFolds({ ...readFolds(storageKey), ...(home && { [home.id]: false }) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storageKey]);
+  // Arriving on a page opens its group. After that the user may fold it again.
+  useLayoutEffect(() => {
+    if (!home?.foldable) return;
+    const savedFolded = storageKey !== undefined && (readFolds(storageKey)[home.id] ?? !!home.defaultFolded);
+    if (isFolded(home) || savedFolded) fold(home.id, false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentHref, currents[0]?.href, storageKey]);
+
+  const pins = groups.some((g) => g.items.some((l) => l.pinned));
+  const isTucked = (l: SidebarLink) => pins && !l.pinned && !leadsHere(l);
+  const only = (test: (l: SidebarLink) => boolean) => groups.map((g) => ({ ...g, items: g.items.filter(test) })).filter((g) => g.items.length > 0);
+  const tucked = collapsed ? only(isTucked) : [];
+
   const link = (l: SidebarLink, sub: boolean) => {
-    const current = isCurrent(l);
+    const current = currents.includes(l);
+    // The rail has no sub-links, so their parent stands for them.
+    const marked = current || (collapsed && leadsHere(l));
     return (
-      <SidebarItem key={l.href} className={cx("amo-sidebar__li", sub && "amo-sidebar__li--sub")} tip={collapsed && !sub ? l.label : null}>
+      <SidebarItem
+        key={l.href}
+        className={cx("amo-sidebar__li", sub && "amo-sidebar__li--sub", !sub && isTucked(l) && "amo-sidebar__li--tucked")}
+        tip={collapsed && !sub ? l.label : null}
+        shortcut={l.shortcut}
+      >
         {renderLink({
           href: l.href,
-          className: cx("amo-sidebar__link", current && "is-current") ?? "",
-          "aria-current": current ? "page" : undefined,
+          className: cx("amo-sidebar__link", marked && "is-current") ?? "",
+          "aria-current": current ? "page" : marked ? "true" : undefined,
           onClick: inDrawer ? () => setMobileOpen(false) : undefined,
           children: (
             <>
@@ -251,17 +381,29 @@ export function Sidebar({
   };
 
   return (
-    <div className={cx("amo-sidebar", collapsed && "amo-sidebar--collapsed", className)} {...rest}>
+    <div className={cx("amo-sidebar", collapsed && "amo-sidebar--collapsed", className)} suppressHydrationWarning {...rest}>
       {(header != null || collapsedHeader != null) && !inDrawer && (
         <div className="amo-sidebar__header">{collapsed ? (collapsedHeader ?? header) : header}</div>
       )}
+      {inDrawer && drawerHead != null && (
+        // Router links prevent the click themselves, so there is nothing else to look at.
+        <div className="amo-sidebar__drawer-head" onClick={(e) => { if ((e.target as Element).closest("a[href]")) setMobileOpen(false); }}>{drawerHead}</div>
+      )}
       <nav className="amo-sidebar__nav" aria-label={label ?? t.nav.main}>
-        {groups.map((g) => {
+        {(collapsed ? only((l) => !isTucked(l)) : groups).map((g) => {
           const list = <ul role="list" className="amo-sidebar__list">{g.items.map((l) => link(l, false))}</ul>;
           if (g.foldable && g.label && !collapsed) {
             return (
-              <details key={g.id} className="amo-sidebar__group" open={!g.defaultFolded || undefined}>
-                <summary className="amo-sidebar__heading amo-sidebar__heading--fold">{g.label}</summary>
+              <details
+                key={g.id}
+                className="amo-sidebar__group"
+                data-group={g.id}
+                open={!isFolded(g)}
+                suppressHydrationWarning
+                // Find in page opens it without a click.
+                onToggle={(e) => { if (e.target === e.currentTarget && e.currentTarget.open === isFolded(g)) fold(g.id, !e.currentTarget.open); }}
+              >
+                <summary className="amo-sidebar__heading amo-sidebar__heading--fold" onClick={(e) => { e.preventDefault(); fold(g.id, !isFolded(g)); }}>{g.label}</summary>
                 {list}
               </details>
             );
@@ -273,8 +415,14 @@ export function Sidebar({
             </div>
           );
         })}
+        {tucked.length > 0 && (
+          <ul role="list" className="amo-sidebar__list amo-sidebar__rest">
+            <LinkContext.Provider value={renderLink}><SidebarMore groups={tucked} /></LinkContext.Provider>
+          </ul>
+        )}
       </nav>
       {footer != null && <div className="amo-sidebar__footer">{footer}</div>}
+      {!foldedProp && <Restore storageKey={storageKey} nonce={nonce ?? shellNonce} />}
     </div>
   );
 }
