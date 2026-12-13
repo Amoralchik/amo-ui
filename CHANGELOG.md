@@ -24,6 +24,11 @@
 - **Changed:** with `manual`, `DataTable` reports a search 250ms after the last key instead of on every key. Enter reports it at once, and `searchDelay={0}` brings the old behavior back.
 - **Changed:** hiding the sorted column of a `DataTable` goes back to `defaultSort`.
 - Table columns take `minWidth` and `numeric`. A shade shows on the side where columns are out of view, and a pinned column takes at most 44% of a phone's width.
+- **Toasts from anywhere.** New `toast()`, with `toast.ok()`, `.info()`, `.warn()`, `.fault()`, `.busy()` and `.dismiss()`, works outside components too. `useToast()` shares the same list. A `busy` toast stays until you replace or dismiss it. `state: null`, or `stateLabels={false}` on `ToastProvider`, hides the state label.
+- **Changed:** a toast replaced by `id` keeps its place in the stack and starts its countdown again. With several `ToastProvider`s on a page, only the one mounted last shows toasts.
+- Fixed: with reduced motion turned on, toasts with a countdown disappeared at once.
+- Fixed: a toast raised while a modal dialog was open sat behind it and could not be clicked. Toasts now move into the open dialog and keep their countdown.
+- Fixed: a toast's action could not replace that toast by `id`.
 - **Density.** `data-density="compact"` on the page or any subtree, or `<Theme density>`, makes controls, tables, menus, cards and text smaller for dashboards. Touch screens keep 44px targets and 16px fields. The default sizes have not changed.
 - New `xs` size for `Button` and `IconButton` (28px, 24px in compact).
 - New `data-amo-hover="lift | invert | none"` and `<Theme hover>`, for the page or any subtree.

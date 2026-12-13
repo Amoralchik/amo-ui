@@ -66,14 +66,22 @@ export function Feedback() {
       </DocBlock>
 
       <DocBlock id="toast" num="F / Toast" title="Toast"
-        intro={<>Wrap the app in <code>&lt;ToastProvider&gt;</code>, then call <code>useToast().toast()</code>. The countdown line is the timer: hover or focus pauses it. Fault toasts stay until dismissed and are announced at once. Others are polite. Passing the same <code>id</code> again replaces a toast.</>}>
+        intro={<>Put one <code>&lt;ToastProvider&gt;</code> around the app, then call <code>toast()</code> from anywhere: a component, an API client, a plain function. Calls made before the provider mounts wait for it, and on the server they do nothing. The countdown line is the timer: hover or focus pauses it. Fault and busy toasts stay until you dismiss or replace them. Faults are announced at once, the others politely. While a modal dialog is open, toasts show above it and stay clickable.</>}>
         <Demo name="feedback/Toasts" />
         <ApiTable rows={[
           { prop: "title / description", type: "ReactNode", note: "The message." },
-          { prop: "tone", type: '"neutral" | "info" | "ok" | "warn" | "fault"', note: "Bar color and state label." },
-          { prop: "duration", type: "number", note: "In ms. Default 5000. Fault defaults to Infinity." },
+          { prop: "tone", type: '"neutral" | "info" | "ok" | "warn" | "fault" | "busy"', note: "Bar color and state label. Each has a shortcut: toast.ok(title, options)." },
+          { prop: "state", type: "ReactNode", note: "Your own state label. null hides it: then the title has to say how it went, as color alone can't." },
+          { prop: "duration", type: "number", note: "In ms. Default 5000. Fault and busy default to Infinity." },
           { prop: "action", type: "{ label, onClick }", note: "One button. Clicking it also dismisses the toast." },
-          { prop: "id", type: "string", note: "Reuse it to update a toast in place." },
+          { prop: "id", type: "string", note: "toast() returns it. Pass it again to replace that toast in place, with a new countdown." },
+          { prop: "toast.dismiss", type: "(id?) => void", note: "Hides one toast, or all of them." },
+          { prop: "useToast()", type: "{ toast, dismiss }", note: "The same functions as a hook. It throws when there is no provider above the component." },
+        ]} />
+        <ApiTable columns={["ToastProvider", "Type"]} rows={[
+          { prop: "position", type: '"bottom-end" | "top-start" | …', note: "top or bottom, then start, end, left or right. Default bottom-end." },
+          { prop: "max", type: "number", note: "Most toasts on screen. Older ones leave first. Default 4." },
+          { prop: "stateLabels", type: "boolean", note: "false leaves out [ STABLE ] and the like, for busy workspaces." },
         ]} />
       </DocBlock>
     </Container>

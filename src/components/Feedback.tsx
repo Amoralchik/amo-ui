@@ -1,10 +1,12 @@
 import {
-  createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState,
+  createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore,
   type ComponentPropsWithRef, type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
 import { formatPercent } from "../format";
 import { cx, px, vars, type Length } from "../utils";
+import { useToastHost } from "../toast-host";
+import { toast, toastStore, type Toast, type Toaster } from "../toast-store";
 import { useWords } from "./Provider";
 
 export type FeedbackTone = "neutral" | "info" | "ok" | "warn" | "fault" | "busy";
@@ -228,32 +230,12 @@ export function Dialog({
 /* ============================================================
    Toast
    ============================================================ */
-export interface ToastOptions {
-  title: ReactNode;
-  description?: ReactNode;
-  tone?: Exclude<FeedbackTone, "busy">;
-  /** Mono state label. Default from tone. */
-  state?: ReactNode;
-  /** ms before it hides; paused on hover and focus. Infinity keeps it. Default 5000 (fault: Infinity). */
-  duration?: number;
-  /** One action button. */
-  action?: { label: ReactNode; onClick: () => void };
-  /** Reuse an id to replace an existing toast. */
-  id?: string;
-}
-interface ToastItem extends ToastOptions { id: string; leaving?: boolean }
-interface ToastApi {
-  /** Shows a toast and returns its id. */
-  toast: (opts: ToastOptions) => string;
-  dismiss: (id?: string) => void;
-}
-const ToastContext = createContext<ToastApi | null>(null);
+const ToastContext = /* @__PURE__ */ createContext(false);
 
-/** Access toast() / dismiss(). Must be inside <ToastProvider>. */
-export function useToast(): ToastApi {
-  const ctx = useContext(ToastContext);
-  if (!ctx) throw new Error("useToast() needs a <ToastProvider> above it.");
-  return ctx;
+/** toast() and dismiss() for components. The same as importing `toast`, but it checks that there is a <ToastProvider>. */
+export function useToast(): { toast: Toast; dismiss: Toast["dismiss"] } {
+  if (!useContext(ToastContext)) throw new Error("useToast() needs a <ToastProvider> above it.");
+  return toastStore.api;
 }
 
 export interface ToastProviderProps {
@@ -262,72 +244,63 @@ export interface ToastProviderProps {
   position?: `${"top" | "bottom"}-${"start" | "end" | "left" | "right"}`;
   /** Most toasts on screen; older ones leave first. Default 4. */
   max?: number;
+  /** Show the mono state label, such as [ STABLE ]. Default true. A toast with its own `state` always shows it. */
+  stateLabels?: boolean;
   /** Accessible name of the region. Default "Notifications". */
   label?: string;
 }
-/** Renders the toast stack in a portal and provides useToast(). */
-export function ToastProvider({ children, position = "bottom-end", max = 4, label }: ToastProviderProps) {
+/** Shows the toasts, in a portal. Put one around the app; with several, only the one mounted last shows them. */
+export function ToastProvider({ children, position = "bottom-end", max = 4, stateLabels = true, label }: ToastProviderProps) {
   const { labels: t } = useWords();
-  const [items, setItems] = useState<ToastItem[]>([]);
-  const [mounted, setMounted] = useState(false);
-  const seq = useRef(0);
-  useEffect(() => setMounted(true), []);
-
-  const remove = useCallback((id: string) => setItems((xs) => xs.filter((x) => x.id !== id)), []);
-  const dismiss = useCallback((id?: string) => {
-    setItems((xs) => xs.map((x) => (id === undefined || x.id === id ? { ...x, leaving: true } : x)));
-    const reduce = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setTimeout(() => setItems((xs) => xs.filter((x) => !(x.leaving && (id === undefined || x.id === id)))), reduce ? 0 : 180);
-  }, []);
-  const toast = useCallback((opts: ToastOptions) => {
-    const id = opts.id ?? `t${++seq.current}`;
-    setItems((xs) => {
-      const rest = xs.filter((x) => x.id !== id);
-      return [...rest, { ...opts, id }].slice(-max);
-    });
-    return id;
-  }, [max]);
-  const api = useMemo(() => ({ toast, dismiss }), [toast, dismiss]);
+  const [me] = useState<Toaster>(() => ({ max }));
+  const active = useSyncExternalStore(toastStore.subscribe, () => toastStore.isActive(me), () => false);
+  const host = useToastHost(active);
+  const items = useSyncExternalStore(toastStore.subscribe, toastStore.items, toastStore.none);
+  useEffect(() => toastStore.mount(me), [me]);
+  useEffect(() => toastStore.setMax(me, max), [me, max]);
+  useEffect(() => { if (active && host) toastStore.drew(items); }, [active, host, items]);
 
   return (
-    <ToastContext.Provider value={api}>
+    <ToastContext.Provider value>
       {children}
-      {mounted && createPortal(
+      {host && createPortal(
         <section aria-label={label ?? t.toast.region}>
           <ol className="amo-toaster" data-position={position} aria-live="polite">
             {items.map((item) => {
               const tone = item.tone ?? "neutral";
-              const duration = item.duration ?? (tone === "fault" ? Infinity : 5000);
+              const duration = item.duration ?? (tone === "fault" || tone === "busy" ? Infinity : 5000);
+              const state = item.state === undefined && stateLabels ? t.tone[tone] : item.state;
               return (
                 <li
                   key={item.id}
                   className={cx("amo-toast", `amo-toast--${tone}`)}
                   role={tone === "fault" ? "alert" : undefined}
                   data-leaving={item.leaving || undefined}
-                  onAnimationEnd={(e) => { if (item.leaving && e.target === e.currentTarget) remove(item.id); }}
+                  onAnimationEnd={(e) => { if (item.leaving && e.target === e.currentTarget) toastStore.remove(item); }}
                 >
-                  <span className="amo-toast__state">[ {item.state ?? t.tone[tone]} ]</span>
+                  {state != null && <span className="amo-toast__state">[ {state} ]</span>}
                   <p className="amo-toast__title">{item.title}</p>
                   {item.description != null && <p className="amo-toast__desc">{item.description}</p>}
                   {item.action && (
                     <button
                       type="button"
                       className="amo-btn amo-btn--sm amo-toast__action"
-                      onClick={() => { item.action?.onClick(); dismiss(item.id); }}
+                      onClick={() => { toast.dismiss(item.id); item.action?.onClick(); }} // in this order, so the action may replace it
                     >
                       {item.action.label}
                     </button>
                   )}
-                  <button type="button" className="amo-btn amo-icon-btn amo-btn--sm amo-btn--ghost amo-toast__close" aria-label={t.toast.dismiss} onClick={() => dismiss(item.id)}>
+                  <button type="button" className="amo-btn amo-icon-btn amo-btn--sm amo-btn--ghost amo-toast__close" aria-label={t.toast.dismiss} onClick={() => toast.dismiss(item.id)}>
                     <span aria-hidden="true">✕</span>
                   </button>
                   {Number.isFinite(duration) && !item.leaving && (
                     // The bar's animation is the timer: hover/focus pauses it in CSS, its end dismisses.
                     <span
+                      key={item.rev}
                       className="amo-toast__timer"
                       aria-hidden="true"
                       style={vars(undefined, { "--_dur": `${duration}ms` })}
-                      onAnimationEnd={(e) => { e.stopPropagation(); dismiss(item.id); }}
+                      onAnimationEnd={(e) => { e.stopPropagation(); toast.dismiss(item.id); }}
                     />
                   )}
                 </li>
@@ -335,7 +308,7 @@ export function ToastProvider({ children, position = "bottom-end", max = 4, labe
             })}
           </ol>
         </section>,
-        document.body,
+        host,
       )}
     </ToastContext.Provider>
   );

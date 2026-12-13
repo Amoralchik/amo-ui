@@ -80,7 +80,7 @@
 :where([class^="amo-"], [class*=" amo-"])[hidden] { display: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
-  :where([class^="amo-"], [class*=" amo-"]),
+  :where([class^="amo-"], [class*=" amo-"]):not(:where(.amo-toast__timer)),
   :where([class^="amo-"], [class*=" amo-"])::before,
   :where([class^="amo-"], [class*=" amo-"])::after,
   :where(.amo-check, .amo-radio, .amo-switch) > :where(input),

@@ -59,6 +59,16 @@ function installDialog() {
     },
   });
 
+  // jsdom accepts the :modal selector, but it never matches.
+  const matches = Element.prototype.matches;
+  Object.defineProperty(HTMLDialogElement.prototype, "matches", {
+    configurable: true,
+    writable: true,
+    value(this: HTMLDialogElement, selector: string) {
+      return selector === ":modal" ? this.isConnected && modals.some((m) => m.dialog === this) : matches.call(this, selector);
+    },
+  });
+
   // Esc closes the top modal unless a handler prevented the key press. As in a browser,
   // stopPropagation() alone does not keep the dialog open.
   let pending: KeyboardEvent | null = null;

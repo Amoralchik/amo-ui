@@ -385,7 +385,9 @@ filled with the accent instead.
 
 ### Feedback
 - States read like a system log: INITIALIZING, STABLE, FAULT.
-- Alerts and toasts carry a solid 6px bar in their tone, on plain paper.
+- Alerts and toasts carry a solid 6px bar in their tone, on plain paper. Busy ones have
+  a striped bar.
+- A toast may leave out its state label. Its title then says how it went.
 - Skeletons and indeterminate progress march in steps; spinners are four blinking
   squares.
 

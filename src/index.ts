@@ -62,9 +62,11 @@ export {
   Alert, Progress, Spinner, SpinnerText, Dialog, ToastProvider, useToast,
 } from "./components/Feedback";
 export type {
-  FeedbackTone, AlertProps, ProgressProps, SpinnerProps, DialogProps, ToastOptions, ToastProviderProps,
+  FeedbackTone, AlertProps, ProgressProps, SpinnerProps, DialogProps, ToastProviderProps,
 } from "./components/Feedback";
 
+export { toast } from "./toast-store";
+export type { Toast, ToastDetails, ToastOptions } from "./toast-store";
 export { Tooltip, Truncate } from "./components/Tooltip";
 export type { TooltipProps, TruncateProps } from "./components/Tooltip";
 
