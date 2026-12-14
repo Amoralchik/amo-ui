@@ -8,6 +8,7 @@ export interface PatternProps extends ComponentPropsWithRef<"span"> {
   size?: Length;
   /** Height of the block. Patterns are blocks; size them like one. */
   height?: Length;
+  /** A number is px. */
   width?: Length;
 }
 
@@ -43,7 +44,9 @@ export const Dots = pattern("amo-dots", "Dots");
 export const GridPaper = pattern("amo-grid-paper", "GridPaper");
 
 export interface GlyphProps extends ComponentPropsWithRef<"span"> {
+  /** How big it is. */
   size?: Length;
+  /** Any CSS color. */
   color?: string;
 }
 

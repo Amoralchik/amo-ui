@@ -19,6 +19,7 @@ export interface TextProps extends ComponentPropsWithRef<"p"> {
   as?: ElementType;
   /** Color: ink (default), ink-2, muted (ink-3), accent (AA-safe accent text). */
   tone?: "ink" | "ink-2" | "muted" | "accent";
+  /** Uppercase. */
   upper?: boolean;
   /** Archivo width axis shortcut. */
   width?: "condensed" | "wide";

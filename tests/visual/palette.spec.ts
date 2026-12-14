@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { openDocs } from "./docs";
 
 test("results that load arrive around the highlight, not under it", async ({ page }) => {
-  await openDocs(page, "navigation");
+  await openDocs(page, "components/command-palette");
   await page.getByRole("button", { name: "Search a server" }).click();
   const dialog = page.getByRole("dialog"), lit = dialog.locator('[role="option"][aria-selected="true"]');
   await page.keyboard.type("se");
@@ -20,7 +20,7 @@ test("results that load arrive around the highlight, not under it", async ({ pag
 });
 
 test("a resting pointer doesn't take the highlight while the arrow keys scroll", async ({ page }) => {
-  await openDocs(page, "navigation");
+  await openDocs(page, "components/command-palette");
   await page.keyboard.press("Control+k");
   const dialog = page.getByRole("dialog");
   const box = (await dialog.boundingBox())!;

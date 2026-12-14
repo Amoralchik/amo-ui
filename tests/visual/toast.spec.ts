@@ -1,11 +1,11 @@
 // The countdown is a CSS animation, so only a real browser can tell how long a toast stays.
 import { expect, test, type Page } from "@playwright/test";
-import { openDocs } from "./docs";
+import { openDocs, visit } from "./docs";
 
 for (const reducedMotion of ["reduce", "no-preference"] as const) {
   test(`a toast stays for its five seconds, motion: ${reducedMotion}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion });
-    await openDocs(page, "feedback/toast");
+    await openDocs(page, "components/toast");
     await page.getByRole("button", { name: "Plain", exact: true }).click();
     const item = page.locator(".amo-toast");
     await expect(item).toHaveText(/Copied invite link/);
@@ -17,7 +17,7 @@ for (const reducedMotion of ["reduce", "no-preference"] as const) {
 }
 
 test("a busy toast turns into the result", async ({ page }) => {
-  await openDocs(page, "feedback/toast");
+  await openDocs(page, "components/toast");
   await page.getByRole("button", { name: "Upload that fails" }).click();
   const item = page.locator(".amo-toast");
   await expect(item).toHaveClass(/amo-toast--busy/);
@@ -30,7 +30,11 @@ test("a busy toast turns into the result", async ({ page }) => {
 });
 
 test.describe("with a modal dialog open", () => {
-  const openDemo = (page: Page) => page.locator("#dialog button").first().evaluate((b: HTMLElement) => b.click());
+  /** The toasts stay while the docs go to the page with a dialog. */
+  const openDemo = async (page: Page) => {
+    await visit(page, "components/dialog");
+    await page.locator("#example button").first().evaluate((b: HTMLElement) => b.click());
+  };
   /** Milliseconds the countdown has run. */
   const ran = (page: Page) => page.locator(".amo-toast__timer").evaluate((el) => Number(el.getAnimations()[0]!.currentTime));
   const isOnTop = (page: Page) => page.locator(".amo-toast__close").evaluate((el) => {
@@ -42,7 +46,7 @@ test.describe("with a modal dialog open", () => {
     test(`toasts stay on top and keep their countdown, moveBefore: ${moveBefore}`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "no-preference" });
       if (!moveBefore) await page.addInitScript(() => { delete (Element.prototype as { moveBefore?: unknown }).moveBefore; });
-      await openDocs(page, "feedback/toast");
+      await openDocs(page, "components/toast");
       await page.getByRole("button", { name: "Plain", exact: true }).click();
       await page.mouse.move(0, 0);
       await page.waitForTimeout(1000);
@@ -60,7 +64,7 @@ test.describe("with a modal dialog open", () => {
   }
 
   test("the buttons work by mouse and keyboard, and the dialog stays open", async ({ page }) => {
-    await openDocs(page, "feedback/toast");
+    await openDocs(page, "components/toast");
     await page.getByRole("button", { name: "Upload that fails" }).click();
     await openDemo(page);
     const dialog = page.getByRole("dialog");
@@ -77,7 +81,7 @@ test.describe("with a modal dialog open", () => {
 
   test("toasts follow nested dialogs, and survive one that is torn out of the page", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    await openDocs(page, "feedback/toast");
+    await openDocs(page, "components/toast");
     await page.getByRole("button", { name: "Plain", exact: true }).click();
     await page.mouse.move(0, 0);
     await openDemo(page);

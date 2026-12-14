@@ -11,7 +11,7 @@ const ANSWER = `It was a busy week: **17,420 messages**, up 8% on last week.
 - **Mosslynx** and **Pixelwave** wrote the most
 - Voice was down 3%, at \`149 h\`
 
-The full numbers are on [the server page](#/charts/line).`;
+The full numbers are on [the server page](#/components/line-chart).`;
 
 export default function AskDemo() {
   const [turns, setTurns] = useState<Turn[]>([]);

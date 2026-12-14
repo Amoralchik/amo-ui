@@ -12,7 +12,7 @@ export default function Brackets() {
       <Panel frame="brackets" title="Voice" meta={<Status tone="ok">Live</Status>}>
         <Text>Three channels are open right now.</Text>
       </Panel>
-      <Card frame="brackets" href="#/foundations/marks" index="ENTRY 012" title="Link panel" text="The brackets take the accent on hover." corner />
+      <Card frame="brackets" href="#/components/card" index="ENTRY 012" title="Link panel" text="The brackets take the accent on hover." corner />
       <Stat frame="brackets" label="Messages" value="48,210" delta="+12% vs last week" trend="up" />
       <Empty frame="brackets" size="sm" title="No alerts" description="Nothing needs you." />
       <div style={{ gridColumn: "1 / -1", minWidth: 0 }}>

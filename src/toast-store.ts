@@ -2,7 +2,9 @@ import type { ReactNode } from "react";
 import type { FeedbackTone } from "./components/Feedback";
 
 export interface ToastOptions {
+  /** What happened. */
   title: ReactNode;
+  /** More about it, below the title. */
   description?: ReactNode;
   /** busy: work is under way. It stays until you replace it by `id` or dismiss it. */
   tone?: FeedbackTone;
@@ -22,8 +24,11 @@ export interface Toast {
   /** Shows a toast and returns its id. */
   (options: ToastOptions): string;
   (title: ReactNode, options?: Omit<ToastOptions, "title">): string;
+  /** A toast with this tone. */
   info: (title: ReactNode, options?: ToastDetails) => string;
+  /** A toast with this tone. */
   ok: (title: ReactNode, options?: ToastDetails) => string;
+  /** A toast with this tone. */
   warn: (title: ReactNode, options?: ToastDetails) => string;
   /** Stays until dismissed, and is announced at once. */
   fault: (title: ReactNode, options?: ToastDetails) => string;

@@ -30,15 +30,19 @@ const FieldContext = createContext<FieldContextValue | null>(null);
 export const useField = () => useContext(FieldContext);
 
 export interface FieldProps extends Omit<ComponentPropsWithRef<"div">, "children"> {
+  /** Linked to the control. */
   label: ReactNode;
   /** Right-aligned note in the label row: "Required", "0 / 280". */
   note?: ReactNode;
+  /** Help under the control. */
   hint?: ReactNode;
   /** Error message. Marks the control aria-invalid. */
   error?: ReactNode;
+  /** Passed on to the control. */
   required?: boolean;
   /** Control id. Generated when omitted. */
   id?: string;
+  /** One control: an `Input`, a `Select`, a `DatePicker`… */
   children: ReactNode;
 }
 
@@ -85,6 +89,7 @@ export function useFieldProps<P extends { id?: string; "aria-describedby"?: stri
 
 /* ---------------- Fieldset ---------------- */
 export interface FieldsetProps extends ComponentPropsWithRef<"fieldset"> {
+  /** Name of the group. */
   legend: ReactNode;
 }
 /** Group of checkboxes, radios or switches with a mono legend. */
@@ -101,8 +106,10 @@ export function Fieldset({ legend, className, children, ...rest }: FieldsetProps
 export interface InputProps extends Omit<ComponentPropsWithRef<"input">, "size"> {
   /** Monospace text, for IDs, commands, hashes. */
   mono?: boolean;
+  /** How big it is. */
   size?: "sm" | "md";
 }
+/** A one-line text field, for inside a `Field`. */
 export function Input({ mono, size = "md", className, ...props }: InputProps) {
   const p = useFieldProps(props);
   return <input className={cx("amo-input", mono && "amo-input--mono", size === "sm" && "amo-input--sm", className)} {...p} />;
@@ -118,6 +125,7 @@ export function InputAddon({ className, ...rest }: ComponentPropsWithRef<"span">
 }
 
 /* ---------------- Textarea ---------------- */
+/** A text field with several lines. */
 export function Textarea({ className, ...props }: ComponentPropsWithRef<"textarea">) {
   const p = useFieldProps(props);
   return <textarea className={cx("amo-textarea", className)} {...p} />;
@@ -154,6 +162,7 @@ export function Select({ options, wrapperClassName, children, ...props }: Select
 type ToggleBase = Omit<ComponentPropsWithRef<"input">, "type"> & {
   /** Visible label. Omit only if you pass aria-label. */
   label?: ReactNode;
+  /** On the `<label>` around it. `className` goes on the input. */
   labelClassName?: string;
 };
 
@@ -170,6 +179,7 @@ export interface CheckboxProps extends ToggleBase {
   /** Mixed state ("some selected"). */
   indeterminate?: boolean;
 }
+/** A native checkbox with its label. */
 export function Checkbox({ label, labelClassName, indeterminate, ref, ...props }: CheckboxProps) {
   const inner = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -183,6 +193,7 @@ export function Checkbox({ label, labelClassName, indeterminate, ref, ...props }
   );
 }
 
+/** A native radio with its label. Radios with the same `name` belong together. */
 export function Radio({ label, labelClassName, ...props }: ToggleBase) {
   return (
     <label className={cx("amo-radio", labelClassName)}>
@@ -237,18 +248,26 @@ export function Range({ className, style, onChange, ...props }: RangeProps) {
 
 /* ---------------- Segmented ---------------- */
 export interface SegmentedOption<V extends string = string> {
+  /** What onChange gives back. */
   value: V;
+  /** The visible text. */
   label: ReactNode;
+  /** Can't be used. */
   disabled?: boolean;
 }
 export interface SegmentedProps<V extends string = string>
   extends Omit<ComponentPropsWithRef<"div">, "onChange" | "defaultValue"> {
+  /** The choices, two or more. */
   options: readonly SegmentedOption<V>[];
+  /** Controlled value. */
   value?: V;
+  /** First value, when uncontrolled. */
   defaultValue?: V;
+  /** Called with the new value. */
   onChange?: (value: V) => void;
   /** Radio group name. Generated when omitted. */
   name?: string;
+  /** How big it is. */
   size?: "md" | "lg";
   /** "pills": separate boxes that wrap onto more lines, for filters with many options. Default "joined". */
   variant?: "joined" | "pills";

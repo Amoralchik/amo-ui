@@ -3,44 +3,28 @@ import {
   ACCENTS, AccentPicker, CommandPalette, ToastProvider, Container, Hl, Kbd, QuarterMark, Segmented, Stripes, Text, useCommandPalette, useTheme,
   type Accent, type Command, type Density, type ThemeMode,
 } from "amo-ui";
+import { COMPONENTS, GROUPS, type ComponentDoc } from "./components";
+import { ComponentPage } from "./ComponentPage";
 import { Foundations } from "./pages/Foundations";
-import { Primitives } from "./pages/Primitives";
-import { Forms } from "./pages/Forms";
-import { Containers } from "./pages/Containers";
-import { Navigation } from "./pages/Navigation";
-import { Feedback } from "./pages/Feedback";
-import { Overlays } from "./pages/Overlays";
-import { Display } from "./pages/Display";
-import { Shell } from "./pages/Shell";
-import { Charts } from "./pages/Charts";
-import { Dates } from "./pages/Dates";
-import { Conversation } from "./pages/Conversation";
-import { Data } from "./pages/Data";
+import { Components } from "./pages/Components";
 import { Poster } from "./pages/Poster";
 import { Skins } from "./pages/Skins";
 
 const PAGES = [
-  { slug: "", num: "00", title: "Foundations", Page: Foundations },
-  { slug: "primitives", num: "01", title: "Primitives", Page: Primitives },
-  { slug: "forms", num: "02", title: "Forms", Page: Forms },
-  { slug: "containers", num: "03", title: "Containers", Page: Containers },
-  { slug: "navigation", num: "04", title: "Navigation", Page: Navigation },
-  { slug: "feedback", num: "05", title: "Feedback", Page: Feedback },
-  { slug: "overlays", num: "06", title: "Overlays", Page: Overlays },
-  { slug: "display", num: "07", title: "Display", Page: Display },
-  { slug: "shell", num: "08", title: "Shell", Page: Shell },
-  { slug: "charts", num: "09", title: "Charts", Page: Charts },
-  { slug: "dates", num: "10", title: "Dates", Page: Dates },
-  { slug: "conversation", num: "11", title: "Conversation", Page: Conversation },
-  { slug: "data", num: "12", title: "Data", Page: Data },
-  { slug: "poster", num: "13", title: "Poster", Page: Poster },
-  { slug: "skins", num: "14", title: "Skins", Page: Skins },
+  { slug: "", title: "Foundations", Page: Foundations },
+  { slug: "components", title: "Components", Page: Components },
+  { slug: "skins", title: "Skins", Page: Skins },
+  { slug: "poster", title: "Poster", Page: Poster },
 ] as const;
 
-/* ---------- hash routing: #/primitives/button → page "primitives", anchor "button" ---------- */
-function parseHash() {
-  const [, page = "", anchor] = location.hash.replace(/^#/, "").split("/");
-  return { page, anchor };
+/* ---------- hash routing: #/components/button/usage, #/skins/hover ---------- */
+function parseHash(): { page: string; doc?: ComponentDoc; anchor?: string } {
+  const [, page = "", item, rest] = location.hash.replace(/^#/, "").split("/");
+  const isPage = page === "foundations" || PAGES.some((p) => p.slug === page);
+  if (isPage && page !== "components") return { page, anchor: item };
+  // Before 0.5 components were parts of group pages: #/forms/field.
+  const doc = COMPONENTS.find((c) => c.slug === item);
+  return { page: "components", doc, anchor: rest };
 }
 function useRoute() {
   const [route, setRoute] = useState(parseHash);
@@ -75,30 +59,34 @@ export function App() {
   useLayoutEffect(() => { document.documentElement.dataset.density = prefs.density; }, [prefs.density]);
   useEffect(() => localStorage.setItem(STORE, JSON.stringify(prefs)), [prefs]);
 
-  const { page } = useRoute();
+  const { page, doc } = useRoute();
   const current = PAGES.find((p) => p.slug === page) ?? PAGES[0];
-  useEffect(() => { document.title = `AMO/UI — ${current.title}`; }, [current]);
+  const title = doc?.name ?? current.title;
+  const path = doc ? `#/components/${doc.slug}` : `#/${current.slug || "foundations"}`;
+  useEffect(() => { document.title = `${title} — AMO/UI`; }, [title]);
 
-  /* Ctrl+K palette: every page, the sections of the current page, theme and accent. */
+  /* Ctrl+K palette: every page and component, the sections of the current page, theme and accent. */
   const [paletteOpen, setPaletteOpen] = useCommandPalette();
-  const [sections, setSections] = useState<{ id: string; num: string; title: string }[]>([]);
+  const [sections, setSections] = useState<{ id: string; title: string }[]>([]);
   useEffect(() => {
     if (!paletteOpen) return;
-    setSections([...document.querySelectorAll<HTMLElement>(".d-block[id]")].map((s) => ({
-      id: s.id,
-      num: s.querySelector(".amo-sec-num")?.textContent ?? "",
-      title: s.querySelector("h2")?.textContent ?? s.id,
+    setSections([...document.querySelectorAll<HTMLElement>("#main :is(.d-block, .amo-section, .d-part, .d-variation)[id]")].map((el) => ({
+      id: el.id,
+      title: el.querySelector("h2, h3")?.textContent ?? el.getAttribute("aria-label") ?? el.id,
     })));
-  }, [paletteOpen, page]);
+  }, [paletteOpen, path]);
   const commands = useMemo<Command[]>(() => [
     ...PAGES.map((p) => ({
-      id: `page-${p.slug}`, group: "Pages", label: p.title, icon: p.num, hint: "Page", checked: p === current || undefined,
+      id: `page-${p.slug}`, group: "Pages", label: p.title, icon: "■", hint: "Page", checked: (p === current && !doc) || undefined,
       onSelect: () => { location.hash = `#/${p.slug}`; },
     })),
     ...sections.map((s) => ({
-      id: `sec-${s.id}`, group: `On this page / ${current.title}`, label: s.title, icon: "#", hint: s.num,
-      keywords: [s.num], onSelect: () => { location.hash = `#/${current.slug}/${s.id}`; },
+      id: `sec-${s.id}`, group: `On this page / ${title}`, label: s.title, icon: "#", onSelect: () => { location.hash = `${path}/${s.id}`; },
     })),
+    ...GROUPS.flatMap((g) => g.components.map((c) => ({
+      id: `component-${c.slug}`, group: g.title, label: c.name, icon: "□", keywords: [c.slug, ...c.api], checked: c === doc || undefined,
+      onSelect: () => { location.hash = `#/components/${c.slug}`; },
+    }))),
     ...(["light", "dark", "auto"] as const).map((mode) => ({
       id: `theme-${mode}`, group: "Theme", label: `Theme: ${mode}`, icon: "◐", checked: mode === theme, keywords: ["mode", "scheme"],
       onSelect: () => setTheme(mode),
@@ -115,7 +103,7 @@ export function App() {
       id: `density-${density}`, group: "Theme", label: `Density: ${density}`, icon: "≡", checked: density === prefs.density, keywords: ["size", "dense", "dashboard"],
       onSelect: () => setPrefs((p) => ({ ...p, density })),
     })),
-  ], [current, sections, theme, setTheme, accent, setAccent, prefs]);
+  ], [current, doc, title, path, sections, theme, setTheme, accent, setAccent, prefs]);
 
   return (
     <ToastProvider>
@@ -127,7 +115,7 @@ export function App() {
         </a>
         <nav className="d-nav amo-label" aria-label="Pages">
           {PAGES.map((p) => (
-            <a key={p.slug} href={`#/${p.slug}`} aria-current={p === current ? "page" : undefined}>{p.num} {p.title}</a>
+            <a key={p.slug} href={`#/${p.slug}`} aria-current={p === current ? (doc ? "true" : "page") : undefined}>{p.title}</a>
           ))}
         </nav>
         <div className="d-controls">
@@ -155,17 +143,17 @@ export function App() {
           <AccentPicker names={{ acid: "Acid", signal: "Signal", cobalt: "Cobalt" }} />
         </div>
       </header>
-      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} commands={commands} placeholder="Jump to a page or section" />
+      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} commands={commands} placeholder="Find a component or section" />
 
       <main id="main" tabIndex={-1}>
-        <current.Page accent={accent as Accent} setAccent={setAccent} />
+        {doc ? <ComponentPage key={doc.slug} doc={doc} /> : <current.Page accent={accent as Accent} setAccent={setAccent} />}
       </main>
 
       <footer className="d-foot amo-inverse">
         <Container className="d-foot-inner">
           <Text variant="display" as="p" className="d-foot-title">AMO/<Hl>UI</Hl></Text>
           <div className="d-foot-meta amo-micro">
-            <p>A VISUAL STUDY / {current.title.toUpperCase()}</p>
+            <p>A VISUAL STUDY / {title.toUpperCase()}</p>
             <p>MIT LICENSE &nbsp;·&nbsp; <a href="https://amochi.dev">AMOCHI.DEV ↗</a></p>
           </div>
         </Container>

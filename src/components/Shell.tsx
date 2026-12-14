@@ -22,10 +22,13 @@ export const SHELL_MOBILE_QUERY = "(max-width: 899.98px)";
 export interface SidebarState {
   /** Desktop rail is folded to icons. */
   collapsed: boolean;
+  /** Folds or unfolds it. */
   setCollapsed: (collapsed: boolean) => void;
   /** Mobile drawer is open. */
   mobileOpen: boolean;
+  /** Opens or closes the drawer. */
   setMobileOpen: (open: boolean) => void;
+  /** Is the screen too narrow for the sidebar? */
   isMobile: boolean;
   /** Collapse on desktop, open the drawer on mobile. */
   toggle: () => void;
@@ -74,8 +77,11 @@ export interface AppShellProps extends ComponentPropsWithRef<"div"> {
   sidebar: ReactNode;
   /** A bar above the content (search, account, SidebarTrigger). Sticky. */
   header?: ReactNode;
+  /** Controlled: is the sidebar folded to a rail? */
   collapsed?: boolean;
+  /** Folded at first, when uncontrolled and nothing is remembered. */
   defaultCollapsed?: boolean;
+  /** Called when it folds or unfolds. */
   onCollapsedChange?: (collapsed: boolean) => void;
   /** Remember the collapsed state in localStorage under this key. Pass null to turn off. Default "amo-sidebar". */
   storageKey?: string | null;
@@ -192,8 +198,11 @@ export function SidebarTrigger({ label: labelProp, className, onClick, ...rest }
    Sidebar
    ============================================================ */
 export interface SidebarLink {
+  /** Where it leads. */
   href: string;
+  /** The visible text. */
   label: string;
+  /** Glyph or `<svg>`. Hidden from screen readers. */
   icon?: ReactNode;
   /** Count or marker on the right. Folded rail: a small square. */
   badge?: ReactNode;
@@ -213,15 +222,19 @@ export interface SidebarLink {
   items?: readonly SidebarLink[];
 }
 export interface SidebarGroup {
+  /** Tells it apart from the others. Keep it stable. */
   id: string;
   /** Mono heading. Omit for an unlabelled first group. */
   label?: string;
+  /** Its links. */
   items: readonly SidebarLink[];
   /** The heading folds the group (native <details>). It opens by itself when the current page is in it. */
   foldable?: boolean;
+  /** Folded at first. */
   defaultFolded?: boolean;
 }
 export interface SidebarProps extends Omit<ComponentPropsWithRef<"div">, "children"> {
+  /** Groups of links, with one level of sub-links. */
   groups: readonly SidebarGroup[];
   /** Brand row at the top. */
   header?: ReactNode;
@@ -235,9 +248,11 @@ export interface SidebarProps extends Omit<ComponentPropsWithRef<"div">, "childr
   currentHref?: string;
   /** Ids of the folded groups, when you keep them yourself. */
   folded?: readonly string[];
+  /** Called with the ids of the folded groups. */
   onFoldedChange?: (folded: string[]) => void;
   /** Remember the folded groups in localStorage under this key. Default: not remembered. */
   storageKey?: string;
+  /** Your router's link. Set it once for the whole app on `AmoProvider` instead. */
   renderLink?: RenderLink;
   /** Name of the navigation landmark. Default "Main". */
   label?: string;
@@ -431,7 +446,9 @@ export function Sidebar({
    Page header
    ============================================================ */
 export interface PageHeaderProps extends Omit<ComponentPropsWithRef<"div">, "title"> {
+  /** Renders as `<h1>`; see `level`. */
   title: ReactNode;
+  /** A line of text under the title. */
   description?: ReactNode;
   /** Line above the title: a Breadcrumb or a mono label. */
   eyebrow?: ReactNode;
@@ -510,6 +527,7 @@ export interface ResizableGroupProps extends Omit<ComponentPropsWithRef<"div">, 
   direction?: "horizontal" | "vertical";
   /** Remember sizes in localStorage under this key. */
   storageKey?: string;
+  /** Called with the sizes in percent. */
   onSizesChange?: (sizes: number[]) => void;
   /** Visible grip on the handles. Default true. */
   withHandle?: boolean;
@@ -658,12 +676,17 @@ export function ResizableGroup({
    Navigation menu: top-level links with drop panels
    ============================================================ */
 export interface NavMenuLink {
+  /** Where it leads. */
   href: string;
+  /** The visible text. */
   label: ReactNode;
+  /** A line under the label. */
   description?: ReactNode;
+  /** Glyph or `<svg>`. Hidden from screen readers. */
   icon?: ReactNode;
 }
 export interface NavMenuItem {
+  /** Text of the link, or of the button that opens the panel. */
   label: string;
   /** A plain top-level link. */
   href?: string;
@@ -675,8 +698,11 @@ export interface NavMenuItem {
   columns?: 1 | 2 | 3;
 }
 export interface NavigationMenuProps extends Omit<ComponentPropsWithRef<"nav">, "children"> {
+  /** Plain links, and buttons that open a panel of links. */
   items: readonly NavMenuItem[];
+  /** Marks the current link, and the button above it. */
   currentHref?: string;
+  /** Your router's link. Set it once for the whole app on `AmoProvider` instead. */
   renderLink?: RenderLink;
   /** Landmark name. Default "Main". */
   label?: string;
@@ -836,10 +862,13 @@ function NavPanel({
    Menubar
    ============================================================ */
 export interface MenubarMenu {
+  /** Text in the bar. */
   label: string;
+  /** The same data as for `DropdownMenu`. */
   items: readonly MenuEntry[];
 }
 export interface MenubarProps extends Omit<ComponentPropsWithRef<"div">, "children"> {
+  /** The menus, from start to end. */
   menus: readonly MenubarMenu[];
   /** Accessible name. Default "Menu bar". */
   label?: string;

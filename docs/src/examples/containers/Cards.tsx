@@ -14,7 +14,7 @@ export default function Cards() {
         corner
       />
       <Card
-        href="#/containers/card"
+        href="#/components/card"
         tone="accent"
         index="ENTRY 002"
         title="Fake Fullscreen"

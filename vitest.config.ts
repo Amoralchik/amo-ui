@@ -1,9 +1,10 @@
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
+import { amoDocs } from "./docs/build/plugin";
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), amoDocs()],
   resolve: {
     alias: [
       { find: /^amo-ui$/, replacement: fileURLToPath(new URL("./src/index.ts", import.meta.url)) },

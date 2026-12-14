@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+### Changes to check when you update
+
+- `IndexList` arranges its rows by its own width instead of the screen's, so it also fits beside a sidebar. It no longer grows with its content: inside a flex row or another box that shrinks to fit, give it a width.
+
+### New
+
+- **A docs page for every component**, with a running example, its code, the usage, what goes inside what, variations and every prop. The props and their descriptions come from the source.
+- **Copy prompt** on each page: everything an AI agent needs to use that component. The menu beside it has a prompt for the whole library, the page as Markdown, and links that open it in Claude or ChatGPT.
+- The built docs have each page as a Markdown file (`components/button.md`) and an `llms.txt`.
+- Every prop has a description in your editor. Many had none.
+
+### Fixed
+
+- `Surface` sets its text color. Text directly in it was unreadable inside a `Theme` with the opposite scheme.
+
 ## 0.4.0 — 2026-12-14
 
 Covers the rest of a dashboard: charts that compare, a sidebar that remembers, a palette that searches as you type, filters, colors and unsaved changes.

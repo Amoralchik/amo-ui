@@ -19,6 +19,7 @@ export type ChartColor = number | "accent" | (string & {});
 export interface ChartSeries {
   /** Key of the value in each data row. */
   key: string;
+  /** Name in the legend, the tooltip and the data table. */
   label: string;
   /** Default: the next categorical slot; a lone series is ink. */
   color?: ChartColor;
@@ -75,7 +76,16 @@ const textW = (s: string) => s.length * 6.7;
 /* ============================================================
    Legend, tooltip, table
    ============================================================ */
-export interface ChartLegendItem { label: ReactNode; color: string; kind?: "line" | "rect"; dashed?: boolean }
+export interface ChartLegendItem {
+  /** Name of the series. */
+  label: ReactNode;
+  /** Any CSS color. */
+  color: string;
+  /** Shape of the key. Default "rect". */
+  kind?: "line" | "rect";
+  /** For a dashed line. */
+  dashed?: boolean;
+}
 const Key = ({ color, kind, dashed }: Omit<ChartLegendItem, "label">) => (
   <span
     className={cx("amo-chart-key", kind === "line" && "amo-chart-key--line", dashed && "amo-chart-key--dashed")}
@@ -84,7 +94,10 @@ const Key = ({ color, kind, dashed }: Omit<ChartLegendItem, "label">) => (
   />
 );
 /** Keys for two or more series. Text stays in ink; the mark beside it carries the color. */
-export function ChartLegend({ items, className, ...rest }: { items: readonly ChartLegendItem[] } & ComponentPropsWithRef<"ul">) {
+export function ChartLegend({ items, className, ...rest }: {
+  /** One per series, in order. */
+  items: readonly ChartLegendItem[];
+} & ComponentPropsWithRef<"ul">) {
   return (
     <ul role="list" className={cx("amo-chart-legend", className)} {...rest}>
       {items.map((it, i) => (
@@ -214,16 +227,20 @@ function Live({ text }: { text: string }) {
    Cartesian base: lines and columns share axes, hover, keyboard
    ============================================================ */
 export interface ReferenceLine {
+  /** Where the line is, on the value axis. */
   value: number;
+  /** Printed on the line, and a row of the data table. */
   label: string;
   /** ComboChart: the scale the value belongs to. Default "start". */
   axis?: "start" | "end";
 }
 
 interface CartesianCommon extends Omit<ComponentPropsWithRef<"div">, "children"> {
+  /** One object per point of the x axis. */
   data: readonly ChartRow[];
   /** Key of the x value (a category or a date string) in each row. */
   x: string;
+  /** What to draw from each row. */
   series: readonly ChartSeries[];
   /** Accessible name: what the chart shows. */
   label: string;
@@ -231,7 +248,9 @@ interface CartesianCommon extends Omit<ComponentPropsWithRef<"div">, "children">
   summary?: ReactNode;
   /** Plot height in px. Default 220. */
   height?: number;
+  /** How the labels of the x axis are written. */
   xFormat?: (value: unknown, index: number) => string;
+  /** How values are written. Default: 1,234, and 12K from 10,000 up. */
   yFormat?: (value: number) => string;
   /** Your own ticks for a scale that has to reach `max`, e.g. `durationTicks`. Default: round numbers. */
   yTicks?: (max: number) => number[];
@@ -249,6 +268,7 @@ interface CartesianCommon extends Omit<ComponentPropsWithRef<"div">, "children">
   visible?: readonly string[];
   /** Keys of the series to draw at first. Default: all. */
   defaultVisible?: readonly string[];
+  /** Called with the keys that are on. */
   onVisibleChange?: (keys: string[]) => void;
   /** localStorage key that remembers which series are on. */
   storageKey?: string;
@@ -656,6 +676,7 @@ export interface ComboSeries extends ChartSeries {
 export interface ChartAxis {
   /** What the scale counts. Printed above the axis and named in the data table. */
   label: string;
+  /** How values of this axis are written. */
   format?: (value: number) => string;
   /** Your own ticks for a scale that has to reach `max`. Default: round numbers on the gridlines of the other scale. */
   ticks?: (max: number) => number[];
@@ -663,6 +684,7 @@ export interface ChartAxis {
   zero?: boolean;
 }
 export interface ComboChartProps extends Omit<CartesianCommon, "series" | "yFormat" | "yTicks"> {
+  /** Columns and lines, each on one of the two axes. */
   series: readonly ComboSeries[];
   /** Both scales, each with a label. */
   axes: { start: ChartAxis; end: ChartAxis };
@@ -682,18 +704,23 @@ export function ComboChart({ series, ...rest }: ComboChartProps) {
    Bar list: ranked horizontal bars in HTML
    ============================================================ */
 export interface BarListItem {
+  /** Name of the row. */
   label: ReactNode;
+  /** Sets the length of the bar. */
   value: number;
   /** Text on the right instead of the formatted value ("1,284 · 32%"). */
   hint?: ReactNode;
+  /** Makes the label a link. */
   href?: string;
   /** Leading glyph or Avatar. */
   icon?: ReactNode;
 }
 export interface BarListProps extends Omit<ComponentPropsWithRef<"ol">, "children"> {
+  /** The rows, in the order you want them. */
   items: readonly BarListItem[];
   /** Rows that get the accent (index in items). */
   highlight?: number | readonly number[];
+  /** How values are written. */
   valueFormat?: (n: number) => string;
   /** Bars scale to this instead of the largest value (e.g. a total, for shares). */
   max?: number;
@@ -728,11 +755,13 @@ export function BarList({ items, highlight, valueFormat, max, className, ...rest
    Sparkline
    ============================================================ */
 export interface SparklineProps extends Omit<ComponentPropsWithRef<"span">, "children" | "color"> {
+  /** The points, evenly spaced. null is a gap. */
   values: readonly (number | null)[];
   /** Accessible summary, e.g. "Messages, last 14 days, rising". Omit to hide it from screen readers. */
   label?: string;
   /** Height in px. Default 32. Width follows the container. */
   height?: number;
+  /** A light fill under the line. */
   area?: boolean;
   /** Line color: "accent", a slot (1–8) or any CSS color. Default ink. */
   color?: ChartColor;
@@ -743,6 +772,7 @@ export interface SparklineProps extends Omit<ComponentPropsWithRef<"span">, "chi
    * That adds a tab stop, so leave them out in long tables, and inside links and buttons.
    */
   names?: readonly string[];
+  /** How values are written. */
   valueFormat?: (n: number) => string;
 }
 /** A word-sized trend with no axes. Scales to its box, so it prerenders. */
@@ -815,9 +845,18 @@ export function Sparkline({
 /* ============================================================
    Donut
    ============================================================ */
-export interface ChartPart { label: string; value: number; color?: ChartColor }
+export interface ChartPart {
+  /** Name in the legend and the data table. */
+  label: string;
+  /** Its size. Zero draws nothing. */
+  value: number;
+  /** A slot 1–8, "accent" or any CSS color. Default: the slots in order. */
+  color?: ChartColor;
+}
 export interface DonutChartProps extends Omit<ComponentPropsWithRef<"div">, "children"> {
+  /** The parts of the whole. */
   parts: readonly ChartPart[];
+  /** Accessible name, and caption of the data table. */
   label: string;
   /** Outer size in px. Default 168. */
   size?: number;
@@ -827,6 +866,7 @@ export interface DonutChartProps extends Omit<ComponentPropsWithRef<"div">, "chi
   center?: ReactNode | null;
   /** Caption under the middle number. */
   centerLabel?: ReactNode;
+  /** How values are written. */
   valueFormat?: (n: number) => string;
   /** Parts past this many fold into "Other". Default 6 (8 at most). */
   maxParts?: number;
@@ -976,10 +1016,13 @@ export function DonutChart({
    Segmented bar: one whole split into parts
    ============================================================ */
 export interface SegmentedBarProps extends Omit<ComponentPropsWithRef<"div">, "children"> {
+  /** The parts of the whole, in the order drawn. */
   parts: readonly ChartPart[];
+  /** Accessible name, and caption of the data table. */
   label: string;
   /** thin: 8px, no text. tall: 28px, each share printed inside. Default "thin". */
   size?: "thin" | "tall";
+  /** How values are written. */
   valueFormat?: (n: number) => string;
   /** Legend under the bar. Default true. */
   legend?: boolean;
@@ -1091,7 +1134,9 @@ export interface HeatmapProps extends Omit<ComponentPropsWithRef<"div">, "childr
   columns: readonly string[];
   /** values[row][column]. */
   values: readonly (readonly number[])[];
+  /** Accessible name, and caption of the data table. */
   label: string;
+  /** How values are written. */
   valueFormat?: (n: number) => string;
   /** Show every nth column name. Default: fit about 12. */
   columnLabelEvery?: number;
@@ -1103,6 +1148,7 @@ export interface HeatmapProps extends Omit<ComponentPropsWithRef<"div">, "childr
   rowTotal?: { label: string; value: (values: readonly number[], row: number) => number };
   /** One line above the grid that says what to see in it. */
   summary?: ReactNode;
+  /** Adds a visible button for the data table. */
   showTable?: boolean;
 }
 

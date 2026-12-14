@@ -14,7 +14,7 @@ export default function MenuDemo() {
           { label: "Open dashboard", shortcut: <Kbd>G D</Kbd>, onSelect: () => toast({ title: "Dashboard" }) },
           { label: "Copy server ID", shortcut: "⌘C", onSelect: () => toast({ title: "Copied" }) },
           { label: "Export CSV", onSelect: () => toast({ title: "Export started" }) },
-          { label: "Settings", href: "#/overlays/menu" },
+          { label: "Settings", href: "#/components/dropdown-menu" },
           { type: "separator" },
           { label: "Pause tracking", disabled: true },
           { label: "Remove bot", tone: "danger", onSelect: () => toast({ title: "Removed", tone: "fault" }) },

@@ -4,7 +4,7 @@ export default function PageHeaderDemo() {
   return (
     <PageHeader
       level={2}
-      eyebrow={<Breadcrumb items={[{ label: "Insights", href: "#/shell/page-header" }, { label: "Members" }]} />}
+      eyebrow={<Breadcrumb items={[{ label: "Insights", href: "#/components/page-header" }, { label: "Members" }]} />}
       icon="☰"
       title="Members"
       description="Everyone who posted or joined voice in the selected range. Click a row for details."

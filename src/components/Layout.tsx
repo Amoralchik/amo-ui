@@ -3,7 +3,10 @@ import { cx, px, space, vars, type BlockTag, type Length, type Space } from "../
 import { formatNumber } from "../format";
 import { useWords } from "./Provider";
 
-type BoxProps = ComponentPropsWithRef<"div"> & { as?: BlockTag };
+type BoxProps = ComponentPropsWithRef<"div"> & {
+  /** The element to render. */
+  as?: BlockTag;
+};
 
 /* ---------------- Container ---------------- */
 /** Centered, max-width wrapper with the fluid gutter. */
@@ -17,6 +20,7 @@ export interface GridProps extends BoxProps {
   cols?: number;
   /** Columns below 760px. Default 1. */
   colsSm?: number;
+  /** Space between the children: a step of the scale, or a CSS length. */
   gap?: Space;
 }
 /** Explicit column grid. Children use <GridSpan span={n}>. */
@@ -29,11 +33,14 @@ export function Grid({ as = "div", cols, colsSm, gap, className, style, ...rest 
 }
 
 export interface GridSpanProps extends BoxProps {
+  /** How many of the 12 columns. */
   span?: number;
   /** Span below 760px. Defaults to full width. */
   spanSm?: number;
+  /** All columns. */
   full?: boolean;
 }
+/** A cell of a `Grid`. */
 export function GridSpan({ as = "div", span, spanSm, full, className, style, ...rest }: GridSpanProps) {
   return createElement(as, {
     className: cx(full ? "amo-span-full" : "amo-span", className),
@@ -45,6 +52,7 @@ export function GridSpan({ as = "div", span, spanSm, full, className, style, ...
 export interface AutoGridProps extends BoxProps {
   /** Minimum item width before wrapping. Default 240px. */
   min?: Length;
+  /** Space between the children: a step of the scale, or a CSS length. */
   gap?: Space;
   /** Separate cells with rules instead of gaps, like a spec table. "strong" draws 2px ink rules. */
   ruled?: boolean | "strong";
@@ -80,7 +88,10 @@ export function AutoGrid({ as = "div", min, gap, ruled, cols, stagger, className
 }
 
 /* ---------------- Flow ---------------- */
-export interface FlowProps extends BoxProps { gap?: Space }
+export interface FlowProps extends BoxProps {
+  /** Space between the children: a step of the scale, or a CSS length. */
+  gap?: Space;
+}
 
 /** Vertical flow with a consistent gap. */
 export function Stack({ as = "div", gap, className, style, ...rest }: FlowProps) {
@@ -90,7 +101,10 @@ export function Stack({ as = "div", gap, className, style, ...rest }: FlowProps)
 export function Cluster({ as = "div", gap, className, style, ...rest }: FlowProps) {
   return createElement(as, { className: cx("amo-cluster", className), style: vars(style, { "--gap": space(gap) }), ...rest });
 }
-export interface SplitProps extends FlowProps { align?: "start" | "center" | "end" | "baseline" | "stretch" }
+export interface SplitProps extends FlowProps {
+  /** Vertical alignment of the two sides. */
+  align?: "start" | "center" | "end" | "baseline" | "stretch";
+}
 /** Items pushed to opposite ends. */
 export function Split({ as = "div", gap, align, className, style, ...rest }: SplitProps) {
   return createElement(as, {
@@ -104,6 +118,7 @@ export function Split({ as = "div", gap, align, className, style, ...rest }: Spl
 export interface RailLayoutProps extends BoxProps {
   /** Content of the left meta rail. */
   rail: ReactNode;
+  /** Passed to the rail's `<aside>`. */
   railProps?: ComponentPropsWithRef<"aside">;
 }
 /** Meta rail on the left, content on the right. Stacks below 760px. */
@@ -117,6 +132,7 @@ export function RailLayout({ as = "div", rail, railProps, className, children, .
 }
 
 /* ---------------- Section ---------------- */
+/** A part of a page, with the space above and below it. */
 export function Section({ as = "section", className, ...rest }: BoxProps) {
   return createElement(as, { className: cx("amo-section", className), ...rest });
 }
@@ -124,12 +140,15 @@ export function Section({ as = "section", className, ...rest }: BoxProps) {
 export interface SectionHeadProps extends Omit<ComponentPropsWithRef<"header">, "title"> {
   /** "01 / Selected entries" */
   num?: ReactNode;
+  /** The heading. */
   title: ReactNode;
+  /** A paragraph beside the title. */
   lede?: ReactNode;
   /** Title left, lede right. */
   split?: boolean;
   /** Heading level for the title. Default 2. */
   level?: 1 | 2 | 3;
+  /** Id of the heading, for `aria-labelledby` on the section. */
   titleId?: string;
 }
 /** Numbered section header: mono index, giant title, lede. */
@@ -150,6 +169,7 @@ export function SectionHead({ num, title, lede, split, level = 2, titleId, class
 }
 
 export interface SectionTitleProps extends Omit<ComponentPropsWithRef<"div">, "title"> {
+  /** The heading. */
   title: ReactNode;
   /** Number in a small box after the title. Numbers are formatted for the locale. */
   count?: ReactNode;
@@ -157,6 +177,7 @@ export interface SectionTitleProps extends Omit<ComponentPropsWithRef<"div">, "t
   mark?: "hatch" | "none";
   /** Heading level. Default 2. */
   level?: 2 | 3 | 4;
+  /** Id of the heading, for `aria-labelledby` on the section. */
   titleId?: string;
 }
 /** Title of a block on a dashboard page: the tool-sized sibling of SectionHead. */
@@ -174,6 +195,7 @@ export function SectionTitle({ title, count, mark = "hatch", level = 2, titleId,
 
 /* ---------------- Surfaces ---------------- */
 export interface SurfaceProps extends BoxProps {
+  /** "accent" and "inverse" remap the tokens inside, so nested parts adapt. */
   tone?: "paper" | "paper-2" | "paper-3" | "accent" | "inverse";
   /** 1px hairline or 2px strong border. */
   rule?: boolean | "strong";
@@ -203,6 +225,9 @@ export function Surface({ as = "div", tone = "paper", rule, shadow, lift, classN
 }
 
 /** Rotated side text for poster rails. Reads bottom-to-top by default. */
-export function VerticalText({ down, className, ...rest }: ComponentPropsWithRef<"span"> & { down?: boolean }) {
+export function VerticalText({ down, className, ...rest }: ComponentPropsWithRef<"span"> & {
+  /** Reads top to bottom. */
+  down?: boolean;
+}) {
   return <span className={cx(down ? "amo-vertical--down" : "amo-vertical", className)} {...rest} />;
 }

@@ -6,7 +6,9 @@ export type ButtonVariant = "default" | "accent" | "ink" | "ghost" | "danger";
 export type ButtonSize = "xs" | "sm" | "md" | "lg";
 
 interface ButtonOwnProps {
+  /** "accent" is the primary action: use one per view. */
   variant?: ButtonVariant;
+  /** 48px tall by default. "xs" 28, "sm" 36, "lg" 60; all smaller in compact density. */
   size?: ButtonSize;
   /** Full width. */
   block?: boolean;
@@ -14,11 +16,15 @@ interface ButtonOwnProps {
   busy?: boolean;
   /** Trailing glyph that nudges forward on hover. `true` renders →, flipped in right-to-left text. */
   arrow?: boolean | ReactNode;
+  /** With `href`, the link is removed and clicks do nothing. */
   disabled?: boolean;
 }
 
 type AsButton = ButtonOwnProps & ComponentPropsWithRef<"button"> & { href?: undefined };
-type AsAnchor = ButtonOwnProps & Omit<ComponentPropsWithRef<"a">, "type"> & { href: string };
+type AsAnchor = ButtonOwnProps & Omit<ComponentPropsWithRef<"a">, "type"> & {
+  /** Renders an `<a>`, through your router's link. */
+  href: string;
+};
 export type ButtonProps = AsButton | AsAnchor;
 
 function classes({ variant = "default", size = "md", block }: ButtonOwnProps, extra?: string) {
@@ -76,7 +82,9 @@ export interface IconButtonProps extends Omit<ComponentPropsWithRef<"button">, "
   label: string;
   /** The glyph or <svg>. Hidden from assistive tech. */
   icon: ReactNode;
+  /** Same as Button. */
   variant?: ButtonVariant;
+  /** Same as Button. */
   size?: ButtonSize;
   /** Circle instead of square, for circled-glyph buttons. */
   round?: boolean;

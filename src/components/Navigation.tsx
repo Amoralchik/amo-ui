@@ -17,24 +17,31 @@ export type { NavLinkRenderProps, RenderLink } from "../link";
    Top bar
    ============================================================ */
 export interface TopBarLink {
+  /** Where it leads. */
   href: string;
+  /** The visible text. */
   label: ReactNode;
   /** Small index before the label: "01". */
   num?: ReactNode;
+  /** Marks the current page with `aria-current`. */
   current?: boolean;
 }
 export interface TopBarProps extends ComponentPropsWithRef<"header"> {
   /** Logo / name on the left. */
   brand?: ReactNode;
+  /** Default "/". */
   brandHref?: string;
+  /** The numbered links. They fold into a menu on phones. */
   links?: readonly TopBarLink[];
   /** Right side: theme switch, buttons. Stays visible on mobile. */
   actions?: ReactNode;
+  /** Stays at the top while the page scrolls. */
   sticky?: boolean;
   /** Accessible name for the nav. Default "Main". */
   navLabel?: string;
   /** Where the links sit: next to the brand (default) or pushed right, next to the actions. */
   navAlign?: "start" | "end";
+  /** Your router's link. Set it once for the whole app on `AmoProvider` instead. */
   renderLink?: RenderLink;
 }
 /** Site header: brand, nav links (collapse to a menu below 760px), actions. */
@@ -100,18 +107,27 @@ export function TopBar({
    Tabs
    ============================================================ */
 export interface TabItem<V extends string = string> {
+  /** What onChange gives back. */
   value: V;
+  /** Text of the tab. */
   label: ReactNode;
+  /** Its panel. */
   content?: ReactNode;
   /** Small counter badge. */
   count?: ReactNode;
+  /** Can't be used. */
   disabled?: boolean;
 }
 export interface TabsProps<V extends string = string> extends Omit<ComponentPropsWithRef<"div">, "onChange" | "defaultValue"> {
+  /** What it shows, in order. */
   items: readonly TabItem<V>[];
+  /** Controlled value. */
   value?: V;
+  /** First value, when uncontrolled. */
   defaultValue?: V;
+  /** Called with the new value. */
   onChange?: (value: V) => void;
+  /** An underline, or boxes. */
   variant?: "line" | "boxed";
   /** Accessible name for the tab list. */
   label?: string;
@@ -194,12 +210,18 @@ export function Tabs<V extends string = string>({
 /* ============================================================
    Breadcrumb
    ============================================================ */
-export interface BreadcrumbItem { label: ReactNode; href?: string }
+export interface BreadcrumbItem {
+  /** The visible text. */
+  label: ReactNode;
+  /** Where it leads. Without one it is plain text. */
+  href?: string;
+}
 export interface BreadcrumbProps extends ComponentPropsWithRef<"nav"> {
   /** The last item is the current page. */
   items: readonly BreadcrumbItem[];
   /** Leading ">" in the accent. */
   prompt?: boolean;
+  /** Your router's link. Set it once for the whole app on `AmoProvider` instead. */
   renderLink?: RenderLink;
 }
 /** Path trail: HOME / PROJECTS / REM. */
@@ -246,7 +268,9 @@ export function pageRange(page: number, count: number, siblings = 1): (number | 
 export interface PaginationProps extends Omit<ComponentPropsWithRef<"nav">, "onChange"> {
   /** Current page, 1-based. */
   page: number;
+  /** How many pages there are. */
   count: number;
+  /** Renders buttons, and is called with the page. */
   onPageChange?: (page: number) => void;
   /** Render links instead of buttons. */
   getHref?: (page: number) => string;
@@ -254,6 +278,7 @@ export interface PaginationProps extends Omit<ComponentPropsWithRef<"nav">, "onC
   siblings?: number;
   /** Zero-pad numbers: 01, 02… Default true. */
   pad?: boolean;
+  /** Your router's link. Set it once for the whole app on `AmoProvider` instead. */
   renderLink?: RenderLink;
   /** Words, for translation. prevPage, nextPage and page are read by screen readers. */
   labels?: Partial<PaginationLabels>;
@@ -319,6 +344,7 @@ export interface Command {
   hint?: ReactNode;
   /** Keys shown as <kbd>: ["G", "H"]. Display only. */
   shortcut?: readonly string[];
+  /** Glyph or `<svg>`. Hidden from screen readers. */
   icon?: ReactNode;
   /** Draws the label your way, for a row with an avatar or a second line. You get the label with its matches marked. */
   render?: (label: ReactNode) => ReactNode;
@@ -326,7 +352,9 @@ export interface Command {
   checked?: boolean;
   /** Never filtered out: "Search everything for “abc”". Listed after the matches. */
   always?: boolean;
+  /** Can't be used. */
   disabled?: boolean;
+  /** Runs it. */
   onSelect?: () => void;
 }
 
@@ -380,11 +408,15 @@ export function useRecentCommands(storageKey: string, limit = 5): [ids: string[]
 }
 
 export interface CommandPaletteProps {
+  /** Is it shown? Always controlled; see `useCommandPalette()`. */
   open: boolean;
+  /** Called with false when it closes. */
   onOpenChange: (open: boolean) => void;
+  /** Everything it can find. */
   commands: readonly Command[];
   /** The search text, when you keep it yourself, for example to load results. It is cleared when the palette closes. */
   query?: string;
+  /** Called with the search text. */
   onQueryChange?: (query: string) => void;
   /** Results are on their way: adds a busy row under the ones already there. */
   loading?: boolean;
@@ -392,6 +424,7 @@ export interface CommandPaletteProps {
   keepGroups?: boolean;
   /** Runs for every command, before its own `onSelect`. */
   onRun?: (command: Command) => void;
+  /** Shown while it is empty. */
   placeholder?: string;
   /** Shown when nothing matches. */
   empty?: ReactNode;
@@ -399,6 +432,7 @@ export interface CommandPaletteProps {
   label?: string;
   /** Hide the key hints footer. */
   hideFooter?: boolean;
+  /** On the dialog. */
   className?: string;
 }
 /**

@@ -11,10 +11,16 @@ import { useWords } from "./Provider";
    Table
    ============================================================ */
 export type SortDirection = "ascending" | "descending";
-export interface SortState<K extends string = string> { key: K; direction: SortDirection }
+export interface SortState<K extends string = string> {
+  /** The column's `key`. */
+  key: K;
+  direction: SortDirection;
+}
 
 export interface TableColumn<T, K extends string = string> {
+  /** The field of the row, or any other name together with `render`. */
   key: K;
+  /** Text of the header cell. */
   header: ReactNode;
   /** Cell content. Default: row[key]. */
   render?: (row: T, index: number) => ReactNode;
@@ -22,9 +28,11 @@ export interface TableColumn<T, K extends string = string> {
   sortValue?: (row: T) => string | number | null | undefined;
   /** Sort by row[key] without a sortValue. */
   sortable?: boolean;
+  /** Default: the end for numeric columns. */
   align?: "start" | "center" | "end";
   /** Monospace cells (ids, hashes, timestamps). */
   mono?: boolean;
+  /** Any CSS width. */
   width?: Length;
   /** The column never gets narrower; the table scrolls sideways instead. */
   minWidth?: Length;
@@ -39,14 +47,19 @@ export interface TableColumn<T, K extends string = string> {
 }
 
 export interface TableProps<T, K extends string = string> extends Omit<ComponentPropsWithRef<"table">, "children" | "frame"> {
+  /** What to show of each row. */
   columns: readonly TableColumn<T, K>[];
+  /** The data. */
   rows: readonly T[];
   /** Stable key per row. Default: index. */
   rowKey?: (row: T, index: number) => Key;
+  /** Name of the table. */
   caption?: ReactNode;
   /** Shown when rows is empty. */
   empty?: ReactNode;
+  /** Lower rows. */
   dense?: boolean;
+  /** Shades every second row. */
   striped?: boolean;
   /** Vertical rules between cells. */
   ruled?: boolean;
@@ -54,7 +67,9 @@ export interface TableProps<T, K extends string = string> extends Omit<Component
   numbered?: boolean;
   /** Controlled sort. */
   sort?: SortState<K> | null;
+  /** First sorting, when uncontrolled. */
   defaultSort?: SortState<K> | null;
+  /** Called when a header is clicked. null means unsorted. */
   onSortChange?: (sort: SortState<K> | null) => void;
   /** Rows already come sorted (by a server, say): headers only report the choice. */
   manualSort?: boolean;
@@ -217,14 +232,17 @@ export function Table<T, K extends string = string>({
 export interface MarqueeProps extends Omit<ComponentPropsWithRef<"div">, "children"> {
   /** Items to loop. An array is joined with `separator`. */
   children: ReactNode;
+  /** Between the items. */
   separator?: ReactNode;
   /** Seconds per loop. Default 30. */
   duration?: number;
+  /** Runs the other way. */
   reverse?: boolean;
   /** Pause on hover and focus. Default true. */
   pauseOnHover?: boolean;
   /** display: poster-size type. label: mono ticker. */
   variant?: "plain" | "display" | "label";
+  /** Space between the items. */
   gap?: Length;
   /** Copies of the items per track, for short content on wide screens. Default 1. */
   repeat?: number;
@@ -278,7 +296,9 @@ export interface TopoProps extends Omit<ComponentPropsWithRef<"svg">, "children"
   roughness?: number;
   /** Every nth line is drawn thicker. 0 disables. Default 5. */
   major?: number;
+  /** Color of the lines. */
   color?: string;
+  /** Width of the lines in px. */
   weight?: number;
   /** viewBox aspect, width / height. Default 4 / 3. The SVG covers its box (slice). */
   aspect?: number;
@@ -446,6 +466,7 @@ export function Topo({
    Ground
    ============================================================ */
 export interface GroundProps extends Omit<ComponentPropsWithRef<"div">, "children"> {
+  /** What is drawn behind the page. */
   pattern?: "topo" | "dots" | "grid";
   /** Pattern color. Default ink. */
   color?: string;
@@ -479,8 +500,11 @@ export function Ground({ pattern = "topo", color, opacity, size, seed = "amo", c
    Circle icon
    ============================================================ */
 export interface CircleIconProps extends ComponentPropsWithRef<"span"> {
+  /** How big it is. */
   size?: "sm" | "md" | "lg" | "xl";
+  /** Fill of the circle. */
   tone?: "default" | "ink" | "accent";
+  /** A dashed outline. */
   dashed?: boolean;
   /** Dashed outer ring. */
   ticks?: boolean;
@@ -513,8 +537,11 @@ export function CircleIcon({ size = "md", tone = "default", dashed, ticks, label
    Arc gauge
    ============================================================ */
 export interface ArcGaugeProps extends Omit<ComponentPropsWithRef<"div">, "children"> {
+  /** Where the arc ends. */
   value: number;
+  /** Start of the scale. Default 0. */
   min?: number;
+  /** End of the scale. Default 100. */
   max?: number;
   /** Caption under the value (also the accessible name). */
   label: string;
@@ -526,6 +553,7 @@ export interface ArcGaugeProps extends Omit<ComponentPropsWithRef<"div">, "child
   ticks?: number;
   /** Show min / max under the arc. */
   showScale?: boolean;
+  /** Color of the arc. */
   tone?: "accent" | "ink" | "ok" | "warn" | "fault";
   /** Width in px. Default 200. Under 72px only the arc and a larger number are left, so it fits a table row at 28px. */
   size?: number;
@@ -596,9 +624,13 @@ export function ArcGauge({
    Corner meta
    ============================================================ */
 export interface CornerMetaProps extends ComponentPropsWithRef<"div"> {
+  /** Text in this corner. */
   topLeft?: ReactNode;
+  /** Text in this corner. */
   topRight?: ReactNode;
+  /** Text in this corner. */
   bottomLeft?: ReactNode;
+  /** Text in this corner. */
   bottomRight?: ReactNode;
   /** Crop marks in the corners. Default true. */
   marks?: boolean;
@@ -633,7 +665,9 @@ export interface IndexRowProps extends Omit<ComponentPropsWithRef<"li">, "title"
   no?: ReactNode;
   /** Label before the number. Default "ENTRY". */
   label?: ReactNode;
+  /** The giant line. */
   title: ReactNode;
+  /** A description under it. */
   text?: ReactNode;
   /** Mono line under the text: tags, stack, date. */
   meta?: ReactNode;
@@ -641,7 +675,9 @@ export interface IndexRowProps extends Omit<ComponentPropsWithRef<"li">, "title"
   media?: ReactNode;
   /** Makes the whole row a link. */
   href?: string;
+  /** Passed to the link. */
   target?: string;
+  /** Passed to the link. */
   rel?: string;
   /** Row colour for the marker and the hover fill. Any hex; default the page accent. */
   accent?: string;

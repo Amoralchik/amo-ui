@@ -9,7 +9,7 @@ export default function BarListDemo() {
         highlight={0}
         items={channels.map((c) => ({
           label: c.label,
-          href: "#/charts/bar-list",
+          href: "#/components/bar-list",
           value: c.value,
           hint: `${c.value.toLocaleString("en-US")} · ${Math.round((c.value / total) * 100)}%`,
         }))}

@@ -29,11 +29,11 @@ for (const dir of ["ltr", "rtl"] as const) {
 }
 
 test("a skin brackets the outer frames only", async ({ page }) => {
-  await openDocs(page, "containers/example");
+  await openDocs(page, "components/panel");
   const arm = (selector: string) => page.locator(selector).first().evaluate((el) => getComputedStyle(el, "::before").backgroundSize.split(" ")[0]);
-  expect(await arm("#panel .amo-panel")).toBe("0px");
+  expect(await arm("#example .amo-panel")).toBe("0px");
   await page.evaluate(() => document.documentElement.style.setProperty("--amo-bracket-size", "14px"));
-  expect(await arm("#panel .amo-panel")).toBe("14px");
-  await page.locator("#panel .amo-panel__body").first().evaluate((el) => { el.innerHTML = '<div class="amo-panel" id="nested"></div>'; });
+  expect(await arm("#example .amo-panel")).toBe("14px");
+  await page.locator("#example .amo-panel__body").first().evaluate((el) => { el.innerHTML = '<div class="amo-panel" id="nested"></div>'; });
   expect(await arm("#nested")).toBe("0px");
 });

@@ -11,7 +11,9 @@ export type Side = PhysicalSide | "start" | "end";
 export type Align = "start" | "center" | "end";
 
 export interface PlaceOptions {
+  /** Preferred side. */
   side?: Side;
+  /** Which edges line up. */
   align?: Align;
   /** Gap between anchor and floating element. Default 6. */
   offset?: number;

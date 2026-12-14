@@ -30,7 +30,9 @@ export function Link({ kind, quiet, accent, className, target, rel, href, ...res
 export type Tone = "default" | "accent" | "ink" | "ok" | "warn" | "fault";
 
 export interface TagProps extends ComponentPropsWithRef<"span"> {
+  /** Color of the label. */
   tone?: Tone;
+  /** How big it is. */
   size?: "md" | "lg";
   /** Leading status dot. */
   dot?: boolean;
@@ -46,6 +48,7 @@ export function Tag({ tone = "default", size = "md", dot, className, children, .
 }
 
 export interface DotProps extends ComponentPropsWithRef<"span"> {
+  /** Color of the square. */
   tone?: Exclude<Tone, "ink">;
   /** Stepped blink, for "in progress". */
   live?: boolean;
@@ -56,7 +59,9 @@ export function Dot({ tone = "default", live, className, ...rest }: DotProps) {
 }
 
 export interface StatusProps extends ComponentPropsWithRef<"span"> {
+  /** Color of the square. The text has to say it too. */
   tone?: DotProps["tone"];
+  /** Reads out changes. */
   live?: boolean;
 }
 /** Dot + mono label: "● ONLINE". */
@@ -88,6 +93,7 @@ export function Meta({ sep = "dot", items, className, children, ...rest }: MetaP
 
 /* ---------------- Key / value ---------------- */
 export interface KeyValueProps extends ComponentPropsWithRef<"dl"> {
+  /** Pairs of name and value. */
   items: ReadonlyArray<readonly [ReactNode, ReactNode]> | Record<string, ReactNode>;
   /** "> KEY:" prompt markers. */
   prompt?: boolean;
@@ -117,6 +123,7 @@ export function Kbd({ className, ...rest }: ComponentPropsWithRef<"kbd">) {
 
 /* ---------------- Divider ---------------- */
 export interface DividerProps extends Omit<ComponentPropsWithRef<"div">, "children"> {
+  /** A hairline, a 2px ink rule or a hazard strip. */
   variant?: "hair" | "strong" | "stripes";
   /** Text in the rule: "SEC. 04 / TOPOLOGY". */
   label?: ReactNode;

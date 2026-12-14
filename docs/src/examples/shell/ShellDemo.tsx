@@ -4,7 +4,7 @@ import { AppShell, Avatar, Breadcrumb, Button, Cluster, Item, Kbd, PageHeader, S
 function Brand() {
   const { collapsed } = useSidebar();
   return (
-    <a href="#/shell/app-shell" style={{ display: "flex", alignItems: "center", gap: 10, color: "inherit", textDecoration: "none", fontWeight: 800 }}>
+    <a href="#/components/app-shell" style={{ display: "flex", alignItems: "center", gap: 10, color: "inherit", textDecoration: "none", fontWeight: 800 }}>
       <span aria-hidden="true" style={{ display: "grid", placeItems: "center", width: 28, height: 28, background: "var(--amo-accent)", color: "var(--amo-on-accent)", fontFamily: "var(--amo-font-mono)" }}>R</span>
       {!collapsed && <span>REM<span style={{ color: "var(--amo-ink-3)", fontWeight: 400 }}> / dashboard</span></span>}
     </a>
@@ -89,7 +89,7 @@ export default function ShellDemo() {
           description="What happened on the server in the last 7 days."
           actions={<><Button size="sm">Export CSV</Button><Button size="sm" variant="accent">Share</Button></>}
         />
-        <AutoGrid min={160} gap={3}>
+        <AutoGrid min={200} gap={3}>
           <Stat label="Messages" value="12,840" />
           <Stat label="Voice hours" value="318" />
           <Stat label="Active members" value="214" />

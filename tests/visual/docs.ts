@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Page } from "@playwright/test";
+import { COMPONENTS } from "../../docs/src/components";
 
 const ORIGIN = "http://docs.test";
 const font = (pkg: string, file: string) => join("node_modules/@fontsource-variable", pkg, "files", file);
@@ -14,6 +15,15 @@ const FONT_CSS = `
 @font-face { font-family: "JetBrains Mono"; font-weight: 100 800; src: url(${ORIGIN}/mono.woff2); }`;
 
 export interface Look { theme?: "light" | "dark"; accent?: "acid" | "signal" | "cobalt"; dir?: "ltr" | "rtl"; density?: "comfortable" | "compact" }
+
+/** Go to another page in an open tab, without loading the docs again. */
+export async function visit(page: Page, slug: string) {
+  await page.evaluate((to) => { location.hash = `#/${to}`; }, slug);
+  const name = COMPONENTS.find((c) => slug === `components/${c.slug}`)?.name;
+  const title = page.locator("#main h1").first();
+  if (name) await expect(title).toHaveText(name);
+  else await expect(title).toBeVisible();
+}
 
 /** Open a page of the built docs (docs-dist/), served from disk. */
 export async function openDocs(page: Page, slug: string, { theme = "light", accent = "acid", dir = "ltr", density = "comfortable" }: Look = {}) {

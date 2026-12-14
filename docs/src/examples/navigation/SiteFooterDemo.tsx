@@ -5,7 +5,7 @@ export default function SiteFooterDemo() {
     <SiteFooter
       style={{ width: "100%" }}
       wordmark="AMOCHI.DEV"
-      items={["© 2026", <a href="#/navigation/footer">GitHub ↗</a>, <a href="#/navigation/footer">Rem ↗</a>, "Built with AMO/UI"]}
+      items={["© 2026", <a href="#/components/site-footer">GitHub ↗</a>, <a href="#/components/site-footer">Rem ↗</a>, "Built with AMO/UI"]}
       ticker="AMO SYSTEMS"
     />
   );

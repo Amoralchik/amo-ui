@@ -5,7 +5,7 @@ export default function PageHeaderDisplay() {
     <PageHeader
       variant="display"
       level={2}
-      eyebrow={<Breadcrumb items={[{ label: "Rem", href: "#/shell/page-header" }, { label: "Overview" }]} />}
+      eyebrow={<Breadcrumb items={[{ label: "Rem", href: "#/components/page-header" }, { label: "Overview" }]} />}
       title={<>Server <Hl variant="slab">pulse</Hl></>}
       description="Messages, voice and music for the last seven days."
       actions={<Button size="sm">Export</Button>}

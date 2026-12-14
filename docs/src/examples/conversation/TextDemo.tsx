@@ -2,7 +2,7 @@ import { useState } from "react";
 import { MessageText, Textarea } from "amo-ui";
 
 const START = `## This week
-**1,557** messages on the last day. Run \`/stats server\` or open [charts](#/charts/line).
+**1,557** messages on the last day. Run \`/stats server\` or open [charts](#/components/line-chart).
 
 1. General
 2. Memes

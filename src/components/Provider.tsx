@@ -30,6 +30,7 @@ export interface AmoProviderProps {
    * and `#anchors` still get a plain `<a>`.
    */
   renderLink?: RenderLink;
+  /** The app. */
   children?: ReactNode;
 }
 
@@ -55,6 +56,7 @@ export function AmoProvider({ locale, labels, renderLink, children }: AmoProvide
 }
 
 export interface AmoSettings {
+  /** Language in use. */
   locale: string;
   /** Every label, with the defaults filled in. */
   labels: AmoLabels;

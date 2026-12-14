@@ -131,9 +131,10 @@
   background: var(--amo-paper-2);
   color: var(--amo-ink);
 }
-.amo-surface   { background: var(--amo-paper); }
-.amo-surface-2 { background: var(--amo-paper-2); }
-.amo-surface-3 { background: var(--amo-paper-3); }
+/* They set the text color too: inside a nested theme the inherited one belongs to the theme outside. */
+.amo-surface   { background: var(--amo-paper); color: var(--amo-ink); }
+.amo-surface-2 { background: var(--amo-paper-2); color: var(--amo-ink); }
+.amo-surface-3 { background: var(--amo-paper-3); color: var(--amo-ink); }
 /* Accent surface: remaps the neutral tokens so anything inside (text,
    rules, buttons, tags) reads as on-accent without extra classes. */
 .amo-accent-block {

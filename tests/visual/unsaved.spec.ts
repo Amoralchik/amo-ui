@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { openDocs } from "./docs";
 
 const bar = (page: Page) => page.getByRole("region", { name: "Save changes" });
-const field = (page: Page, name: string) => page.locator("#unsaved").getByRole("textbox", { name, exact: true });
+const field = (page: Page, name: string) => page.locator("#example").getByRole("textbox", { name, exact: true });
 /** Nothing of the field is under the bar, and it is on screen. */
 const isClear = async (page: Page, name: string) => {
   const [a, b] = [(await field(page, name).boundingBox())!, (await bar(page).boundingBox())!];
@@ -10,7 +10,7 @@ const isClear = async (page: Page, name: string) => {
 };
 
 test("the demo: one section fails, the rest wait, then all are saved", async ({ page }) => {
-  await openDocs(page, "forms");
+  await openDocs(page, "components/unsaved-changes");
   await field(page, "Server name").fill("Day shift");
   await field(page, "Address").fill("http://example.com");
   await field(page, "Text").fill("Hi");
@@ -19,7 +19,7 @@ test("the demo: one section fails, the rest wait, then all are saved", async ({ 
   await bar(page).getByRole("button", { name: "Save" }).click();
   await expect(bar(page).getByRole("alert")).toHaveText("Could not save: Webhook");
   await expect(bar(page)).toContainText("Changes in 2 sections");
-  await expect(page.locator("#unsaved .amo-field__error")).toContainText("the address has to start with https://");
+  await expect(page.locator("#example .amo-field__error")).toContainText("the address has to start with https://");
   await field(page, "Address").fill("https://example.com");
   await bar(page).getByRole("button", { name: "Save" }).click();
   await expect(bar(page)).toHaveCount(0);
@@ -31,7 +31,7 @@ test("the demo: one section fails, the rest wait, then all are saved", async ({ 
 for (const width of [1100, 390]) {
   test(`the bar never covers the focused field, ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 640 });
-    await openDocs(page, "forms");
+    await openDocs(page, "components/unsaved-changes");
     // The field is at the very bottom of the screen when the first key brings the bar.
     await field(page, "Server name").evaluate((el) => { el.focus(); scrollBy(0, el.getBoundingClientRect().bottom - innerHeight + 4); });
     await page.keyboard.type("!");
@@ -46,7 +46,7 @@ for (const width of [1100, 390]) {
 
 test("toasts stay above the bar", async ({ page }) => {
   await page.setViewportSize({ width: 1100, height: 480 }); // the page goes on below, so the bar sticks to the bottom
-  await openDocs(page, "forms");
+  await openDocs(page, "components/unsaved-changes");
   await field(page, "Message").fill("News");
   await field(page, "Server name").fill("Day shift");
   await page.getByRole("button", { name: "Post" }).click();
@@ -59,7 +59,7 @@ test("toasts stay above the bar", async ({ page }) => {
 });
 
 test("closing the page asks only while something is unsaved", async ({ page }) => {
-  await openDocs(page, "forms");
+  await openDocs(page, "components/unsaved-changes");
   const asked: string[] = [];
   page.on("dialog", (d) => { asked.push(d.type()); void d.accept(); });
   await field(page, "Server name").click();

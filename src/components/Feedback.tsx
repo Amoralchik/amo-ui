@@ -19,6 +19,7 @@ export interface AlertProps extends Omit<ComponentPropsWithRef<"div">, "title"> 
   tone?: FeedbackTone;
   /** Mono state label. Default from tone: NOTE / NOTICE / STABLE / FAULT / INITIALIZING. Pass null to hide. */
   state?: ReactNode;
+  /** The message in a few words. */
   title?: ReactNode;
   /** Buttons under the text. */
   actions?: ReactNode;
@@ -56,6 +57,7 @@ export function Alert({
 export interface ProgressProps extends Omit<ComponentPropsWithRef<"div">, "children"> {
   /** 0…max. Omit for indeterminate (bar variant only). */
   value?: number;
+  /** What counts as full. Default 100. */
   max?: number;
   /** bar: continuous. segments: discrete cells. dots: ●●●○○ readout. */
   variant?: "bar" | "segments" | "dots";
@@ -67,6 +69,7 @@ export interface ProgressProps extends Omit<ComponentPropsWithRef<"div">, "child
   showValue?: boolean;
   /** Format the value text. Default: rounded percent. */
   format?: (value: number, max: number) => ReactNode;
+  /** Color of the filled part. */
   tone?: "accent" | "ink" | "ok" | "warn" | "fault";
   /** Bar / segment height. */
   height?: Length;
@@ -120,7 +123,9 @@ export function Progress({
    Spinner
    ============================================================ */
 export interface SpinnerProps extends Omit<ComponentPropsWithRef<"span">, "children"> {
+  /** How big it is. */
   size?: "sm" | "md" | "lg";
+  /** Color of the blocks. */
   tone?: "ink" | "accent";
   /** Screen-reader text. Default "Loading". Pass null when a visible label already says it. */
   label?: string | null;
@@ -150,16 +155,21 @@ export function SpinnerText({ className, ...rest }: Omit<ComponentPropsWithRef<"
    Dialog
    ============================================================ */
 export interface DialogProps extends Omit<ComponentPropsWithRef<"dialog">, "open" | "title"> {
+  /** Is it shown? Always controlled. */
   open: boolean;
+  /** Called with false when the user closes it. */
   onOpenChange: (open: boolean) => void;
   /** Big uppercase heading (the accessible name). */
   title: ReactNode;
   /** Mono label in the header bar: "SYS / CONFIRM". */
   label?: ReactNode;
+  /** A line under the title, and the accessible description. */
   description?: ReactNode;
   /** Buttons, right-aligned. */
   footer?: ReactNode;
+  /** Color of the header bar. */
   tone?: "default" | "accent" | "fault";
+  /** How wide it is. */
   size?: "sm" | "md" | "lg";
   /** Esc, backdrop click and the ✕ button close it. Default true. */
   dismissible?: boolean;
@@ -239,6 +249,7 @@ export function useToast(): { toast: Toast; dismiss: Toast["dismiss"] } {
 }
 
 export interface ToastProviderProps {
+  /** The app. */
   children?: ReactNode;
   /** Default "bottom-end". start and end follow the text direction; left and right never flip. */
   position?: `${"top" | "bottom"}-${"start" | "end" | "left" | "right"}`;
