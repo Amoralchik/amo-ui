@@ -1,6 +1,6 @@
 {
   "name": "amo-ui",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "A technical-editorial React UI library: huge condensed type, tiny mono metadata, one loud accent. TypeScript, zero runtime dependencies.",
   "type": "module",
   "license": "MIT",

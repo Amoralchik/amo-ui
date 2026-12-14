@@ -1,6 +1,6 @@
 # Setup guides
 
-Each guide starts from an empty project and ends with a working page. Install AMO/UI first, as the [README](../../README.md#install--use) says. The guides need version 0.3.0 or newer.
+Each guide starts from an empty project and ends with a working page. Install AMO/UI first, as the [README](../../README.md#install--use) says. The guides need version 0.4.0 or newer.
 
 | Your app | Guide |
 |---|---|
