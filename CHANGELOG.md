@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 — 2026-12-14
+
+Covers the rest of a dashboard: charts that compare, a sidebar that remembers, a palette that searches as you type, filters, colors and unsaved changes.
 
 ### Changes to check when you update
 
@@ -23,6 +25,9 @@
 - `Heatmap` has `ramp="accent"`, five steps of the nearest accent, and `rowTotal` for a sum or peak per row.
 - `SegmentedBar` has `ramp="accent"` for ranked parts and `rest` for what is left of the whole.
 - **Readable sparklines, segmented bars and donuts.** `Sparkline` takes `names`, one per value: hovering, touching and the arrow keys then read the points. `Stat` passes them on with `sparkNames` and `sparkFormat`. `SegmentedBar` and `DonutChart` do the same for their parts and light up the matching row of the legend.
+- `summary` on charts: one line above the plot, read out with it.
+- `ArcGauge` fits a table row at 28px.
+- Charts with unchanged data skip most of their work when the page around them renders again: the data tables and the cells of a `Heatmap` stay as they are.
 - **A folded rail that fits.** Mark links `pinned`: the folded `Sidebar` shows those and the current page, and the rest go into one "More" menu.
 - **Remembered groups.** `Sidebar` takes `storageKey`, or `folded` and `onFoldedChange`. Arriving on a page in a folded group opens it. Reloading brings back the rail and the groups without a jump, also on server-rendered pages; under a strict Content-Security-Policy, pass `nonce` to `AppShell` or use `shellScriptHash()`.
 - `match` on a sidebar link: the pages it stands for. `shortcut` on one: a key hint for the folded tooltip.
@@ -40,9 +45,6 @@
 - `AccentPicker` shows the accents of the `ThemeProvider` as swatches, with one for the user's own color. `useTheme()` gives `accentVars`, to draw your own.
 - **Unsaved changes.** `UnsavedChanges` collects the forms of a page with `useDirtySection()`: one bar with Discard and Save, and a question before leaving. Saving goes in page order and stops at the first failure. A new setup guide connects it to React Router or Next.js.
 - `SaveBar` is the bar alone, `useDraft()` the state of one form, and `useUnsavedGuard()` the question alone. Toasts stay above the bar.
-- `summary` on charts: one line above the plot, read out with it.
-- `ArcGauge` fits a table row at 28px.
-- Charts with unchanged data skip most of their work when the page around them renders again: the data tables and the cells of a `Heatmap` stay as they are.
 
 ### Fixed
 
