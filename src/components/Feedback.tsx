@@ -126,23 +126,25 @@ export function Progress({
 export interface SpinnerProps extends Omit<ComponentPropsWithRef<"span">, "children"> {
   /** How big it is. */
   size?: "sm" | "md" | "lg";
-  /** Color of the blocks. */
+  /** `"blocks"`: four squares stepping clockwise. `"dots"`: three dots lighting in turn, as when someone is typing. */
+  variant?: "blocks" | "dots";
+  /** Color of the blocks or dots. */
   tone?: "ink" | "accent";
   /** Screen-reader text. Default "Loading". Pass null when a visible label already says it. */
   label?: string | null;
 }
-/** Four quarter-blocks stepping clockwise. */
-export function Spinner({ size = "md", tone = "ink", label: labelProp, className, ...rest }: SpinnerProps) {
+/** Shows that something is loading: four quarter-blocks stepping clockwise, or three dots in a row. */
+export function Spinner({ size = "md", variant = "blocks", tone = "ink", label: labelProp, className, ...rest }: SpinnerProps) {
   const { labels: t } = useWords();
   const label = labelProp === undefined ? t.spinner.label : labelProp;
   return (
     <span
       role={label ? "status" : undefined}
       aria-hidden={label ? undefined : true}
-      className={cx("amo-spinner", size !== "md" && `amo-spinner--${size}`, tone === "accent" && "amo-spinner--accent", className)}
+      className={cx("amo-spinner", variant === "dots" && "amo-spinner--dots", size !== "md" && `amo-spinner--${size}`, tone === "accent" && "amo-spinner--accent", className)}
       {...rest}
     >
-      <i /><i /><i /><i />
+      <i /><i /><i />{variant === "blocks" && <i />}
       {label && <span className="amo-sr-only">{label}</span>}
     </span>
   );

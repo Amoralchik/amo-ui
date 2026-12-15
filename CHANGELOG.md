@@ -18,6 +18,7 @@
 - **`onOpenChange` says why**, in Popover, DropdownMenu, Dialog, Sheet, Drawer, AlertDialog and CommandPalette. Its new second argument has `reason` (`"trigger"`, `"outside"`, `"escape"`, `"close-button"`, `"cancel-button"`, `"select"`, `"tab"`, `"close"`), the DOM `event`, and `cancel()`, which keeps it open or closed. Handlers that take only `open` work as before. The types are exported as `OpenChangeDetails`, `OpenChangeHandler` and `OpenChangeReason`.
 - `place()`, and so every popover, menu and listbox, tells CSS more: `--amo-available-height` and `--amo-available-width` (the room on its side), `--amo-anchor-width`, `--amo-anchor-height`, `--amo-transform-origin`, `data-align`, and `data-anchor-hidden` while the trigger is scrolled out of view.
 - `Hl variant="block"`: ink letters on an upright block of the accent, for a whole title. A title that wraps gets a block on every line.
+- `Spinner variant="dots"`: three dots that light in turn, for "someone is typing" or an answer on its way. It takes the same `size`, `tone` and `label`.
 - `LineChart` can draw smooth lines with `curve="smooth"`. They pass through every value and never go past one. `area="gradient"` fades the fill toward zero. The defaults look as before.
 
 ### Fixed

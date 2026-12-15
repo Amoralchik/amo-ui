@@ -126,7 +126,7 @@ const Navigation = () => (
 const Feedback = () => (
   <>
     {(["neutral", "info", "ok", "warn", "fault", "busy"] as const).map((tone) => <Alert key={tone} tone={tone} onDismiss={nothing}>Текст</Alert>)}
-    <Progress value={40} /><Spinner /><SpinnerText /><Truncate>Довгий текст</Truncate><Tooltip content="Підказка" shortcut="Ж"><Button>Наведіть</Button></Tooltip>
+    <Progress value={40} /><Spinner /><Spinner variant="dots" /><SpinnerText /><Truncate>Довгий текст</Truncate><Tooltip content="Підказка" shortcut="Ж"><Button>Наведіть</Button></Tooltip>
     <ToastProvider max={6}><Toasts /></ToastProvider>
   </>
 );

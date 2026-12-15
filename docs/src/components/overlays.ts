@@ -388,13 +388,14 @@ toast.ok("Uploaded", { id }); // replaces it`,
     {
       slug: "spinner",
       name: "Spinner",
-      lede: "Four blocks stepping round while something loads.",
+      lede: "Four blocks stepping round, or three dots in a row, while something loads.",
       example: { demo: "feedback/Spinners" },
       usage: `import { Spinner } from "amo-ui";
 
 <Spinner label="Loading stats" />`,
       parts: `Spinner
 SpinnerText — for inside a line of text`,
+      variations: [{ title: "Dots", demo: "feedback/SpinnerDots", note: "`variant=\"dots\"` says someone is writing, or an answer is on its way." }],
       notes: ["Pass `label={null}` when the text beside it already says what is loading."],
       api: ["Spinner", "SpinnerText"],
     },
