@@ -157,6 +157,8 @@ The docs import `amo-ui` through an alias to `src/index.ts` and load
   (`[aria-current]`, `[aria-invalid]`, `:disabled`).
 - Custom properties: `--amo-*` is a token, `--name` is a knob callers may set
   (`--panel-pad`), `--_name` is private to the rule.
+  The exceptions are `--amo-available-*`, `--amo-anchor-*` and `--amo-transform-origin`: `place()`
+  writes them on the floating element for CSS to read. They are not tokens and go in no skin.
 - `d-*` (docs shell) and `p-*` (Poster page) classes never go into `src/`.
 
 - `paintTheme()` and the `SCRIPT` string in `src/theme-state.ts` must do the same.

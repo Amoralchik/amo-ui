@@ -5,6 +5,7 @@
 ### Changes to check when you update
 
 - `IndexList` arranges its rows by its own width instead of the screen's, so it also fits beside a sidebar. It no longer grows with its content: inside a flex row or another box that shrinks to fit, give it a width.
+- A `Dialog`, `Sheet`, `Drawer` or `CommandPalette` now stays on screen until `open` is false. If your `onOpenChange` ignored `false` from Esc, Esc used to close it anyway; now it doesn't.
 
 ### New
 
@@ -12,9 +13,17 @@
 - **Copy prompt** on each page: everything an AI agent needs to use that component. The menu beside it has a prompt for the whole library, the page as Markdown, and links that open it in Claude or ChatGPT.
 - The built docs have each page as a Markdown file (`components/button.md`) and an `llms.txt`.
 - Every prop has a description in your editor. Many had none.
+- `Chip`: a sentence-case label with an optional icon, a value in its own color ("+1 Reputation") and a remove button. For filters that are on and picked items.
+- **`Form`, and validation in `Field`.** A Form sends nothing while a field is wrong: each Field says why, and focus goes to the first. Fields check the rules on their control (`required`, `minLength`, `type="email"`, `min`, `pattern`) and an optional `validate(value, values)`, on submit, on blur or on change (`validateOn`). The messages come from the labels, so they are in the page's language, not the browser's: new `field` group in `AmoLabels`, with Ukrainian and Russian. `errors` shows the server's answer by field name until that field changes, and `onValues` hands over the values by name. A Field also passes `name` to its control, and sets `data-touched` and `data-dirty` on its root.
+- **`onOpenChange` says why**, in Popover, DropdownMenu, Dialog, Sheet, Drawer, AlertDialog and CommandPalette. Its new second argument has `reason` (`"trigger"`, `"outside"`, `"escape"`, `"close-button"`, `"cancel-button"`, `"select"`, `"tab"`, `"close"`), the DOM `event`, and `cancel()`, which keeps it open or closed. Handlers that take only `open` work as before. The types are exported as `OpenChangeDetails`, `OpenChangeHandler` and `OpenChangeReason`.
+- `place()`, and so every popover, menu and listbox, tells CSS more: `--amo-available-height` and `--amo-available-width` (the room on its side), `--amo-anchor-width`, `--amo-anchor-height`, `--amo-transform-origin`, `data-align`, and `data-anchor-hidden` while the trigger is scrolled out of view.
+- `Hl variant="block"`: ink letters on an upright block of the accent, for a whole title. A title that wraps gets a block on every line.
+- `LineChart` can draw smooth lines with `curve="smooth"`. They pass through every value and never go past one. `area="gradient"` fades the fill toward zero. The defaults look as before.
 
 ### Fixed
 
+- A tall menu or listbox with little room above and below no longer covers its trigger. It gets shorter and scrolls.
+- Esc no longer closes a `Dialog`, `Sheet`, `Drawer` or `CommandPalette` before you answer. The browser used to close the `<dialog>` first, so one you kept open with `open={true}` was gone from the screen anyway.
 - `Surface` sets its text color. Text directly in it was unreadable inside a `Theme` with the opposite scheme.
 
 ## 0.4.0 — 2026-12-14

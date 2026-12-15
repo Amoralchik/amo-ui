@@ -110,6 +110,25 @@
 }
 .amo-accent-block .amo-hl--slab { color: var(--amo-accent); }
 .amo-accent-block .amo-hl--slab::before { background: var(--amo-on-accent); }
+/* Block: an upright accent block behind ink letters, a title set on a label.
+   Inline, so a long title wraps and every line gets its own block. An inline
+   background covers the font's whole height, which display leading is shorter
+   than: it would cover the text above and the descenders of the line before.
+   line-height: normal is that same height, so each line makes room for its
+   block and the blocks meet edge to edge, whatever the font. */
+.amo-hl--block {
+  padding-inline: 0.1em;
+  line-height: normal;
+  background: var(--amo-accent);
+  color: var(--amo-on-accent);
+  -webkit-text-stroke: 0;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.amo-accent-block .amo-hl--block { background: var(--amo-on-accent); color: var(--amo-accent); }
+@media (forced-colors: active) {
+  .amo-hl--block { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
 .amo-accent-text { color: var(--amo-accent-text); }
 
 /* Marker: accent block behind text, like a highlighted spec value */

@@ -68,6 +68,7 @@ export interface AmoLabels {
     /** Read after the scale. `max` is already formatted. */
     scale: (max: string) => string;
   };
+  chip: { remove: (name: string) => string };
   code: {
     copy: string;
     copied: string;
@@ -129,6 +130,23 @@ export interface AmoLabels {
   };
   colorPicker: { placeholder: string; panel: string; clear: string };
   datePicker: { placeholder: string; panel: string; clear: string };
+  /** What a Field says when its control fails the checks you set on it: `required`, `minLength`, `type="email"`. */
+  field: {
+    valueMissing: string;
+    /** type="email". */
+    email: string;
+    /** type="url". */
+    url: string;
+    tooShort: (min: number, format: FormatNumber) => string;
+    tooLong: (max: number, format: FormatNumber) => string;
+    /** `min` and `max` arrive written already: a number in the app's locale, or a date as the input holds it. */
+    rangeUnderflow: (min: string) => string;
+    rangeOverflow: (max: string) => string;
+    stepMismatch: string;
+    patternMismatch: string;
+    /** The browser could not read what was typed, as in a number field. */
+    badInput: string;
+  };
   dialog: {
     close: string;
     /** Header bar. */
@@ -221,6 +239,7 @@ export const en: AmoLabels = {
     table: "Data table", other: "Other", count: "Count", average: (series) => (series ? `${series}, average` : "Average"), series: "Series", less: "Less", more: "More",
     scale: (max) => `: five shades of one color, darker means more. Max ${max}.`,
   },
+  chip: { remove: (name) => `Remove ${name}` },
   code: { copy: "Copy", copied: "Copied", failed: "Copy failed", text: "text" },
   combobox: { placeholder: "Search…", empty: "No matches", toggle: "Show options" },
   commandPalette: {
@@ -247,6 +266,18 @@ export const en: AmoLabels = {
   },
   colorPicker: { placeholder: "Pick a color", panel: "Choose a color", clear: "Clear" },
   datePicker: { placeholder: "Pick a date", panel: "Choose a date", clear: "Clear" },
+  field: {
+    valueMissing: "Fill this in.",
+    email: "Enter an email address, like name@example.com.",
+    url: "Enter a web address that starts with https://.",
+    tooShort: (n, format) => `Use at least ${format(n)} ${n === 1 ? "character" : "characters"}.`,
+    tooLong: (n, format) => `Use ${format(n)} ${n === 1 ? "character" : "characters"} or fewer.`,
+    rangeUnderflow: (min) => `The lowest is ${min}.`,
+    rangeOverflow: (max) => `The highest is ${max}.`,
+    stepMismatch: "This value isn't one of the allowed steps.",
+    patternMismatch: "This isn't in the right format.",
+    badInput: "This can't be read. Check what you typed.",
+  },
   dialog: { close: "Close", label: "Dialog", faultLabel: "[ Fault ]" },
   indexRow: { entry: "ENTRY" },
   menubar: { label: "Menu bar" },

@@ -183,6 +183,31 @@ export const display: ComponentGroup = {
       api: ["Tag"],
     },
     {
+      slug: "chip",
+      name: "Chip",
+      lede: "A label with an optional icon, value and remove button: a filter that is on, a picked item, \"+1 Reputation\".",
+      example: { demo: "primitives/Chips" },
+      usage: `import { Chip } from "amo-ui";
+
+<Chip icon="⚑" value="+1" valueTone="ok">Reputation</Chip>
+<Chip onRemove={() => drop("design")}>Design</Chip>`,
+      parts: `Chip
+  icon — optional, decorative
+  value — optional, in \`valueTone\`
+  text
+  remove button — with \`onRemove\``,
+      variations: [
+        { title: "Filters you can take off", demo: "primitives/ChipFilters", note: "Each chip removes itself. Focus moves on to the next one, so the keyboard doesn't fall back to the top of the page." },
+      ],
+      notes: [
+        "The remove button is named \"Remove\" and the text. Give `removeLabel` when the children aren't plain text.",
+        "`valueTone` is only a color: \"+1\" and \"−3\" have to say it with their sign too.",
+        "Chips are not buttons. To turn options on and off, use [ToggleGroup](#/components/toggle-group) with `variant=\"pills\"`.",
+        "For uppercase categories, versions and states, use [Tag](#/components/tag).",
+      ],
+      api: ["Chip"],
+    },
+    {
       slug: "status",
       name: "Status",
       lede: "A small square light with a word beside it.",
@@ -405,6 +430,7 @@ export const charts: ComponentGroup = {
         { title: "Durations and an average", demo: "charts/DurationDemo", layout: "block", note: "`durationTicks` steps the way people count time. `average` draws the mean of the visible points." },
         { title: "Two periods", demo: "charts/PeriodDemo", layout: "block", note: "`alignPeriods()` puts two ranges on one axis, first day above first day. Name the earlier date with `x` on the series, and the tooltip shows both." },
         { title: "Lines to turn on and off", demo: "charts/ToggleDemo", layout: "block", note: "`toggleable` makes the legend buttons. A line keeps its color when others are hidden." },
+        { title: "Smooth, with a gradient", demo: "charts/SmoothDemo", layout: "block", note: "`curve=\"smooth\"` rounds the corners, and `area=\"gradient\"` fades the fill toward zero. The line passes through every value and never goes past one, so a day with nothing stays at zero." },
       ],
       notes: [
         "Focus the chart and use the arrow keys for the same readout as the pointer.",

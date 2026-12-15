@@ -240,8 +240,8 @@ Run the docs with `npm run dev`: every component has a page with an example, its
 | **Layout** | `Container` `Grid` `GridSpan` `AutoGrid` `Stack` `Cluster` `Split` `RailLayout` `Section` `SectionHead` `SectionTitle` `Surface` `VerticalText` `Theme` `ThemeProvider` + `useTheme()` `AccentPicker` `AmoProvider` + `useAmo()` |
 | **Type** | `Text` (display → micro) `Heading` `Hl` `Mark` |
 | **Patterns** | `Checker` `Stripes` `Hatch` `Dots` `GridPaper` `QuarterMark` `Block` `Ground` |
-| **Primitives** | `Button` `IconButton` `ButtonGroup` `Link` `Tag` `Dot` `Status` `Meta` `KeyValue` `Kbd` `Divider` `Steps` |
-| **Forms** | `Field` `Fieldset` `Input` `InputGroup` `InputAddon` `Textarea` `Select` `Checkbox` `Radio` `Switch` `Range` `Segmented` `ColorPicker` `ColorEditor` `Swatch` `SaveBar` `UnsavedChanges` + `useDirtySection()` `useDraft()` `useUnsavedGuard()` |
+| **Primitives** | `Button` `IconButton` `ButtonGroup` `Link` `Tag` `Chip` `Dot` `Status` `Meta` `KeyValue` `Kbd` `Divider` `Steps` |
+| **Forms** | `Form` `Field` `Fieldset` `Input` `InputGroup` `InputAddon` `Textarea` `Select` `Checkbox` `Radio` `Switch` `Range` `Segmented` `ColorPicker` `ColorEditor` `Swatch` `SaveBar` `UnsavedChanges` + `useDirtySection()` `useDraft()` `useUnsavedGuard()` |
 | **Containers** | `Card` `SpecCard` `Panel` `Stat` `Terminal` `TerminalComment` `TerminalGlyph` `CodeBlock` `Barcode` |
 | **Navigation** | `TopBar` `Tabs` `Breadcrumb` `Pagination` `CommandPalette` + `useCommandPalette()` `useRecentCommands()` `SiteFooter` |
 | **Overlays** | `Popover` `HoverCard` `DropdownMenu` `ContextMenu` `SelectMenu` `Combobox` `Sheet` `Drawer` `AlertDialog` + `place()` |

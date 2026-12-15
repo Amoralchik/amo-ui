@@ -1,10 +1,11 @@
 import {
   Fragment, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState,
-  type ComponentPropsWithRef, type KeyboardEvent, type PointerEvent, type ReactNode,
+  type ComponentPropsWithRef, type KeyboardEvent, type PointerEvent, type ReactNode, type SyntheticEvent,
 } from "react";
 import { isKey } from "../chords";
 import { filterCommands, markMatches } from "../command-search";
 import { useLink, type RenderLink } from "../link";
+import { useDialogClose, type OpenChangeHandler } from "../open-change";
 import { cx, inlineKey, isolate } from "../utils";
 import { Spinner } from "./Feedback";
 import { Kbd } from "./Primitives";
@@ -410,8 +411,11 @@ export function useRecentCommands(storageKey: string, limit = 5): [ids: string[]
 export interface CommandPaletteProps {
   /** Is it shown? Always controlled; see `useCommandPalette()`. */
   open: boolean;
-  /** Called with false when it closes. */
-  onOpenChange: (open: boolean) => void;
+  /**
+   * Called with false before it closes, and why: `details.reason` is `"select"` when a command runs.
+   * It stays open until you set `open` to false.
+   */
+  onOpenChange: OpenChangeHandler;
   /** Everything it can find. */
   commands: readonly Command[];
   /** The search text, when you keep it yourself, for example to load results. It is cleared when the palette closes. */
@@ -509,15 +513,16 @@ export function CommandPalette({
   // Run the command after the dialog has closed and returned focus,
   // so navigation or focus changes made by onSelect are not undone.
   const pending = useRef<Command | null>(null);
-  const run = useCallback((c: Command | undefined) => {
+  const closing = useDialogClose(open, onOpenChange, true);
+  const run = (c: Command | undefined, event: Event) => {
     if (!c || c.disabled) return;
     pending.current = c;
-    onOpenChange(false);
-  }, [onOpenChange]);
-  const onClose = () => {
+    if (!closing.ask("select", event)) pending.current = null;
+  };
+  const onClose = (e: SyntheticEvent<HTMLDialogElement>) => {
     const c = pending.current;
     pending.current = null;
-    if (open) onOpenChange(false);
+    closing.onClose(e);
     if (!c) return;
     onRun?.(c);
     c.onSelect?.();
@@ -538,7 +543,7 @@ export function CommandPalette({
     else if (e.key === "ArrowUp") { e.preventDefault(); move(-1); }
     else if (e.key === "Home" && e.ctrlKey) { e.preventDefault(); setActive(0); }
     else if (e.key === "End" && e.ctrlKey) { e.preventDefault(); setActive(flat.length - 1); }
-    else if (e.key === "Enter") { e.preventDefault(); run(flat[active]); }
+    else if (e.key === "Enter") { e.preventDefault(); run(flat[active], e.nativeEvent); }
   };
 
   const optId = (i: number) => `${base}-opt-${i}`;
@@ -558,7 +563,7 @@ export function CommandPalette({
         aria-disabled={c.disabled || undefined}
         className="amo-palette__item"
         onPointerMove={(e) => onPointerMove(e, i)}
-        onClick={() => run(c)}
+        onClick={(e) => run(c, e.nativeEvent)}
       >
         {c.icon != null && <span className="amo-palette__icon" aria-hidden="true">{c.icon}</span>}
         {c.render ? <div className="amo-palette__custom">{c.render(text)}</div> : <span className="amo-palette__label">{text}</span>}
@@ -577,8 +582,9 @@ export function CommandPalette({
       ref={ref}
       className={cx("amo-palette", className)}
       aria-label={label}
+      onCancel={closing.onCancel}
       onClose={onClose}
-      onClick={(e) => { if (e.target === e.currentTarget) onOpenChange(false); }}
+      onClick={(e) => { if (e.target === e.currentTarget) closing.ask("outside", e.nativeEvent); }}
     >
       {open && (
         <>

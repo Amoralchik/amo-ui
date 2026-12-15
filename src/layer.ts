@@ -60,7 +60,7 @@ export interface LayerOptions extends PlaceOptions {
   track?: () => Element | null;
   /** Clicks inside these do not count as "outside". */
   inside?: () => Array<Element | null>;
-  onDismiss: (reason: "outside" | "escape") => void;
+  onDismiss: (reason: "outside" | "escape", event: Event) => void;
 }
 
 /** Open layers, the newest last. Esc goes to that one only. */
@@ -96,14 +96,14 @@ export function useLayer({ open, floating, anchor, track, inside, onDismiss, sid
       const t = e.target as Node;
       if (el.contains(t)) return;
       if (inside?.().some((n) => n?.contains(t))) return;
-      dismiss.current("outside");
+      dismiss.current("outside", e);
     };
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key !== "Escape" || layers.at(-1) !== el) return;
       // Preventing the key also keeps the browser from closing a <dialog> this layer sits in.
       e.preventDefault();
       e.stopImmediatePropagation();
-      dismiss.current("escape");
+      dismiss.current("escape", e);
     };
     layers.push(el);
     document.addEventListener("pointerdown", onPointer, true);

@@ -7,6 +7,7 @@ import { formatPercent } from "../format";
 import { cx, px, vars, type Length } from "../utils";
 import { useToastHost } from "../toast-host";
 import { toast, toastStore, type Toast, type Toaster } from "../toast-store";
+import { useDialogClose, type OpenChangeHandler } from "../open-change";
 import { useWords } from "./Provider";
 
 export type FeedbackTone = "neutral" | "info" | "ok" | "warn" | "fault" | "busy";
@@ -157,8 +158,11 @@ export function SpinnerText({ className, ...rest }: Omit<ComponentPropsWithRef<"
 export interface DialogProps extends Omit<ComponentPropsWithRef<"dialog">, "open" | "title"> {
   /** Is it shown? Always controlled. */
   open: boolean;
-  /** Called with false when the user closes it. */
-  onOpenChange: (open: boolean) => void;
+  /**
+   * Called with false before the user closes it, and why: `details.reason`. It stays open until you
+   * set `open` to false.
+   */
+  onOpenChange: OpenChangeHandler;
   /** Big uppercase heading (the accessible name). */
   title: ReactNode;
   /** Mono label in the header bar: "SYS / CONFIRM". */
@@ -179,7 +183,7 @@ export interface DialogProps extends Omit<ComponentPropsWithRef<"dialog">, "open
  * React focuses an autoFocus field in the same pass that runs layout effects, in tree order. The
  * dialog has to be open by then or the browser ignores it, so this must come before the content.
  */
-export function DialogHead({ onClose, children }: { onClose?: () => void; children: ReactNode }) {
+export function DialogHead({ onClose, children }: { onClose?: (event: Event) => void; children: ReactNode }) {
   const { labels: t } = useWords();
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -190,7 +194,7 @@ export function DialogHead({ onClose, children }: { onClose?: () => void; childr
     <div ref={ref} className="amo-dialog__head">
       <span>{children}</span>
       {onClose && (
-        <button type="button" className="amo-btn amo-icon-btn amo-btn--sm" aria-label={t.dialog.close} onClick={onClose}>
+        <button type="button" className="amo-btn amo-icon-btn amo-btn--sm" aria-label={t.dialog.close} onClick={(e) => onClose(e.nativeEvent)}>
           <span aria-hidden="true">✕</span>
         </button>
       )}
@@ -200,10 +204,11 @@ export function DialogHead({ onClose, children }: { onClose?: () => void; childr
 /** Modal on the native <dialog>: focus trap, Esc and focus return come from the browser. */
 export function Dialog({
   open, onOpenChange, title, label, description, footer, tone = "default", size = "md", dismissible = true,
-  className, children, ...rest
+  className, children, onCancel, onClose, onClick, ...rest
 }: DialogProps) {
   const { labels: t } = useWords();
   const ref = useRef<HTMLDialogElement>(null);
+  const closing = useDialogClose(open, onOpenChange, dismissible);
   const titleId = useId();
   const descId = useId();
   useEffect(() => {
@@ -215,14 +220,17 @@ export function Dialog({
       className={cx("amo-dialog", tone !== "default" && `amo-dialog--${tone}`, size !== "md" && `amo-dialog--${size}`, className)}
       aria-labelledby={titleId}
       aria-describedby={description != null ? descId : undefined}
-      onCancel={(e) => { if (!dismissible) e.preventDefault(); }}
-      onClose={() => { if (open) onOpenChange(false); }}
-      onClick={(e) => { if (dismissible && e.target === e.currentTarget) onOpenChange(false); }}
+      onCancel={(e) => { onCancel?.(e); closing.onCancel(e); }}
+      onClose={(e) => { onClose?.(e); closing.onClose(e); }}
+      onClick={(e) => {
+        onClick?.(e);
+        if (!e.defaultPrevented && dismissible && e.target === e.currentTarget) closing.ask("outside", e.nativeEvent);
+      }}
       {...rest}
     >
       {open && (
         <>
-          <DialogHead onClose={dismissible ? () => onOpenChange(false) : undefined}>
+          <DialogHead onClose={dismissible ? (e) => closing.ask("close-button", e) : undefined}>
             {label ?? (tone === "fault" ? t.dialog.faultLabel : t.dialog.label)}
           </DialogHead>
           <div className="amo-dialog__body">

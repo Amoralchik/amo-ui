@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, test, vi } from "vitest";
 import {
   AlertDialog, Button, Combobox, CommandPalette, ContextMenu, Dialog, DropdownMenu, Input, Popover, SelectMenu, Sheet,
-  type Command, type DialogProps, type MenuEntry,
+  type Command, type DialogProps, type MenuEntry, type OpenChangeDetails,
 } from "amo-ui";
 import { expectAccessible } from "./axe";
 
@@ -80,8 +80,87 @@ test("AlertDialog starts on Cancel, Esc cancels, and busy blocks Esc", async () 
   expect(onOpenChange).not.toHaveBeenCalled();
   rerender(<AlertDialog {...props} />);
   await user.keyboard("{Escape}");
-  expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+  expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false, expect.objectContaining({ reason: "escape" }));
   expect(props.onConfirm).not.toHaveBeenCalled();
+  await user.click(role("button", { name: "Cancel" }));
+  expect(onOpenChange).toHaveBeenLastCalledWith(false, expect.objectContaining({ reason: "cancel-button" }));
+});
+
+describe("onOpenChange says why, and can say no", () => {
+  const reasons = (fn: ReturnType<typeof vi.fn>) => fn.mock.calls.map(([open, d]) => `${open} ${(d as OpenChangeDetails).reason}`);
+
+  test.each([["Dialog", Dialog], ["Sheet", Sheet as typeof Dialog]])("%s: Esc, ✕ and the backdrop", async (_name, Modal) => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    render(<Modal open title="Rename node" onOpenChange={onOpenChange}><p>Body</p></Modal>);
+    await user.keyboard("{Escape}");
+    await user.click(role("button", { name: "Close" }));
+    await user.click(role("dialog"));
+    expect(reasons(onOpenChange)).toEqual(["false escape", "false close-button", "false outside"]);
+    // Nobody set open to false, so it is still on screen: the browser did not close it on Esc.
+    expect(role("dialog", { name: "Rename node" })).toHaveProperty("open", true);
+  });
+
+  test("a dialog with unsaved work stays open on Esc", async () => {
+    const user = userEvent.setup();
+    function Editor() {
+      const [open, setOpen] = useState(true);
+      const [dirty, setDirty] = useState(true);
+      return (
+        <Dialog open={open} title="Rename node" onOpenChange={(next, d) => { if (d.reason === "escape" && dirty) d.cancel(); else setOpen(next); }}>
+          <Button onClick={() => setDirty(false)}>Save</Button>
+        </Dialog>
+      );
+    }
+    render(<Editor />);
+    await user.keyboard("{Escape}");
+    expect(role("dialog")).toHaveProperty("open", true);
+    await user.click(role("button", { name: "Save" }));
+    await user.keyboard("{Escape}");
+    expect(gone("dialog")).toBeNull();
+  });
+
+  test("Popover: trigger, Esc and outside, and cancel() keeps it open", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn((_open: boolean, d: OpenChangeDetails) => { if (d.reason === "outside") d.cancel(); });
+    render(<><Popover label="Filters" trigger={<Button>Filters</Button>} onOpenChange={onOpenChange}><Input aria-label="Name" /></Popover><Button>Outside</Button></>);
+    await user.click(role("button", { name: "Filters" }));
+    await user.click(role("button", { name: "Outside" }));
+    expect(role("dialog", { name: "Filters" })).toBeTruthy();
+    expect(document.activeElement).toBe(role("button", { name: "Outside" }));
+    await user.click(role("textbox", { name: "Name" }));
+    await user.keyboard("{Escape}");
+    expect(gone("dialog")).toBeNull();
+    expect(document.activeElement).toBe(role("button", { name: "Filters" }));
+    expect(reasons(onOpenChange)).toEqual(["true trigger", "false outside", "false escape"]);
+    expect(onOpenChange.mock.calls[1]![1].event).toBeInstanceOf(Event);
+  });
+
+  test("DropdownMenu: a canceled pick keeps the menu open", async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    const onOpenChange = vi.fn((_open: boolean, d: OpenChangeDetails) => { if (d.reason === "select") d.cancel(); });
+    render(<DropdownMenu trigger={<Button>Node</Button>} items={[{ label: "Restart", onSelect }]} onOpenChange={onOpenChange} />);
+    await user.click(role("button", { name: "Node" }));
+    await user.click(role("menuitem", { name: "Restart" }));
+    expect(onSelect).toHaveBeenCalledOnce();
+    expect(role("menu")).toBeTruthy();
+    await user.keyboard("{Escape}");
+    expect(gone("menu")).toBeNull();
+    expect(reasons(onOpenChange)).toEqual(["true trigger", "false select", "false escape"]);
+  });
+
+  test("CommandPalette: a canceled pick runs nothing", async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    const onOpenChange = vi.fn((_open: boolean, d: OpenChangeDetails) => d.cancel());
+    render(<CommandPalette open onOpenChange={onOpenChange} commands={[{ id: "a", label: "Restart", onSelect }]} />);
+    await user.keyboard("{Enter}");
+    await user.keyboard("{Escape}");
+    expect(reasons(onOpenChange)).toEqual(["false select", "false escape"]);
+    expect(role("dialog")).toHaveProperty("open", true);
+    expect(onSelect).not.toHaveBeenCalled();
+  });
 });
 
 describe("Popover", () => {

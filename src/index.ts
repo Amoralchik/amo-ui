@@ -34,8 +34,8 @@ export type { PatternProps, GlyphProps } from "./components/Patterns";
 export { Button, IconButton, ButtonGroup } from "./components/Button";
 export type { ButtonProps, ButtonVariant, ButtonSize, IconButtonProps } from "./components/Button";
 
-export { Link, Tag, Dot, Status, Meta, KeyValue, Kbd, Divider, Steps } from "./components/Primitives";
-export type { LinkProps, Tone, TagProps, DotProps, StatusProps, MetaProps, KeyValueProps, DividerProps, StepsProps } from "./components/Primitives";
+export { Link, Tag, Chip, Dot, Status, Meta, KeyValue, Kbd, Divider, Steps } from "./components/Primitives";
+export type { LinkProps, Tone, TagProps, ChipProps, DotProps, StatusProps, MetaProps, KeyValueProps, DividerProps, StepsProps } from "./components/Primitives";
 
 export { SaveBar, UnsavedChanges, useDirtySection, useUnsavedChanges } from "./components/SaveBar";
 export type {
@@ -50,11 +50,11 @@ export { AccentPicker, ColorEditor, ColorPicker, Swatch } from "./components/Col
 export type { AccentPickerProps, ColorEditorProps, ColorPickerProps, SwatchProps } from "./components/Color";
 
 export {
-  Field, useField, Fieldset, Input, InputGroup, InputAddon, Textarea, Select,
+  Form, Field, useField, Fieldset, Input, InputGroup, InputAddon, Textarea, Select,
   Checkbox, Radio, Switch, Range, Segmented,
 } from "./components/Form";
 export type {
-  FieldProps, FieldsetProps, InputProps, SelectProps, SelectOption, CheckboxProps, SwitchProps,
+  FormProps, FormValues, ValidateOn, FieldValidate, FieldProps, FieldsetProps, InputProps, SelectProps, SelectOption, CheckboxProps, SwitchProps,
   RangeProps, SegmentedProps, SegmentedOption,
 } from "./components/Form";
 
@@ -91,6 +91,7 @@ export type {
   MenuRadioItem, MenuSeparator, MenuLabel, ListOption, SelectMenuProps, ComboboxProps, SheetProps, AlertDialogProps,
   Side, Align,
 } from "./components/Overlay";
+export type { OpenChangeDetails, OpenChangeHandler, OpenChangeReason } from "./open-change";
 export {
   Accordion, Collapsible, Avatar, AvatarGroup, Badge, Skeleton, Empty, DataState, Item, ItemGroup, AspectRatio, ScrollArea, Toggle, ToggleGroup,
 } from "./components/Display";

@@ -2,7 +2,7 @@ import {
   memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState,
   type ComponentPropsWithRef, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode,
 } from "react";
-import { alignTicks, niceTicks } from "../chart-math";
+import { alignTicks, linePath, niceTicks } from "../chart-math";
 import { formatNumber, formatPercent } from "../format";
 import { rectOf, useLayer } from "../layer";
 import { useLink } from "../link";
@@ -285,7 +285,8 @@ interface PlotAxis {
 interface PlotProps extends Omit<CartesianCommon, "series" | "yFormat" | "yTicks"> {
   series: readonly PlotSeries[];
   axes: { start: PlotAxis; end?: PlotAxis };
-  area?: boolean;
+  area?: boolean | "gradient";
+  curve?: "linear" | "smooth";
   endLabel?: boolean;
   stacked?: boolean;
   valueLabels?: boolean;
@@ -324,13 +325,13 @@ const roundMean = (v: number) => (Math.abs(v) >= 100 ? Math.round(v) : Number(v.
 function Plot({
   data, x, series: all, axes, label, summary, height = 220, xFormat, referenceLines = [], average, showTable, hideLegend,
   toggleable, visible, defaultVisible, onVisibleChange, storageKey,
-  area, endLabel, stacked = false, valueLabels, highlight, gap = "normal", className, ...rest
+  area, curve, endLabel, stacked = false, valueLabels, highlight, gap = "normal", className, ...rest
 }: PlotProps) {
   const { labels: t, locale } = useWords();
   const [ref, width] = useWidth<HTMLDivElement>(640);
   const [active, setActive] = useState<number | null>(null);
   const [isOn, toggle] = useVisible({ series: all, visible, defaultVisible, onVisibleChange, storageKey });
-  const summaryId = useId();
+  const summaryId = useId(), fadeId = useId();
 
   const n = data.length;
   const lone = all.length === 1;
@@ -474,20 +475,21 @@ function Plot({
   /* ---- lines ---- */
   const paths = lines.map((s) => {
     const base = zeroY(s.axis);
-    let d = "", a = "", open = false, startX = 0, lastX = 0;
-    const close = () => { if (open && area) a += `L${lastX},${base}L${startX},${base}Z`; open = false; };
+    // A gap in the data ends one run of points and starts the next.
+    const runs: [number, number][][] = [];
+    let open = false;
     data.forEach((_, i) => {
       const v = value(s, i);
-      if (v === null) { close(); return; }
-      const px = X(i), py = Y(v, s.axis);
-      d += `${open ? "L" : "M"}${px},${py}`;
-      if (area) a += `${open ? "L" : "M"}${px},${py}`;
-      if (!open) startX = px;
+      if (v === null) { open = false; return; }
+      if (!open) runs.push([]);
       open = true;
-      lastX = px;
+      runs.at(-1)!.push([X(i), Y(v, s.axis)]);
     });
-    close();
-    return { s, d, a };
+    const parts = runs.map((run) => linePath(run, curve));
+    const a = area ? parts.map((p, i) => `${p}L${runs[i]!.at(-1)![0]},${base}L${runs[i]![0]![0]},${base}Z`).join("") : "";
+    // The fade is strongest at the values furthest from zero, above and below it.
+    const ys = runs.flat().map(([, y]) => y);
+    return { s, d: parts.join(""), a, base, high: Math.min(base, ...ys), low: Math.max(base, ...ys) };
   });
 
   /* ---- reading values ---- */
@@ -561,7 +563,23 @@ function Plot({
             <text key={i} className="amo-chart__tick" x={X(i)} y={height - 8} textAnchor={band || n <= 1 ? "middle" : i === 0 ? "start" : i === n - 1 ? "end" : "middle"}>{s}</text>
           ) : null))}
           {rects}
-          {area && paths.map((p) => <path key={`a-${p.s.key}`} d={p.a} fill={p.s.color} className="amo-chart__area" />)}
+          {area === "gradient" && (
+            <defs>
+              {paths.map((p, i) => (
+                <linearGradient key={p.s.key} id={`${fadeId}${i}`} gradientUnits="userSpaceOnUse" x1={0} x2={0} y1={p.high} y2={p.low}>
+                  {p.high < p.base && <stop className="amo-chart__fade" offset={0} stopColor={p.s.color} />}
+                  <stop className="amo-chart__fade amo-chart__fade--zero" offset={(p.base - p.high) / (p.low - p.high || 1)} stopColor={p.s.color} />
+                  {p.low > p.base && <stop className="amo-chart__fade" offset={1} stopColor={p.s.color} />}
+                </linearGradient>
+              ))}
+            </defs>
+          )}
+          {area && paths.map((p, i) => (
+            <path
+              key={`a-${p.s.key}`} d={p.a} fill={area === "gradient" ? `url(#${fadeId}${i})` : p.s.color}
+              className={cx("amo-chart__area", area === "gradient" && "amo-chart__area--gradient")}
+            />
+          ))}
           {refs.map((r, i) => (
             <g key={i} className="amo-chart__ref">
               <line x1={left} x2={left + pw} y1={Y(r.value, r.axis)} y2={Y(r.value, r.axis)} />
@@ -611,8 +629,10 @@ function Plot({
    Line and area chart
    ============================================================ */
 export interface LineChartProps extends CartesianCommon {
-  /** Fill a 10% wash under each line. */
-  area?: boolean;
+  /** Fill the space under each line: `true` is an even 10% wash, "gradient" fades out toward zero. */
+  area?: boolean | "gradient";
+  /** "smooth" rounds the corners. The line still passes through every value and never goes past one. Default "linear". */
+  curve?: "linear" | "smooth";
   /** Print the last value at the end of a lone line. Default true. */
   endLabel?: boolean;
 }

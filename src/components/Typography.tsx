@@ -66,12 +66,16 @@ export function Heading({ level = 2, size, className, ...rest }: HeadingProps) {
 }
 
 export interface HlProps extends ComponentPropsWithRef<"span"> {
-  /** "stroke": filled letters, outlined in light. "slab": a skewed accent block behind the word. Default "stroke". */
-  variant?: "stroke" | "slab";
+  /**
+   * "stroke": filled letters, outlined in light. "slab": a skewed accent block behind the word.
+   * "block": an upright accent block behind ink letters, cut to the type and repeated on every line,
+   * so it can cover a whole title. Default "stroke".
+   */
+  variant?: "stroke" | "slab" | "block";
 }
 /** The one accented word inside a headline. */
 export function Hl({ variant = "stroke", className, ...rest }: HlProps) {
-  return <span className={cx("amo-hl", variant === "slab" && "amo-hl--slab", className)} {...rest} />;
+  return <span className={cx("amo-hl", variant !== "stroke" && `amo-hl--${variant}`, className)} {...rest} />;
 }
 
 /** Accent block behind inline text, like a highlighted spec value. */

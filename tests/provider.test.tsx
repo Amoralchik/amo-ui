@@ -6,9 +6,9 @@ import { expect, test, vi } from "vitest";
 import * as lib from "amo-ui";
 import {
   AccentPicker, Accordion, Alert, AlertDialog, AmoProvider, AppShell, ArcGauge, AspectRatio, Attachment, AttachmentList, AutoGrid, Avatar, AvatarGroup,
-  Badge, BarChart, BarList, Barcode, Block, Breadcrumb, Bubble, Button, ButtonGroup, Calendar, Card, Carousel, ChartLegend, Checkbox,
+  Badge, BarChart, BarList, Barcode, Block, Breadcrumb, Bubble, Button, ButtonGroup, Calendar, Card, Carousel, ChartLegend, Checkbox, Chip,
   Checker, CircleIcon, Cluster, CodeBlock, ComboChart, Collapsible, Combobox, ColorEditor, ColorPicker, CommandPalette, Composer, Container, ContextMenu, CornerMeta, DataTable,
-  DatePicker, Dialog, Divider, DonutChart, Dot, Dots, Drawer, DropdownMenu, Empty, DataState, Field, Fieldset, Grid, GridPaper, GridSpan, Hatch,
+  DatePicker, Dialog, Divider, DonutChart, Dot, Dots, Drawer, DropdownMenu, Empty, DataState, Field, Fieldset, Form, Grid, GridPaper, GridSpan, Hatch,
   Heading, Heatmap, Histogram, Hl, HoverCard, IconButton, IndexList, IndexRow, Input, InputAddon, InputGroup, InputOTP, Item, ItemGroup,
   Kbd, KeyValue, LineChart, Link, Mark, Marquee, Menubar, Message, MessageScroller, MessageText, Meta, NavigationMenu, PageHeader, Pagination,
   Panel, Popover, Progress, QuarterMark, Questionnaire, Radio, RailLayout, Range, RangePicker, ResizableGroup, ResizablePanel, ScrollArea,
@@ -82,13 +82,28 @@ const Layout = () => (
 const Primitives = () => (
   <>
     <ButtonGroup aria-label="Дії"><Button>Далі</Button><IconButton label="Оновити" icon="↻" /></ButtonGroup>
-    <Link href="/a">Посилання</Link><Tag>Мітка</Tag><Dot /><Status>Працює</Status><Meta items={["Бот"]} /><KeyValue items={[["Ключ", "Значення"]]} />
+    <Link href="/a">Посилання</Link><Tag>Мітка</Tag><Chip icon="⚑" value="+1" valueTone="ok" onRemove={nothing}>Репутація</Chip><Dot /><Status>Працює</Status><Meta items={["Бот"]} /><KeyValue items={[["Ключ", "Значення"]]} />
     <Kbd>Ж</Kbd><Divider label="або" /><Steps items={["Крок"]} />
     <Field label="Назва" hint="Підказка" error="Помилка"><Input /></Field>
     <Fieldset legend="Група"><Checkbox label="Так" /><Radio name="r" label="Ні" /><Switch label="Увімкнено" /></Fieldset>
     <InputGroup><InputAddon>₴</InputAddon><Input aria-label="Сума" /></InputGroup><Textarea aria-label="Текст" />
     <Select aria-label="Вибір" options={OPTIONS} /><Range aria-label="Гучність" /><Segmented aria-label="Вигляд" options={OPTIONS} />
   </>
+);
+// Each field breaks one rule, so submitting shows every message Field has.
+const Forms = () => (
+  <Form>
+    <Field label="Порожнє"><Input required /></Field>
+    <Field label="Пошта"><Input type="email" defaultValue="а" /></Field>
+    <Field label="Адреса"><Input type="url" defaultValue="а" /></Field>
+    <Field label="Коротке"><Input minLength={3} defaultValue="аб" /></Field>
+    <Field label="Довге"><Input maxLength={2} defaultValue="абв" /></Field>
+    <Field label="Мало"><Input type="number" min={5} defaultValue={1} /></Field>
+    <Field label="Багато"><Input type="number" max={5} defaultValue={9} /></Field>
+    <Field label="Крок"><Input type="number" step={2} defaultValue={3} /></Field>
+    <Field label="Взірець"><Input pattern="[0-9]+" defaultValue="аб" /></Field>
+    <Button type="submit">Зберегти</Button>
+  </Form>
 );
 const Containers = () => (
   <>
@@ -311,6 +326,11 @@ test("no English in what opens, changes or fails", async () => {
   clean();
   view.unmount();
 
+  view = speak(<Forms />);
+  await user.click(screen.getByRole("button", { name: "Зберегти" }));
+  clean();
+  view.unmount();
+
   view = speak(<Conversation />);
   await user.click(button("questionnaire.next"));
   clean();
@@ -326,7 +346,9 @@ test("no English in what opens, changes or fails", async () => {
 
 // Keep these two after the tests above: they read what was collected.
 test("every label is used by a component", () => {
-  const unseen = ["messageScroller.new"]; // shown when a ResizeObserver reports new text, which jsdom can't
+  // messageScroller.new: shown when a ResizeObserver reports new text, which jsdom can't.
+  // field.badInput, field.stepMismatch: jsdom never reports either.
+  const unseen = ["field.stepMismatch", "field.badInput", "messageScroller.new"];
   expect(paths.filter((p) => !seen.has(p))).toEqual(unseen);
 });
 

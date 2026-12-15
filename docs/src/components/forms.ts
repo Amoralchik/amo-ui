@@ -21,8 +21,41 @@ export const forms: ComponentGroup = {
         { title: "Fieldset", demo: "forms/FieldsetDemo", note: "A name for a group of checkboxes or radios." },
         { title: "A whole form", demo: "forms/DeployForm", layout: "block", surface: "grid-paper" },
       ],
-      notes: ["The control gets `id`, `aria-describedby`, `aria-invalid` and `required` by itself.", "`useField()` gives the same to a control of your own."],
-      api: ["Field", "Fieldset", "useField"],
+      notes: [
+        "The control gets `id`, `name`, `aria-describedby`, `aria-invalid` and `required` by itself.",
+        "Rules on the control (`required`, `minLength`, `type=\"email\"`, `min`) and `validate` are checked by the Field. It says what is wrong in the app's words, not the browser's. See [Form](#/components/form).",
+        "The root gets `data-touched` once focus has left it, and `data-dirty` while the value differs from the first one.",
+        "`useField()` gives the same to a control of your own.",
+      ],
+      api: ["Field", "Fieldset", "useField", "FieldValidate"],
+    },
+    {
+      slug: "form",
+      name: "Form",
+      lede: "A form that checks its fields before it sends. Each field says what is wrong, in the page's language.",
+      example: { demo: "forms/FormDemo", layout: "block" },
+      usage: `import { Button, Field, Form, Input } from "amo-ui";
+
+<Form onValues={save} errors={serverErrors} validateOn="blur">
+  <Field label="Call sign" name="callsign">
+    <Input required minLength={3} />
+  </Field>
+  <Field label="Again" name="again" validate={(v, values) => v !== values.callsign && "They differ."}>
+    <Input />
+  </Field>
+  <Button type="submit">Save</Button>
+</Form>`,
+      parts: `Form
+  Field — one per value, with a name
+  Button type="submit"`,
+      notes: [
+        "Nothing is sent while a field is wrong. Each one shows why, and focus goes to the first. The browser's own bubbles stay off.",
+        "Fields check on submit, or on `validateOn` `\"blur\"` or `\"change\"`. Once a field shows an error, it checks on every change, so the message goes when the value is right.",
+        "`onValues` gets the values by name and keeps the page. Without it, `onSubmit` or a React `action` run as usual, but only when every field is right.",
+        "`errors` takes the server's answer by name. Each stays until the user changes that field.",
+        "A SelectMenu, Combobox or picker inside a Field gets the name for its hidden input, and `required` works on it.",
+      ],
+      api: ["Form", "FormValues", "ValidateOn"],
     },
     {
       slug: "input",

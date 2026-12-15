@@ -28,7 +28,19 @@ export interface AnchorRect { left: number; top: number; width: number; height: 
 
 const opposite: Record<PhysicalSide, PhysicalSide> = { top: "bottom", bottom: "top", left: "right", right: "left" };
 
-/** Position `el` next to `anchor`. Returns the physical side actually used (after flipping). */
+const px = (n: number) => `${Math.round(n)}px`;
+
+/**
+ * Position `el` next to `anchor`. Returns the physical side actually used (after flipping).
+ *
+ * Besides `left` and `top`, it writes what CSS may need, on `el`:
+ * - `data-side`: the physical side it ended up on. `data-align`: the `align` it was given.
+ * - `data-anchor-hidden`: set while the anchor is outside the viewport, scrolled away.
+ * - `--amo-available-height`, `--amo-available-width`: the room on that side, inside the padding.
+ *   Use them in `max-height` / `max-width` so a tall menu scrolls instead of covering its trigger.
+ * - `--amo-anchor-width`, `--amo-anchor-height`: the size of the anchor.
+ * - `--amo-transform-origin`: the point facing the anchor's middle, to grow from it.
+ */
 export function place(anchor: AnchorRect, el: HTMLElement, opts: PlaceOptions = {}): PhysicalSide {
   const { align = "start", offset = 6, padding = 8, matchWidth } = opts;
   const rtl = isRtl(el);
@@ -37,8 +49,15 @@ export function place(anchor: AnchorRect, el: HTMLElement, opts: PlaceOptions = 
   const vw = document.documentElement.clientWidth;
   const vh = document.documentElement.clientHeight;
   if (matchWidth) el.style.minWidth = `${anchor.width}px`;
-  const w = el.offsetWidth;
-  const h = el.offsetHeight;
+  el.style.setProperty("--amo-anchor-width", px(anchor.width));
+  el.style.setProperty("--amo-anchor-height", px(anchor.height));
+  let w = el.offsetWidth;
+  let h = el.offsetHeight;
+  // The last call may have cut it to the room on its side. Removing that to measure again would
+  // also reset a scrolled list, so judge by the content's full height instead.
+  const cut = parseFloat(el.style.getPropertyValue("--amo-available-height"));
+  const full = el.scrollHeight + h - el.clientHeight;
+  const tall = h >= cut - 1 && full > h ? full : h;
 
   const room: Record<PhysicalSide, number> = {
     top: anchor.top - offset - padding,
@@ -46,8 +65,14 @@ export function place(anchor: AnchorRect, el: HTMLElement, opts: PlaceOptions = 
     left: anchor.left - offset - padding,
     right: vw - (anchor.left + anchor.width) - offset - padding,
   };
-  const need = side === "top" || side === "bottom" ? h : w;
+  const need = side === "top" || side === "bottom" ? tall : w;
   if (room[side] < need && room[opposite[side]] > room[side]) side = opposite[side];
+
+  const vertical = side === "top" || side === "bottom";
+  el.style.setProperty("--amo-available-height", px(Math.max(0, vertical ? room[side] : vh - 2 * padding)));
+  el.style.setProperty("--amo-available-width", px(Math.max(0, vertical ? vw - 2 * padding : room[side])));
+  w = el.offsetWidth; // the CSS may have just made it smaller
+  h = el.offsetHeight;
 
   let x: number;
   let y: number;
@@ -65,6 +90,13 @@ export function place(anchor: AnchorRect, el: HTMLElement, opts: PlaceOptions = 
   // Where the anchor's middle is along the edge, for an arrow. Differs from 50% after clamping.
   const middle = side === "top" || side === "bottom" ? anchor.left + anchor.width / 2 - x : anchor.top + anchor.height / 2 - y;
   el.style.setProperty("--_arrow", `${Math.round(middle)}px`);
+  el.style.setProperty("--amo-transform-origin", vertical
+    ? `${Math.round(middle)}px ${side === "bottom" ? "0" : "100%"}`
+    : `${side === "right" ? "0" : "100%"} ${Math.round(middle)}px`);
   el.dataset.side = side;
+  el.dataset.align = align;
+  const hidden = anchor.top + anchor.height < 0 || anchor.top > vh || anchor.left + anchor.width < 0 || anchor.left > vw;
+  if (hidden) el.dataset.anchorHidden = "";
+  else delete el.dataset.anchorHidden;
   return side;
 }

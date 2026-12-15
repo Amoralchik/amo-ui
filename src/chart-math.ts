@@ -41,6 +41,35 @@ export function alignTicks(first: readonly number[], lo: number, hi: number): [n
   return [start, start.map((_, i) => (from + i) * s)];
 }
 
+/**
+ * @internal An SVG path through points that run left to right. "smooth" is a monotone cubic
+ * (Steffen, 1990): it passes through every point and never rises above or dips below the values
+ * on either side, so a line at zero stays at zero.
+ */
+export function linePath(points: readonly (readonly [x: number, y: number])[], curve: "linear" | "smooth" = "linear"): string {
+  if (curve === "linear" || points.length < 3) return points.map(([x, y], i) => `${i ? "L" : "M"}${x},${y}`).join("");
+  const last = points.length - 1;
+  const width = (i: number) => points[i + 1]![0] - points[i]![0];
+  const slope = (i: number) => (points[i + 1]![1] - points[i]![1]) / width(i);
+  const inner = (i: number) => {
+    const a = slope(i - 1), b = slope(i);
+    if (a * b <= 0) return 0; // a peak, a valley or a flat stretch
+    const mean = (a * width(i) + b * width(i - 1)) / (width(i - 1) + width(i));
+    return Math.sign(a) * Math.min(Math.abs(a), Math.abs(b), Math.abs(mean) / 2) * 2;
+  };
+  const tangent = points.map((_, i) => (i === 0 || i === last ? 0 : inner(i)));
+  // The ends bend toward their neighbor, without passing it.
+  const outer = (s: number, next: number) => { const t = (3 * s - next) / 2; return t * s <= 0 ? 0 : t; };
+  tangent[0] = outer(slope(0), tangent[1]!);
+  tangent[last] = outer(slope(last - 1), tangent[last - 1]!);
+  const round = (v: number) => Math.round(v * 100) / 100;
+  return points.map(([x, y], i) => {
+    if (i === 0) return `M${x},${y}`;
+    const [px, py] = points[i - 1]!, third = (x - px) / 3;
+    return `C${round(px + third)},${round(py + tangent[i - 1]! * third)},${round(x - third)},${round(y - tangent[i]! * third)},${x},${y}`;
+  }).join("");
+}
+
 /** What a duration is counted in. */
 export type DurationUnit = "ms" | "s" | "min" | "h";
 const SECONDS: Record<DurationUnit, number> = { ms: 0.001, s: 1, min: 60, h: 3600 };

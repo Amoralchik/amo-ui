@@ -42,7 +42,10 @@ export const typography: ComponentGroup = {
       parts: `Text or Heading
   Hl — one word per headline
   Mark`,
-      variations: [{ title: "Slab", demo: "marks/Slab", layout: "block", note: "`variant=\"slab\"` sets the word on a slanted block of the accent." }],
+      variations: [
+        { title: "Slab", demo: "marks/Slab", layout: "block", note: "`variant=\"slab\"` sets the word on a slanted block of the accent." },
+        { title: "Block", demo: "typography/BlockTitle", layout: "block", note: "`variant=\"block\"` sets ink letters on an upright block of the accent. Wrap a whole title in it: a long one gets a block on every line." },
+      ],
       api: ["Hl", "Mark"],
     },
     {

@@ -11,6 +11,7 @@ import { Button } from "./Button";
 import { Dialog, DialogHead } from "./Feedback";
 import { useFieldProps } from "./Form";
 import { useWords } from "./Provider";
+import { askOpen, useDialogClose, type OpenChangeHandler, type OpenChangeReason } from "../open-change";
 
 export type { Side, Align } from "../position";
 
@@ -18,13 +19,14 @@ export type { Side, Align } from "../position";
    Shared plumbing
    ============================================================ */
 
-/** Controlled-or-uncontrolled open state. */
-function useOpenState(open: boolean | undefined, defaultOpen: boolean | undefined, onOpenChange?: (open: boolean) => void) {
+/** Controlled-or-uncontrolled open state. The setter asks onOpenChange first and returns false when it canceled. */
+function useOpenState(open: boolean | undefined, defaultOpen: boolean | undefined, onOpenChange?: OpenChangeHandler) {
   const [inner, setInner] = useState(defaultOpen ?? false);
   const value = open ?? inner;
-  const set = useCallback((next: boolean) => {
-    if (open === undefined) setInner(next);
-    onOpenChange?.(next);
+  const set = useCallback((next: boolean, reason: OpenChangeReason, event?: Event) => {
+    const go = askOpen(onOpenChange, next, reason, event);
+    if (go && open === undefined) setInner(next);
+    return go;
   }, [open, onOpenChange]);
   return [value, set] as const;
 }
@@ -41,8 +43,11 @@ export interface PopoverProps extends Omit<ComponentPropsWithRef<"div">, "childr
   open?: boolean;
   /** Open at first, when uncontrolled. */
   defaultOpen?: boolean;
-  /** Called when it opens or closes. */
-  onOpenChange?: (open: boolean) => void;
+  /**
+   * Called before it opens or closes, with the new state and why: `details.reason`. Call
+   * `details.cancel()` to keep it as it is.
+   */
+  onOpenChange?: OpenChangeHandler;
   /** Preferred side of the trigger. Flips when there is no room. */
   side?: Side;
   /** Which edges line up with the trigger. */
@@ -71,9 +76,8 @@ export function Popover({
     open, floating, side, align, offset,
     anchor: () => rectOf(anchorRef.current),
     inside: () => [anchorRef.current],
-    onDismiss: (reason) => {
-      setOpen(false);
-      if (reason === "escape") anchorRef.current?.focus();
+    onDismiss: (reason, event) => {
+      if (setOpen(false, reason, event) && reason === "escape") anchorRef.current?.focus();
     },
   });
   useEffect(() => {
@@ -89,7 +93,7 @@ export function Popover({
         "aria-expanded": open,
         "aria-haspopup": "dialog",
         "aria-controls": open ? id : undefined,
-        onClick: () => setOpen(!open),
+        onClick: (e: ReactMouseEvent) => setOpen(!open, "trigger", e.nativeEvent),
       })}
       {open && (
         <div
@@ -231,7 +235,7 @@ export interface MenuListProps {
   labelledBy?: string;
   /** Which item gets focus when the menu opens. */
   focus: "first" | "last";
-  onClose: (reason: "select" | "escape" | "tab") => void;
+  onClose: (reason: "select" | "escape" | "tab", event?: Event) => void;
   /** Menubar: ArrowLeft / ArrowRight move to the neighbouring menu. 1 is forward in the text direction. */
   onNav?: (dir: -1 | 1) => void;
 }
@@ -260,7 +264,7 @@ export function MenuList({ id, items, label, labelledBy, focus, onClose, onNav }
         return;
       case "Home": return go(0);
       case "End": return go(els.length - 1);
-      case "Tab": onClose("tab"); return;
+      case "Tab": onClose("tab", e.nativeEvent); return;
       case " ":
         if (document.activeElement instanceof HTMLAnchorElement) { e.preventDefault(); document.activeElement.click(); }
         return;
@@ -291,7 +295,7 @@ export function MenuList({ id, items, label, labelledBy, focus, onClose, onNav }
           if (item.disabled) { e.preventDefault(); return; }
           if (item.type === "checkbox") { item.onCheckedChange(!item.checked); return; }
           item.onSelect?.();
-          onClose("select");
+          onClose("select", e.nativeEvent);
         };
         const shortcut = item.shortcut != null && <span className="amo-menu__shortcut">{item.shortcut}</span>;
         if (item.type === "checkbox" || item.type === "radio") {
@@ -341,8 +345,11 @@ export interface DropdownMenuProps {
   open?: boolean;
   /** Open at first, when uncontrolled. */
   defaultOpen?: boolean;
-  /** Called when it opens or closes. */
-  onOpenChange?: (open: boolean) => void;
+  /**
+   * Called before it opens or closes, with the new state and why: `details.reason`. Call
+   * `details.cancel()` to keep it as it is.
+   */
+  onOpenChange?: OpenChangeHandler;
   /** Preferred side of the trigger. Flips when there is no room. */
   side?: Side;
   /** Which edges line up with the trigger. */
@@ -364,9 +371,8 @@ export function DropdownMenu({
   const floating = useRef<HTMLDivElement>(null);
   const menuId = useId();
   const triggerId = useId();
-  const close = (reason: "select" | "escape" | "tab" | "outside") => {
-    setOpen(false);
-    if (reason !== "outside" && reason !== "tab") anchorRef.current?.focus();
+  const close = (reason: "select" | "escape" | "tab" | "outside", event?: Event) => {
+    if (setOpen(false, reason, event) && reason !== "outside" && reason !== "tab") anchorRef.current?.focus();
   };
   useLayer({
     open, floating, side, align,
@@ -382,12 +388,12 @@ export function DropdownMenu({
         "aria-haspopup": "menu",
         "aria-expanded": open,
         "aria-controls": open ? menuId : undefined,
-        onClick: () => { setFocus("first"); setOpen(!open); },
+        onClick: (e: ReactMouseEvent) => { setFocus("first"); setOpen(!open, "trigger", e.nativeEvent); },
         onKeyDown: (e: KeyboardEvent) => {
           if (e.key === "ArrowDown" || e.key === "ArrowUp") {
             e.preventDefault();
             setFocus(e.key === "ArrowUp" ? "last" : "first");
-            setOpen(true);
+            setOpen(true, "trigger", e.nativeEvent);
           }
         },
       })}
@@ -815,8 +821,11 @@ export function Combobox<T extends string = string>(props: ComboboxProps<T>) {
 export interface SheetProps extends Omit<ComponentPropsWithRef<"dialog">, "open" | "title"> {
   /** Is it shown? Always controlled. */
   open: boolean;
-  /** Called with false when the user closes it. */
-  onOpenChange: (open: boolean) => void;
+  /**
+   * Called with false before the user closes it, and why: `details.reason`. It stays open until you
+   * set `open` to false.
+   */
+  onOpenChange: OpenChangeHandler;
   /** Edge it slides from. Default "end": right in English, left in Arabic. left and right never flip. */
   side?: "start" | "end" | "left" | "right" | "top" | "bottom";
   /** The heading, and the accessible name. */
@@ -835,10 +844,11 @@ export interface SheetProps extends Omit<ComponentPropsWithRef<"dialog">, "open"
 /** A modal panel that slides in from an edge: filters, details, mobile navigation. */
 export function Sheet({
   open, onOpenChange, side = "end", title, label, description, footer, size, dismissible = true,
-  className, style, children, ...rest
+  className, style, children, onCancel, onClose, onClick, ...rest
 }: SheetProps) {
   const { labels: t } = useWords();
   const ref = useRef<HTMLDialogElement>(null);
+  const closing = useDialogClose(open, onOpenChange, dismissible);
   const titleId = useId();
   const descId = useId();
   useEffect(() => {
@@ -852,15 +862,18 @@ export function Sheet({
       style={sizeVar ? ({ "--sheet-size": sizeVar, ...style } as CSSProperties) : style}
       aria-labelledby={titleId}
       aria-describedby={description != null ? descId : undefined}
-      onCancel={(e) => { if (!dismissible) e.preventDefault(); }}
-      onClose={() => { if (open) onOpenChange(false); }}
-      onClick={(e) => { if (dismissible && e.target === e.currentTarget) onOpenChange(false); }}
+      onCancel={(e) => { onCancel?.(e); closing.onCancel(e); }}
+      onClose={(e) => { onClose?.(e); closing.onClose(e); }}
+      onClick={(e) => {
+        onClick?.(e);
+        if (!e.defaultPrevented && dismissible && e.target === e.currentTarget) closing.ask("outside", e.nativeEvent);
+      }}
       {...rest}
     >
       {open && (
         <>
           {side === "bottom" && <span className="amo-sheet__handle" aria-hidden="true" />}
-          <DialogHead onClose={dismissible ? () => onOpenChange(false) : undefined}>
+          <DialogHead onClose={dismissible ? (e) => closing.ask("close-button", e) : undefined}>
             {label === undefined ? t.sheet.label : label}
           </DialogHead>
           <div className="amo-sheet__body">
@@ -886,8 +899,8 @@ export function Drawer(props: Omit<SheetProps, "side">) {
 export interface AlertDialogProps {
   /** Is it shown? Always controlled. */
   open: boolean;
-  /** Called with false for Cancel and Esc. */
-  onOpenChange: (open: boolean) => void;
+  /** Called with false for Cancel and Esc, and why: `details.reason` is `"cancel-button"` or `"escape"`. */
+  onOpenChange: OpenChangeHandler;
   /** The question, and the accessible name. */
   title: ReactNode;
   /** A line of text under the title. */
@@ -927,10 +940,10 @@ export function AlertDialog({
       description={description}
       label={label ?? (tone === "fault" ? t.faultLabel : t.label)}
       dismissible={false}
-      onCancel={(e) => { if (busy) e.preventDefault(); }}
+      onCancel={(e) => { if (!busy) askOpen(onOpenChange, false, "escape", e.nativeEvent); }}
       footer={
         <>
-          <Button autoFocus disabled={busy} onClick={() => onOpenChange(false)}>{cancelLabel ?? t.cancel}</Button>
+          <Button autoFocus disabled={busy} onClick={(e) => askOpen(onOpenChange, false, "cancel-button", e.nativeEvent)}>{cancelLabel ?? t.cancel}</Button>
           <Button variant={tone === "fault" ? "danger" : tone === "accent" ? "accent" : "ink"} busy={busy} onClick={onConfirm}>
             {confirmLabel ?? t.confirm}
           </Button>

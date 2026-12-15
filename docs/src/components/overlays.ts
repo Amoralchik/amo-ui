@@ -178,8 +178,9 @@ const [open, setOpen] = useState(false);
       notes: [
         "Built on the native `<dialog>`, so focus stays inside, Esc closes it and focus returns to the button.",
         "`dismissible={false}` ignores Esc and clicks outside. To confirm something, use [AlertDialog](#/components/alert-dialog).",
+        "`onOpenChange` gets a second argument: `details.reason` says what closed it (`\"escape\"`, `\"outside\"`, `\"close-button\"`). It stays open until you set `open` to false, so to keep unsaved work, don't. Esc no longer closes it behind your back.",
       ],
-      api: ["Dialog"],
+      api: ["Dialog", "OpenChangeDetails"],
     },
     {
       slug: "alert-dialog",
@@ -243,8 +244,13 @@ const [open, setOpen] = useState(false);
   trigger — one element, usually a Button
   title
   children`,
-      notes: ["A click outside or Esc closes it. It flips to the other side when there is no room.", "For a list of actions, use [DropdownMenu](#/components/dropdown-menu)."],
-      api: ["Popover"],
+      notes: [
+        "A click outside or Esc closes it. It flips to the other side when there is no room, and with little room on either side it gets shorter and scrolls.",
+        "On the panel, `data-side` says where it ended up, and `--amo-available-height`, `--amo-anchor-width` and `--amo-transform-origin` are there for your CSS: `className` with `transform-origin: var(--amo-transform-origin)` grows it from the trigger.",
+        "`onOpenChange(open, details)` says why: `details.reason` is `\"trigger\"`, `\"outside\"` or `\"escape\"`. Call `details.cancel()` to keep it as it is, also when you don't control `open`.",
+        "For a list of actions, use [DropdownMenu](#/components/dropdown-menu).",
+      ],
+      api: ["Popover", "OpenChangeDetails"],
     },
     {
       slug: "dropdown-menu",

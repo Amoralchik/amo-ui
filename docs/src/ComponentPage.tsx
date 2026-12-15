@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Button, Container, CodeBlock, Sheet } from "amo-ui";
+import { Button, Container, CodeBlock, Hl, Sheet } from "amo-ui";
 import api from "virtual:amo-api";
 import type { ApiEntry } from "../build/api";
 import { COMPONENTS, GROUPS, type ComponentDoc } from "./components";
@@ -138,7 +138,7 @@ export function ComponentPage({ doc }: { doc: ComponentDoc }) {
         <header className="d-doc__head">
           <div>
             <p className="amo-label">{group.title}</p>
-            <h1>{doc.name}</h1>
+            <h1><Hl variant="block">{doc.name}</Hl></h1>
           </div>
           <div className="d-doc__tools">
             <CopyPage doc={doc} />

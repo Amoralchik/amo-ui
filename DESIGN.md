@@ -154,7 +154,8 @@ shell, tables, forms, charts, chat) keeps the same edges, mono labels and accent
 but drops headlines to 22–28px and puts data first.
 
 **What it must never look like:** a default Tailwind or shadcn page. No rounded
-cards, pastel tints, glass, soft shadows, gradient fills or emoji icons.
+cards, pastel tints, glass, soft shadows, gradient fills or emoji icons. (A line chart
+can opt in to a fade under its lines. See Data.)
 
 **Key characteristics:**
 - Extreme contrast of scale: up to 182px beside 11px, with little in between.
@@ -207,7 +208,8 @@ Charts have their own eight-color order (`--amo-chart-1…8`) and a blue heat ra
 (`--amo-heat-1…5`), both in `chart.css`. A single series is drawn in ink, and the
 accent marks the one thing to look at. A heatmap or a ranked bar can step down the
 accent instead (`ramp="accent"`): mixes of `--amo-accent-text` with the surface. An
-earlier period is a dashed line. Two scales need a label each. Some light-mode series colors sit under
+earlier period is a dashed line. Lines are straight with an even wash by default;
+`curve="smooth"` and `area="gradient"` are there for dense daily data, and only in charts. Two scales need a label each. Some light-mode series colors sit under
 3:1 on white, so every chart also has a legend or labels and a data table. Text
 never wears a series color.
 
@@ -313,7 +315,7 @@ backdrop blur so content can pass under it, and scroll areas fade at their edges
 
 **Radius is 0**, for everything from dialogs to badges. The only curves are
 circles and quarter-circles with a job: radio buttons, round icon buttons, round
-avatars, progress dots, gauges, donut charts and the brand's `QuarterMark`. There
+avatars, progress dots, gauges, donut charts, a line chart's `curve="smooth"` and the brand's `QuarterMark`. There
 is no "slightly rounded".
 
 **Strokes:** 1px for structure, 2px for buttons and floating layers, 3px for
