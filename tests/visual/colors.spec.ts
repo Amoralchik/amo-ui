@@ -3,7 +3,7 @@ import { openDocs } from "./docs";
 
 for (const dir of ["ltr", "rtl"] as const) {
   test(`a drag follows the pointer and saves once, ${dir}`, async ({ page }) => {
-    await openDocs(page, "forms", { dir });
+    await openDocs(page, "components/color-picker", { dir });
     const field = page.getByRole("button", { name: "Role color" });
     await field.click();
     const dialog = page.getByRole("dialog");
@@ -28,8 +28,8 @@ for (const dir of ["ltr", "rtl"] as const) {
 test("on a phone, dragging a color doesn't scroll the page", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 760 }, hasTouch: true, isMobile: true });
   const page = await context.newPage();
-  await openDocs(page, "forms");
-  const area = page.locator("#color .amo-color-editor__area");
+  await openDocs(page, "components/color-picker");
+  const area = page.locator("#main .amo-color-editor__area");
   await area.scrollIntoViewIfNeeded();
   const before = await page.evaluate(() => scrollY);
   const box = (await area.boundingBox())!;

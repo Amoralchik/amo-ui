@@ -17,6 +17,7 @@ const toneClass = (tone: SurfaceTone | undefined) =>
 interface CardOwnProps {
   /** Mono label above the title: "ENTRY 001". */
   index?: ReactNode;
+  /** Renders as `<h3>`; see `titleAs`. */
   title?: ReactNode;
   /** Heading tag for the title. Default h3. */
   titleAs?: "h2" | "h3" | "h4" | "p";
@@ -30,6 +31,7 @@ interface CardOwnProps {
   footer?: ReactNode;
   /** Square glyph in the top end corner. `true` renders → (or ↗ for external links). */
   corner?: boolean | ReactNode;
+  /** "accent" and "inverse" remap the tokens inside, so nested parts adapt. */
   tone?: SurfaceTone;
   /** 2px ink border instead of a hairline. */
   strong?: boolean;
@@ -39,7 +41,10 @@ interface CardOwnProps {
   size?: "md" | "lg";
 }
 type CardAsDiv = CardOwnProps & Omit<ComponentPropsWithRef<"article">, "title" | "media"> & { href?: undefined };
-type CardAsLink = CardOwnProps & Omit<ComponentPropsWithRef<"a">, "title" | "media"> & { href: string };
+type CardAsLink = CardOwnProps & Omit<ComponentPropsWithRef<"a">, "title" | "media"> & {
+  /** The whole card is one link, and lifts on hover. */
+  href: string;
+};
 export type CardProps = CardAsDiv | CardAsLink;
 
 /**
@@ -99,9 +104,11 @@ export interface SpecCardProps extends Omit<ComponentPropsWithRef<"article">, "t
   barcodeCaption?: BarcodeProps["caption"];
   /** Right side of the footer. */
   footer?: ReactNode;
+  /** Accent by default. */
   tone?: SurfaceTone;
   /** Checker strip along the right edge. */
   edge?: boolean;
+  /** The element to render. */
   as?: BlockTag;
 }
 /** Datasheet block: giant code, name, specs, barcode footer. Accent by default. */
@@ -144,6 +151,7 @@ export interface PanelProps extends Omit<ComponentPropsWithRef<"section">, "titl
   meta?: ReactNode;
   /** Header style. Default paper-2. */
   head?: "default" | "accent" | "ink" | "plain";
+  /** Below the content, usually buttons. */
   footer?: ReactNode;
   /** Hairline border instead of ink. */
   quiet?: boolean;
@@ -151,6 +159,7 @@ export interface PanelProps extends Omit<ComponentPropsWithRef<"section">, "titl
   frame?: Frame;
   /** No body padding (tables, lists, media). */
   flush?: boolean;
+  /** The element to render. */
   as?: BlockTag;
 }
 /** Box with a mono header bar: "SYS_IMG ........ VERIFIED". */
@@ -173,7 +182,9 @@ export function Panel({ title, meta, head = "default", footer, quiet, frame, flu
    Stat
    ============================================================ */
 interface StatOwnProps {
+  /** Mono caption. */
   label: ReactNode;
+  /** The number. A long one wraps inside the tile. */
   value: ReactNode;
   /** Small mono unit after the value: "MS", "TB/S", "%". */
   unit?: ReactNode;
@@ -181,6 +192,7 @@ interface StatOwnProps {
   delta?: ReactNode;
   /** Arrow and color for the delta. */
   trend?: "up" | "down" | "flat";
+  /** Size of the number. */
   size?: "sm" | "md" | "lg";
   /** Caption under the number instead of above. */
   labelBelow?: boolean;
@@ -190,6 +202,7 @@ interface StatOwnProps {
   sparkLabel?: string;
   /** One name per point ("Dec 1"): hovering, touching and the arrow keys then read the points. Needs `sparkLabel`. Not in a tile with `href`. */
   sparkNames?: readonly string[];
+  /** How the points are written in the tooltip. */
   sparkFormat?: (n: number) => string;
   /** A plain line under the number: "3 in voice now". */
   note?: ReactNode;
@@ -204,6 +217,7 @@ interface StatOwnProps {
   frame?: Frame;
 }
 export interface StatCompare {
+  /** Controlled value. */
   value: ReactNode;
   /** Caption of the previous number: "Last week". */
   label: ReactNode;
@@ -211,7 +225,10 @@ export interface StatCompare {
   currentLabel?: ReactNode;
 }
 type StatAsDiv = StatOwnProps & Omit<ComponentPropsWithRef<"div">, keyof StatOwnProps> & { href?: undefined };
-type StatAsLink = StatOwnProps & Omit<ComponentPropsWithRef<"a">, keyof StatOwnProps> & { href: string };
+type StatAsLink = StatOwnProps & Omit<ComponentPropsWithRef<"a">, keyof StatOwnProps> & {
+  /** The whole tile is a link, and lifts on hover. */
+  href: string;
+};
 export type StatProps = StatAsDiv | StatAsLink;
 
 /** Placeholder text: the "0" gives it the exact line height of what it stands for. */
@@ -332,6 +349,7 @@ export function TerminalGlyph({ className, children = "→", ...rest }: Componen
    Code block
    ============================================================ */
 export interface CodeBlockProps extends ComponentPropsWithRef<"div"> {
+  /** The text. It is shown as it is, without highlighting. */
   code: string;
   /** Label in the header: file name or language. */
   label?: ReactNode;
@@ -406,7 +424,9 @@ export interface BarcodeProps extends Omit<ComponentPropsWithRef<"figure">, "chi
   value: string;
   /** Caption under the bars. Default: the value. Pass an array for left/right parts. */
   caption?: ReactNode | [ReactNode, ReactNode] | false;
+  /** A number is px. */
   width?: Length;
+  /** A number is px. */
   height?: Length;
 }
 /** Decorative barcode generated from a string. Not scannable. */

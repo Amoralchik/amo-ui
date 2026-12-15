@@ -1,6 +1,7 @@
 import { Children, Fragment, isValidElement, type ComponentPropsWithRef, type CSSProperties, type ReactNode } from "react";
 import { useLink } from "../link";
-import { cx, space, vars, type Space } from "../utils";
+import { useWords } from "./Provider";
+import { cx, isolate, space, vars, type Space } from "../utils";
 
 /* ---------------- Link ---------------- */
 export interface LinkProps extends ComponentPropsWithRef<"a"> {
@@ -30,7 +31,9 @@ export function Link({ kind, quiet, accent, className, target, rel, href, ...res
 export type Tone = "default" | "accent" | "ink" | "ok" | "warn" | "fault";
 
 export interface TagProps extends ComponentPropsWithRef<"span"> {
+  /** Color of the label. */
   tone?: Tone;
+  /** How big it is. */
   size?: "md" | "lg";
   /** Leading status dot. */
   dot?: boolean;
@@ -45,7 +48,55 @@ export function Tag({ tone = "default", size = "md", dot, className, children, .
   );
 }
 
+/* ---------------- Chip ---------------- */
+export interface ChipProps extends ComponentPropsWithRef<"span"> {
+  /** Leading icon. Decorative: hidden from screen readers. */
+  icon?: ReactNode;
+  /** A number or short value before the text: "+1", "12". Signs stay in front under right to left. */
+  value?: ReactNode;
+  /** Color of `value`. The text keeps the chip's color, so the value has to make sense without it. */
+  valueTone?: Exclude<Tone, "default" | "ink">;
+  /** Adds a remove button after the text. Pressing it moves focus to the next chip's button, or the one before. */
+  onRemove?: () => void;
+  /** Name of the remove button. Default: "Remove" and the text. Give it when the children aren't plain text. */
+  removeLabel?: string;
+}
+/** Before a chip goes, focus the remove button of the next chip, or else the one before, so focus isn't lost. */
+function handOnFocus(button: HTMLButtonElement) {
+  if (button.ownerDocument.activeElement !== button) return;
+  const chip = button.closest(".amo-chip");
+  const next = (el: Element | null | undefined, step: "next" | "prev"): HTMLElement | null => {
+    for (let c = el; c; c = step === "next" ? c.nextElementSibling : c.previousElementSibling) {
+      const b = c !== chip && c.matches(".amo-chip") ? c.querySelector<HTMLElement>(":scope > .amo-chip__remove") : null;
+      if (b) return b;
+    }
+    return null;
+  };
+  (next(chip?.nextElementSibling, "next") ?? next(chip?.previousElementSibling, "prev"))?.focus();
+}
+/**
+ * A sentence-case label in a hairline box, with an optional icon, value and remove button: a filter that is on,
+ * a picked item, "+1 Reputation". For uppercase categories and states, use Tag.
+ */
+export function Chip({ icon, value, valueTone, onRemove, removeLabel, className, children, ...rest }: ChipProps) {
+  const { labels: { chip: t } } = useWords();
+  const name = typeof children === "string" || typeof children === "number" ? String(children) : "";
+  return (
+    <span className={cx("amo-chip", onRemove && "amo-chip--removable", className)} {...rest}>
+      {icon != null && <span className="amo-chip__icon" aria-hidden="true">{icon}</span>}
+      {value != null && <span className={cx("amo-chip__value", valueTone && `amo-chip__value--${valueTone}`)}>{isolate(value)}</span>}
+      {children != null && <span className="amo-chip__text">{children}</span>}
+      {onRemove && (
+        <button type="button" className="amo-chip__remove" aria-label={removeLabel ?? t.remove(name)} onClick={(e) => { handOnFocus(e.currentTarget); onRemove(); }}>
+          <span aria-hidden="true">×</span>
+        </button>
+      )}
+    </span>
+  );
+}
+
 export interface DotProps extends ComponentPropsWithRef<"span"> {
+  /** Color of the square. */
   tone?: Exclude<Tone, "ink">;
   /** Stepped blink, for "in progress". */
   live?: boolean;
@@ -56,7 +107,9 @@ export function Dot({ tone = "default", live, className, ...rest }: DotProps) {
 }
 
 export interface StatusProps extends ComponentPropsWithRef<"span"> {
+  /** Color of the square. The text has to say it too. */
   tone?: DotProps["tone"];
+  /** Reads out changes. */
   live?: boolean;
 }
 /** Dot + mono label: "● ONLINE". */
@@ -88,6 +141,7 @@ export function Meta({ sep = "dot", items, className, children, ...rest }: MetaP
 
 /* ---------------- Key / value ---------------- */
 export interface KeyValueProps extends ComponentPropsWithRef<"dl"> {
+  /** Pairs of name and value. */
   items: ReadonlyArray<readonly [ReactNode, ReactNode]> | Record<string, ReactNode>;
   /** "> KEY:" prompt markers. */
   prompt?: boolean;
@@ -117,6 +171,7 @@ export function Kbd({ className, ...rest }: ComponentPropsWithRef<"kbd">) {
 
 /* ---------------- Divider ---------------- */
 export interface DividerProps extends Omit<ComponentPropsWithRef<"div">, "children"> {
+  /** A hairline, a 2px ink rule or a hazard strip. */
   variant?: "hair" | "strong" | "stripes";
   /** Text in the rule: "SEC. 04 / TOPOLOGY". */
   label?: ReactNode;

@@ -15,7 +15,7 @@ test.describe("pills on a 360px phone", () => {
       };
       const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
-      await openDocs(page, "forms", { dir });
+      await openDocs(page, "components/segmented", { dir });
       expect(await lines(".amo-segmented--pills label")).toBeGreaterThan(1);
       expect(await fits()).toBe(true);
       const channels = page.getByRole("radiogroup", { name: "Channel" });
@@ -23,7 +23,7 @@ test.describe("pills on a 360px phone", () => {
       for (let i = 0; i < 5; i++) await page.keyboard.press(next!);
       await expect(channels.getByRole("radio", { name: "Voice" })).toBeChecked();
 
-      await openDocs(page, "dates", { dir });
+      await openDocs(page, "components/range-picker", { dir });
       expect(await lines(".amo-rangepills > button")).toBeGreaterThan(1);
       expect(await fits()).toBe(true);
       const range = page.getByRole("group", { name: "Date range" });
@@ -41,7 +41,7 @@ test.describe("pills on a 360px phone", () => {
 });
 
 test("a custom range of days names its pill and gives focus back", async ({ page }) => {
-  await openDocs(page, "dates");
+  await openDocs(page, "components/range-picker");
   const range = page.getByRole("group", { name: "Date range" });
   await range.getByRole("button", { name: "Custom" }).click();
   const dialog = page.getByRole("dialog");

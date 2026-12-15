@@ -233,13 +233,15 @@ Create `labels` and `renderLink` outside your component, or every render updates
 
 ## Components
 
+Run the docs with `npm run dev`: every component has a page with an example, its code, what goes inside what, and every prop. **Copy prompt** on a page gives all of that to an AI agent. `npm run build:docs` also writes each page as Markdown, and an `llms.txt`.
+
 | Group | Components |
 |---|---|
 | **Layout** | `Container` `Grid` `GridSpan` `AutoGrid` `Stack` `Cluster` `Split` `RailLayout` `Section` `SectionHead` `SectionTitle` `Surface` `VerticalText` `Theme` `ThemeProvider` + `useTheme()` `AccentPicker` `AmoProvider` + `useAmo()` |
 | **Type** | `Text` (display → micro) `Heading` `Hl` `Mark` |
 | **Patterns** | `Checker` `Stripes` `Hatch` `Dots` `GridPaper` `QuarterMark` `Block` `Ground` |
-| **Primitives** | `Button` `IconButton` `ButtonGroup` `Link` `Tag` `Dot` `Status` `Meta` `KeyValue` `Kbd` `Divider` `Steps` |
-| **Forms** | `Field` `Fieldset` `Input` `InputGroup` `InputAddon` `Textarea` `Select` `Checkbox` `Radio` `Switch` `Range` `Segmented` `ColorPicker` `ColorEditor` `Swatch` `SaveBar` `UnsavedChanges` + `useDirtySection()` `useDraft()` `useUnsavedGuard()` |
+| **Primitives** | `Button` `IconButton` `ButtonGroup` `Link` `Tag` `Chip` `Dot` `Status` `Meta` `KeyValue` `Kbd` `Divider` `Steps` |
+| **Forms** | `Form` `Field` `Fieldset` `Input` `InputGroup` `InputAddon` `Textarea` `Select` `Checkbox` `Radio` `Switch` `Range` `Segmented` `ColorPicker` `ColorEditor` `Swatch` `SaveBar` `UnsavedChanges` + `useDirtySection()` `useDraft()` `useUnsavedGuard()` |
 | **Containers** | `Card` `SpecCard` `Panel` `Stat` `Terminal` `TerminalComment` `TerminalGlyph` `CodeBlock` `Barcode` |
 | **Navigation** | `TopBar` `Tabs` `Breadcrumb` `Pagination` `CommandPalette` + `useCommandPalette()` `useRecentCommands()` `SiteFooter` |
 | **Overlays** | `Popover` `HoverCard` `DropdownMenu` `ContextMenu` `SelectMenu` `Combobox` `Sheet` `Drawer` `AlertDialog` + `place()` |
@@ -277,7 +279,7 @@ src/styles/             tokens (generated), reset, base, type, layout, patterns,
                         index.css sets their order and cascade layers
 src/components/         React components (.tsx)
 src/index.ts            public API
-docs/                   docs site; every demo in docs/src/examples is rendered and shown as source;
+docs/                   docs site: a page per component, from docs/src/components, docs/src/examples and src;
                         #/poster is a kitchen-sink page that doubles as a visual regression check
 scripts/                css build, contrast check
 ```

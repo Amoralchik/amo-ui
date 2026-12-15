@@ -154,6 +154,7 @@ function useRegistry(name: string) {
 }
 
 export interface UnsavedChangesProps {
+  /** The forms. */
   children?: ReactNode;
   /** A hook that blocks your router, so that links inside the app ask too. The setup guides have one for React Router and Next.js. */
   useNavigationBlock?: UseNavigationBlock;
@@ -218,9 +219,11 @@ export interface DirtySectionOptions {
   id: string;
   /** Names it in the bar. */
   label: string;
+  /** Is there anything to save? */
   dirty: boolean;
   /** Return a promise. If it rejects, or gives `false`, the section counts as not saved. `dirty` has to turn false by itself. */
   save: () => unknown;
+  /** Puts the saved values back. */
   discard: () => void;
   /**
    * Save all and Discard skip it, and it is not in the bar, but leaving still asks. For actions that do more than store
@@ -235,6 +238,7 @@ export interface DirtySection {
   ref: RefCallback<Element>;
   /** Saves only this one. False if it failed. */
   save: () => Promise<boolean>;
+  /** Its save is running. */
   saving: boolean;
   /** The last save failed, and nothing was saved or discarded since. */
   failed: boolean;
@@ -263,12 +267,15 @@ export function useDirtySection({ id, label, dirty, save, discard, manual = fals
 }
 
 export interface UnsavedChangesState {
+  /** Is anything unsaved, `manual` sections included? */
   dirty: boolean;
   /** The sections with changes, in page order. */
   sections: readonly SectionInfo[];
+  /** A save is running. */
   busy: boolean;
   /** Saves every section that isn't `manual`, in page order, and stops at the first that fails. True if all got through. */
   saveAll: () => Promise<boolean>;
+  /** Discards every section that isn't `manual`. */
   discardAll: () => void;
   /** Lets the next navigation through without asking, for a save that goes to another page. */
   release: () => void;

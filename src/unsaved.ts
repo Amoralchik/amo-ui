@@ -5,7 +5,9 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObje
    ============================================================ */
 type Save = () => unknown;
 export interface SectionInfo {
+  /** The one you gave it. */
   id: string;
+  /** Its name in the bar. */
   label: string;
   /** Save all skips it. */
   manual: boolean;
@@ -112,6 +114,7 @@ export type Registry = ReturnType<typeof createRegistry>;
 export interface BlockedNavigation {
   /** Go where the user wanted to. */
   leave: () => void;
+  /** Stay on the page. */
   stay: () => void;
 }
 /**

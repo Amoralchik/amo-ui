@@ -2,8 +2,8 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import type { AxeResults } from "axe-core";
-import { openDocs } from "./docs";
-import { PAGES } from "./pages";
+import { openDocs, visit, type Look } from "./docs";
+import { PAGE_GROUPS } from "./pages";
 
 // Accent letters at headline size. Hl has an ink outline in light mode, which axe doesn't see, and the
 // footer wordmark is decoration.
@@ -19,17 +19,19 @@ const violations = async (page: Page) => {
   }, SKIP);
 };
 
-for (const slug of PAGES) {
-  test(`${slug || "foundations"} compact`, async ({ page }) => {
-    await openDocs(page, slug, { density: "compact" });
-    expect(await violations(page)).toEqual([]);
-  });
-  for (const theme of ["light", "dark"] as const) {
-    for (const accent of ["acid", "signal", "cobalt"] as const) {
-      test(`${slug || "foundations"} ${theme} ${accent}`, async ({ page }) => {
-        await openDocs(page, slug, { theme, accent });
-        expect(await violations(page)).toEqual([]);
-      });
-    }
+const LOOKS: Look[] = [
+  { density: "compact" },
+  ...(["light", "dark"] as const).flatMap((theme) => (["acid", "signal", "cobalt"] as const).map((accent) => ({ theme, accent }))),
+];
+for (const { name, slugs } of PAGE_GROUPS) {
+  for (const look of LOOKS) {
+    test(`${name} ${Object.values(look).join(" ")}`, async ({ page }) => {
+      test.slow();
+      await openDocs(page, slugs[0]!, look);
+      for (const slug of slugs) {
+        await visit(page, slug);
+        expect.soft(await violations(page), slug).toEqual([]);
+      }
+    });
   }
 }

@@ -55,8 +55,11 @@ function adjust(color: string, target: string, backgrounds: readonly string[], r
 }
 
 export interface AccentTokens {
+  /** The fill. */
   accent: string;
+  /** The fill while hovered. */
   deep: string;
+  /** Text on the fill. */
   onAccent: string;
   /** [light, dark] */
   text: [string, string];

@@ -4,7 +4,7 @@ import { expect, test, vi } from "vitest";
 import {
   ArcGauge, BarChart, ComboChart, Dialog, DonutChart, Heatmap, LineChart, SegmentedBar, Sparkline, Stat, alignPeriods, durationTicks, formatDuration, niceTicks,
 } from "amo-ui";
-import { alignTicks } from "../src/chart-math";
+import { alignTicks, linePath } from "../src/chart-math";
 import { expectAccessible } from "./axe";
 
 const user = userEvent.setup();
@@ -157,6 +157,43 @@ test("your own ticks are used, and the data still fits", () => {
   expect(ticks(container).slice(0, 3)).toEqual(["0", "25", "50"]);
   const highest = Math.min(...[...container.querySelector(".amo-chart__line")!.getAttribute("d")!.matchAll(/,([\d.]+)/g)].map((m) => Number(m[1])));
   expect(highest).toBeGreaterThanOrEqual(12); // the top of the plot
+});
+
+test("a smooth line passes through every point and never past one", () => {
+  const ys = [130, 40, 30, 0, 0, 58, 45, 46, 2, 96, 0];
+  const points = ys.map((y, i) => [i * 50, y] as const);
+  const [start, ...curves] = linePath(points, "smooth").split("C");
+  expect(start).toBe("M0,130");
+  expect(curves).toHaveLength(ys.length - 1);
+  curves.forEach((c, i) => {
+    const [, y1, , y2, x, y] = c.split(",").map(Number) as [number, number, number, number, number, number];
+    expect([x, y]).toEqual(points[i + 1]);
+    // A Bézier curve stays inside its control points.
+    const lo = Math.min(ys[i]!, y), hi = Math.max(ys[i]!, y);
+    for (const v of [y1, y2]) { expect(v).toBeGreaterThanOrEqual(lo); expect(v).toBeLessThanOrEqual(hi); }
+  });
+  // Nothing to round with fewer than three points.
+  expect(linePath(points.slice(0, 2), "smooth")).toBe("M0,130L50,40");
+  expect(linePath(points.slice(0, 1), "smooth")).toBe("M0,130");
+  expect(linePath([], "smooth")).toBe("");
+});
+
+test("smooth lines keep their gaps, and each gradient fades toward zero", () => {
+  const data = [3, 8, 2, null, -4, -1, -6].map((v, i) => ({ d: `D${i}`, v, zero: 0 }));
+  const { container } = render(
+    <LineChart label="L" data={data} x="d" series={[{ key: "v", label: "V" }, { key: "zero", label: "Zero" }]} curve="smooth" area="gradient" />,
+  );
+  const d = container.querySelector(".amo-chart__line")!.getAttribute("d")!;
+  expect(d.match(/M/g)).toHaveLength(2);
+  expect(d.match(/C/g)).toHaveLength(4);
+  expect(container.innerHTML).not.toContain("NaN");
+  const fills = [...container.querySelectorAll(".amo-chart__area")].map((p) => p.getAttribute("fill")!.slice(5, -1));
+  expect(new Set(fills).size).toBe(2);
+  const offsets = fills.map((id) => [...document.getElementById(id)!.querySelectorAll("stop")].map((s) => Number(s.getAttribute("offset"))));
+  expect(offsets[0]![0]).toBe(0);
+  expect(offsets[0]![1]).toBeCloseTo(8 / 14);
+  expect(offsets[0]![2]).toBe(1);
+  expect(offsets[1]).toEqual([0]); // all zeros: nothing to fade
 });
 
 /* ============================================================

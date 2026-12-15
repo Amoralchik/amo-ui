@@ -8,6 +8,7 @@ export type ThemeMode = "auto" | "light" | "dark";
 export type Density = "comfortable" | "compact";
 export type HoverMode = "lift" | "invert" | "none";
 
+/** The names of the built-in accents. */
 export const ACCENTS: readonly Accent[] = ["acid", "signal", "cobalt"];
 
 /** A preset name, or any hex color (tokens are derived with accentTokens()). */
@@ -27,6 +28,7 @@ export interface ThemeProps extends ComponentPropsWithRef<"div"> {
   hover?: HoverMode;
   /** `compact` makes controls, tables and text smaller for this subtree. Touch targets stay at 44px. Default: inherits. */
   density?: Density;
+  /** The element to render. */
   as?: BlockTag;
 }
 

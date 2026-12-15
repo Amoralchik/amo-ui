@@ -47,6 +47,7 @@ export function Swatch({ color, checked, label, size, className, style, ...rest 
 export interface ColorEditorProps extends Omit<ComponentPropsWithRef<"div">, "onChange" | "defaultValue" | "color"> {
   /** A hex color, or null for none yet. */
   value?: string | null;
+  /** First color, when uncontrolled. */
   defaultValue?: string | null;
   /** Called with "#rrggbb" for every step of a drag. */
   onChange?: (color: string) => void;
@@ -229,18 +230,23 @@ function useDrag(move: (x: number, y: number) => void, end: () => void) {
 export interface ColorPickerProps extends Omit<ComponentPropsWithRef<"button">, "value" | "defaultValue" | "onChange" | "color"> {
   /** A hex color, or null for none. */
   value?: string | null;
+  /** First color, when uncontrolled. */
   defaultValue?: string | null;
   /** Called with "#rrggbb" for every step of a drag, and with null when cleared. */
   onChange?: (color: string | null) => void;
   /** Called once a change is finished. Save to a server here. */
   onChangeEnd?: (color: string | null) => void;
+  /** Shown while it is empty. */
   placeholder?: string;
   /** Submits "#rrggbb" under this name, or an empty value. */
   name?: string;
+  /** How big it is. */
   size?: "sm" | "md";
   /** Show a "Clear" action in the panel. */
   clearable?: boolean;
+  /** Preferred side of the trigger. Flips when there is no room. */
   side?: Side;
+  /** Which edges line up with the trigger. */
   align?: Align;
 }
 /** A field with a swatch that opens a color editor. Works inside Field (label, hint, error). */

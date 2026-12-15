@@ -21,7 +21,7 @@ test.describe("with motion", () => {
 
   test("a reload brings back the rail and the groups without a jump", async ({ page }) => {
     await watchWidths(page);
-    await openDocs(page, "shell");
+    await openDocs(page, "components/app-shell");
     await frame(page).getByText("Insights").click();
     await frame(page).getByText("Server", { exact: true }).click();
     await page.reload();
@@ -41,7 +41,7 @@ test.describe("with motion", () => {
 
 for (const density of ["comfortable", "compact"] as const) {
   test(`the folded rail fits without scrolling, ${density}`, async ({ page }) => {
-    await openDocs(page, "shell", { density });
+    await openDocs(page, "components/app-shell", { density });
     await page.keyboard.press("Control+b");
     const nav = side(page).locator(".amo-sidebar__nav");
     await expect(nav.locator("a")).toHaveCount(6);
@@ -59,7 +59,7 @@ for (const density of ["comfortable", "compact"] as const) {
 }
 
 test("the widths are the app's to set, folded too", async ({ page }) => {
-  await openDocs(page, "shell");
+  await openDocs(page, "components/app-shell");
   await frame(page).evaluate((el) => { el.style.setProperty("--shell-side", "300px"); el.style.setProperty("--shell-rail", "72px"); });
   const width = async () => (await side(page).boundingBox())!.width;
   await expect.poll(width).toBe(300);
@@ -68,7 +68,7 @@ test("the widths are the app's to set, folded too", async ({ page }) => {
 });
 
 test("chords move between pages, and Esc or typing is not in their way", async ({ page }) => {
-  await openDocs(page, "shell");
+  await openDocs(page, "components/app-shell");
   const title = frame(page).locator(".amo-page-header__title");
   await page.keyboard.type("g4");
   await expect(title).toHaveText("Members");

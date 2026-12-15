@@ -67,7 +67,11 @@ src/toast-store.ts      toast(): one list for the whole page, shown by ToastProv
 src/toast-host.ts       where toasts render: <body>, or the open modal dialog
 src/theme-state.ts      saved theme: format, painting, and the inline script as a string
 src/theme-script.ts     fourth entry point: themeScript(), no React
-docs/src/pages/         one page per component group
+docs/src/components/    one entry per component: the texts of its page, as data without JSX
+docs/src/pages/         Foundations, Components (the index), Skins and Poster
+docs/src/ComponentPage.tsx  the layout of a component page
+docs/src/markdown.ts    the same entries as Markdown and as prompts for AI agents
+docs/build/             api.ts reads props and doc comments out of src/; plugin.ts gives them to the docs
 docs/guides/            setup guides; their code blocks are built by scripts/guides.mjs
 docs/src/examples/      demos, each rendered *and* shown as source
 tests/                  component tests; every docs example is server-rendered,
@@ -153,6 +157,8 @@ The docs import `amo-ui` through an alias to `src/index.ts` and load
   (`[aria-current]`, `[aria-invalid]`, `:disabled`).
 - Custom properties: `--amo-*` is a token, `--name` is a knob callers may set
   (`--panel-pad`), `--_name` is private to the rule.
+  The exceptions are `--amo-available-*`, `--amo-anchor-*` and `--amo-transform-origin`: `place()`
+  writes them on the floating element for CSS to read. They are not tokens and go in no skin.
 - `d-*` (docs shell) and `p-*` (Poster page) classes never go into `src/`.
 
 - `paintTheme()` and the `SCRIPT` string in `src/theme-state.ts` must do the same.
@@ -177,8 +183,9 @@ The docs import `amo-ui` through an alias to `src/index.ts` and load
 - Numbers, dates and sorting use the `locale` from `useWords()`.
 - Reuse `useLayer()` and `place()` for anything that floats, `useTip()` for hints, and native
   `<dialog>` for modals. Don't write a second positioning or dismiss routine.
-- Doc comments on exports and props are the editor docs users see. Write them for
-  users, and mark shared internals `@internal`.
+- Doc comments on exports and props are the editor docs users see, and the "API reference"
+  of the docs. Write them for users, and mark shared internals `@internal`. Every prop needs one:
+  `tests/docs.test.tsx` fails without it.
 
 ### Server rendering
 
@@ -216,7 +223,7 @@ respects `prefers-reduced-motion`.
 - Query by role and name, and drive with `user-event`. Any `console.error` fails
   the test. `expectAccessible()` runs axe; call it with the overlay open.
 - Wide content scrolls in its own frame, never the page. `tests/visual/phone.spec.ts`
-  checks every docs page at 390px. A new page goes in `tests/visual/pages.ts`.
+  checks every docs page at 390px. Component pages are in `tests/visual/pages.ts` by themselves.
 - A new component goes on a page in `tests/provider.test.tsx`, with Cyrillic content.
   That test fails on English in text or spoken attributes, and on unused labels.
 - jsdom has no layout and `src/test-setup.ts` only imitates dialogs and popovers.
@@ -231,12 +238,12 @@ A component isn't done until all of these are:
 1. Component in the matching `src/components/*.tsx`, styles in the matching
    `src/styles/components/*.css`.
 2. Component **and** its prop types exported from `src/index.ts`.
-3. A demo in `docs/src/examples/<page>/<Name>.tsx`: default export, imports only
+3. A demo in `docs/src/examples/<group>/<Name>.tsx`: default export, imports only
    from `amo-ui` and shared sample data. Readers copy this source, so keep it
    clean.
-4. A `DocBlock` with `<Demo name="<page>/<Name>" />` and an `ApiTable` on its
-   page, plus an entry in that page's `toc`. A new page also goes in `PAGES` in
-   `docs/src/App.tsx`.
+4. An entry in `docs/src/components/`: `lede`, `example`, `usage`, `parts` (what goes inside what),
+   `variations`, `notes`, and the exports for `api`. The page, the sidebar, the search, the
+   Markdown file, the prompts and the browser tests follow from it. Don't list props by hand.
 5. The component table in `README.md`, and an entry in `CHANGELOG.md`.
 6. `npm run check`, then look at it in the browser: light and dark, all three
    accents, both densities, LTR and RTL, phone width, keyboard only. The docs header has the

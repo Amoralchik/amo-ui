@@ -7,6 +7,7 @@ import { formatPercent } from "../format";
 import { cx, px, vars, type Length } from "../utils";
 import { useToastHost } from "../toast-host";
 import { toast, toastStore, type Toast, type Toaster } from "../toast-store";
+import { useDialogClose, type OpenChangeHandler } from "../open-change";
 import { useWords } from "./Provider";
 
 export type FeedbackTone = "neutral" | "info" | "ok" | "warn" | "fault" | "busy";
@@ -19,6 +20,7 @@ export interface AlertProps extends Omit<ComponentPropsWithRef<"div">, "title"> 
   tone?: FeedbackTone;
   /** Mono state label. Default from tone: NOTE / NOTICE / STABLE / FAULT / INITIALIZING. Pass null to hide. */
   state?: ReactNode;
+  /** The message in a few words. */
   title?: ReactNode;
   /** Buttons under the text. */
   actions?: ReactNode;
@@ -56,6 +58,7 @@ export function Alert({
 export interface ProgressProps extends Omit<ComponentPropsWithRef<"div">, "children"> {
   /** 0…max. Omit for indeterminate (bar variant only). */
   value?: number;
+  /** What counts as full. Default 100. */
   max?: number;
   /** bar: continuous. segments: discrete cells. dots: ●●●○○ readout. */
   variant?: "bar" | "segments" | "dots";
@@ -67,6 +70,7 @@ export interface ProgressProps extends Omit<ComponentPropsWithRef<"div">, "child
   showValue?: boolean;
   /** Format the value text. Default: rounded percent. */
   format?: (value: number, max: number) => ReactNode;
+  /** Color of the filled part. */
   tone?: "accent" | "ink" | "ok" | "warn" | "fault";
   /** Bar / segment height. */
   height?: Length;
@@ -120,23 +124,27 @@ export function Progress({
    Spinner
    ============================================================ */
 export interface SpinnerProps extends Omit<ComponentPropsWithRef<"span">, "children"> {
+  /** How big it is. */
   size?: "sm" | "md" | "lg";
+  /** `"blocks"`: four squares stepping clockwise. `"dots"`: three dots lighting in turn, as when someone is typing. */
+  variant?: "blocks" | "dots";
+  /** Color of the blocks or dots. */
   tone?: "ink" | "accent";
   /** Screen-reader text. Default "Loading". Pass null when a visible label already says it. */
   label?: string | null;
 }
-/** Four quarter-blocks stepping clockwise. */
-export function Spinner({ size = "md", tone = "ink", label: labelProp, className, ...rest }: SpinnerProps) {
+/** Shows that something is loading: four quarter-blocks stepping clockwise, or three dots in a row. */
+export function Spinner({ size = "md", variant = "blocks", tone = "ink", label: labelProp, className, ...rest }: SpinnerProps) {
   const { labels: t } = useWords();
   const label = labelProp === undefined ? t.spinner.label : labelProp;
   return (
     <span
       role={label ? "status" : undefined}
       aria-hidden={label ? undefined : true}
-      className={cx("amo-spinner", size !== "md" && `amo-spinner--${size}`, tone === "accent" && "amo-spinner--accent", className)}
+      className={cx("amo-spinner", variant === "dots" && "amo-spinner--dots", size !== "md" && `amo-spinner--${size}`, tone === "accent" && "amo-spinner--accent", className)}
       {...rest}
     >
-      <i /><i /><i /><i />
+      <i /><i /><i />{variant === "blocks" && <i />}
       {label && <span className="amo-sr-only">{label}</span>}
     </span>
   );
@@ -150,16 +158,24 @@ export function SpinnerText({ className, ...rest }: Omit<ComponentPropsWithRef<"
    Dialog
    ============================================================ */
 export interface DialogProps extends Omit<ComponentPropsWithRef<"dialog">, "open" | "title"> {
+  /** Is it shown? Always controlled. */
   open: boolean;
-  onOpenChange: (open: boolean) => void;
+  /**
+   * Called with false before the user closes it, and why: `details.reason`. It stays open until you
+   * set `open` to false.
+   */
+  onOpenChange: OpenChangeHandler;
   /** Big uppercase heading (the accessible name). */
   title: ReactNode;
   /** Mono label in the header bar: "SYS / CONFIRM". */
   label?: ReactNode;
+  /** A line under the title, and the accessible description. */
   description?: ReactNode;
   /** Buttons, right-aligned. */
   footer?: ReactNode;
+  /** Color of the header bar. */
   tone?: "default" | "accent" | "fault";
+  /** How wide it is. */
   size?: "sm" | "md" | "lg";
   /** Esc, backdrop click and the ✕ button close it. Default true. */
   dismissible?: boolean;
@@ -169,7 +185,7 @@ export interface DialogProps extends Omit<ComponentPropsWithRef<"dialog">, "open
  * React focuses an autoFocus field in the same pass that runs layout effects, in tree order. The
  * dialog has to be open by then or the browser ignores it, so this must come before the content.
  */
-export function DialogHead({ onClose, children }: { onClose?: () => void; children: ReactNode }) {
+export function DialogHead({ onClose, children }: { onClose?: (event: Event) => void; children: ReactNode }) {
   const { labels: t } = useWords();
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -180,7 +196,7 @@ export function DialogHead({ onClose, children }: { onClose?: () => void; childr
     <div ref={ref} className="amo-dialog__head">
       <span>{children}</span>
       {onClose && (
-        <button type="button" className="amo-btn amo-icon-btn amo-btn--sm" aria-label={t.dialog.close} onClick={onClose}>
+        <button type="button" className="amo-btn amo-icon-btn amo-btn--sm" aria-label={t.dialog.close} onClick={(e) => onClose(e.nativeEvent)}>
           <span aria-hidden="true">✕</span>
         </button>
       )}
@@ -190,10 +206,11 @@ export function DialogHead({ onClose, children }: { onClose?: () => void; childr
 /** Modal on the native <dialog>: focus trap, Esc and focus return come from the browser. */
 export function Dialog({
   open, onOpenChange, title, label, description, footer, tone = "default", size = "md", dismissible = true,
-  className, children, ...rest
+  className, children, onCancel, onClose, onClick, ...rest
 }: DialogProps) {
   const { labels: t } = useWords();
   const ref = useRef<HTMLDialogElement>(null);
+  const closing = useDialogClose(open, onOpenChange, dismissible);
   const titleId = useId();
   const descId = useId();
   useEffect(() => {
@@ -205,14 +222,17 @@ export function Dialog({
       className={cx("amo-dialog", tone !== "default" && `amo-dialog--${tone}`, size !== "md" && `amo-dialog--${size}`, className)}
       aria-labelledby={titleId}
       aria-describedby={description != null ? descId : undefined}
-      onCancel={(e) => { if (!dismissible) e.preventDefault(); }}
-      onClose={() => { if (open) onOpenChange(false); }}
-      onClick={(e) => { if (dismissible && e.target === e.currentTarget) onOpenChange(false); }}
+      onCancel={(e) => { onCancel?.(e); closing.onCancel(e); }}
+      onClose={(e) => { onClose?.(e); closing.onClose(e); }}
+      onClick={(e) => {
+        onClick?.(e);
+        if (!e.defaultPrevented && dismissible && e.target === e.currentTarget) closing.ask("outside", e.nativeEvent);
+      }}
       {...rest}
     >
       {open && (
         <>
-          <DialogHead onClose={dismissible ? () => onOpenChange(false) : undefined}>
+          <DialogHead onClose={dismissible ? (e) => closing.ask("close-button", e) : undefined}>
             {label ?? (tone === "fault" ? t.dialog.faultLabel : t.dialog.label)}
           </DialogHead>
           <div className="amo-dialog__body">
@@ -239,6 +259,7 @@ export function useToast(): { toast: Toast; dismiss: Toast["dismiss"] } {
 }
 
 export interface ToastProviderProps {
+  /** The app. */
   children?: ReactNode;
   /** Default "bottom-end". start and end follow the text direction; left and right never flip. */
   position?: `${"top" | "bottom"}-${"start" | "end" | "left" | "right"}`;

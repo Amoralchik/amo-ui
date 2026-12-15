@@ -2,9 +2,11 @@ import type { SortState } from "./components/Data";
 
 /** What a data table keeps in the URL. */
 export interface TableParams<K extends string = string> {
+  /** null means unsorted. */
   sort: SortState<K> | null;
   /** 1-based. */
   page: number;
+  /** The search text. */
   query: string;
 }
 

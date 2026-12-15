@@ -11,9 +11,11 @@
   z-index: var(--amo-z-overlay);
   margin: 0;
   min-width: 180px;
-  max-width: min(380px, calc(100vw - 16px));
-  max-height: min(440px, calc(100dvh - 16px));
+  /* place() writes the room on the side it picked, so a tall menu scrolls instead of covering its trigger. */
+  max-width: min(380px, calc(100vw - 16px), var(--amo-available-width, 100vw));
+  max-height: min(440px, calc(100dvh - 16px), var(--amo-available-height, 100dvh));
   overflow: auto;
+  transform-origin: var(--amo-transform-origin, top);
   padding: 0;
   border: var(--amo-control-border) solid var(--amo-line-strong);
   background: var(--amo-surface-raised, var(--amo-paper));

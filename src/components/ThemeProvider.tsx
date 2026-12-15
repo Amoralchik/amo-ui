@@ -20,6 +20,7 @@ export interface ThemeProviderProps extends ThemeOptions {
   migrate?: Migrate;
   /** Cross-fade when the theme or a preset changes, where the browser can. Off under reduced motion. Default true. */
   transition?: boolean;
+  /** The app. */
   children?: ReactNode;
 }
 
@@ -30,6 +31,7 @@ export interface ThemeControls extends ThemeState {
   accents: readonly string[];
   /** CSS variables of each preset, for a picker of your own: put them and `data-accent` on its swatch. Empty for the built-in ones. */
   accentVars: Readonly<Record<string, Readonly<Record<string, string>>>>;
+  /** Changes it, and remembers it. */
   setTheme: (theme: ThemeMode) => void;
   /** A preset name, or "custom" to go back to the last custom color. */
   setAccent: (accent: string) => void;

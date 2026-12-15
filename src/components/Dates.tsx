@@ -14,13 +14,22 @@ import { useWords } from "./Provider";
 /* ============================================================
    Date helpers (local calendar dates; time of day is ignored)
    ============================================================ */
-export interface DateRange { from: Date; to: Date }
+export interface DateRange {
+  /** The first day. */
+  from: Date;
+  /** The last day, included. */
+  to: Date;
+}
 
 const key = (d: Date) => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+/** Are both the same calendar day? Times don't matter. */
 export const sameDay = (a: Date | null | undefined, b: Date | null | undefined) => !!a && !!b && key(a) === key(b);
+/** Midnight of that day. */
 export const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+/** That many days later, or earlier with a negative number. */
 export const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const daysIn = (y: number, m: number) => new Date(y, m + 1, 0).getDate();
+/** That many months later. The 31st becomes the last day of a shorter month. */
 export const addMonths = (d: Date, n: number) => {
   const first = new Date(d.getFullYear(), d.getMonth() + n, 1);
   return new Date(first.getFullYear(), first.getMonth(), Math.min(d.getDate(), daysIn(first.getFullYear(), first.getMonth())));
@@ -61,9 +70,13 @@ export function formatRange(r: DateRange, locale = DEFAULT_LOCALE, today = new D
 interface CalendarBase extends Omit<ComponentPropsWithRef<"div">, "onChange" | "defaultValue"> {
   /** First month shown. Controlled with onMonthChange, or set defaultMonth. */
   month?: Date;
+  /** First month shown. Default: the one of the value, or of today. */
   defaultMonth?: Date;
+  /** Called when another month is shown. */
   onMonthChange?: (month: Date) => void;
+  /** Earliest day. */
   min?: Date;
+  /** Latest day. */
   max?: Date;
   /** Days that can't be picked (weekends, booked days). */
   isDisabled?: (date: Date) => boolean;
@@ -77,16 +90,23 @@ interface CalendarBase extends Omit<ComponentPropsWithRef<"div">, "onChange" | "
   today?: Date;
 }
 export interface CalendarSingleProps extends CalendarBase {
+  /** One day. The default. */
   mode?: "single";
+  /** Controlled value. */
   value?: Date | null;
+  /** First value, when uncontrolled. */
   defaultValue?: Date | null;
+  /** Called with the day. */
   onChange?: (date: Date) => void;
 }
 export interface CalendarRangeProps extends CalendarBase {
+  /** The first pick starts the range, the second ends it. */
   mode: "range";
   /** to is missing while the second click is pending. */
   value?: { from: Date; to?: Date } | null;
+  /** First value, when uncontrolled. */
   defaultValue?: { from: Date; to?: Date } | null;
+  /** Called after each pick. `to` is missing after the first one. */
   onChange?: (range: { from: Date; to?: Date }) => void;
   /** The longest range, in days. After the first pick, days further away can't be picked. */
   maxSpan?: number;
@@ -299,24 +319,37 @@ export function Calendar(props: CalendarProps) {
    Date picker: a field that opens a calendar
    ============================================================ */
 export interface DatePickerProps extends Omit<ComponentPropsWithRef<"button">, "value" | "defaultValue" | "onChange"> {
+  /** Controlled day. null means none. */
   value?: Date | null;
+  /** First value, when uncontrolled. */
   defaultValue?: Date | null;
+  /** Called with the day, or null when it was cleared. */
   onChange?: (date: Date | null) => void;
+  /** Shown while it is empty. */
   placeholder?: string;
+  /** Earliest day. */
   min?: Date;
+  /** Latest day. */
   max?: Date;
+  /** Days that can't be picked. */
   isDisabled?: (date: Date) => boolean;
+  /** 0 Sunday, 1 Monday (default), 6 Saturday. */
   weekStartsOn?: 0 | 1 | 6;
+  /** Language of names and formats. Default: the one of `AmoProvider`. */
   locale?: string;
   /** How the chosen date reads in the field. Default: "Dec 12" (year added when not this year). */
   format?: (date: Date) => string;
   /** Submits the date as YYYY-MM-DD under this name. */
   name?: string;
+  /** How big it is. */
   size?: "sm" | "md";
   /** Show a "Clear" action in the panel. */
   clearable?: boolean;
+  /** Preferred side of the trigger. Flips when there is no room. */
   side?: Side;
+  /** Which edges line up with the trigger. */
   align?: Align;
+  /** Override "today" (tests, server time). */
   today?: Date;
 }
 
@@ -385,7 +418,9 @@ export function DatePicker(props: DatePickerProps) {
    Range picker: presets plus a two-month calendar
    ============================================================ */
 export interface RangePreset {
+  /** Comes back as `preset` in the value. */
   id: string;
+  /** The visible text. */
   label: string;
   /** The range for a given today. */
   range: (today: Date) => DateRange;
@@ -398,6 +433,7 @@ export interface RangeValue extends DateRange {
 }
 /** Everything there is: no bounds. A picker only gives this with `allTime`. */
 export interface AllTime { from: null; to: null; preset: "all"; days?: undefined }
+/** The value of a picker with `allTime` when everything is picked. */
 export const ALL_TIME: AllTime = { from: null, to: null, preset: "all" };
 /** Today, last 7, 30 and 90 days (each including today). */
 export const DEFAULT_RANGE_PRESETS: readonly RangePreset[] = [
@@ -411,6 +447,7 @@ const presetText = (p: RangePreset, t: AmoLabels["rangePicker"]) =>
   [t.today, t.last7Days, t.last30Days, t.last90Days][DEFAULT_RANGE_PRESETS.indexOf(p)] ?? p.label;
 
 interface RangePickerBase extends Omit<ComponentPropsWithRef<"button">, "value" | "defaultValue" | "onChange"> {
+  /** Default: today, and the last 7, 30 and 90 days. */
   presets?: readonly RangePreset[];
   /**
    * "field": a button that opens a panel with the presets and the calendar. "inline": the presets as pills, and one
@@ -424,9 +461,13 @@ interface RangePickerBase extends Omit<ComponentPropsWithRef<"button">, "value" 
   maxSpan?: number;
   /** The zone "today" is taken from: "UTC", "Europe/Kyiv". Default: the user's. `rangeBounds()` turns a range into moments in a zone. */
   timeZone?: string;
+  /** Earliest day. */
   min?: Date;
+  /** Latest day. */
   max?: Date;
+  /** 0 Sunday, 1 Monday (default), 6 Saturday. */
   weekStartsOn?: 0 | 1 | 6;
+  /** Language of names and formats. Default: the one of `AmoProvider`. */
   locale?: string;
   /** Override "today" (tests, server time). Wins over `timeZone`. */
   today?: Date;
@@ -434,14 +475,20 @@ interface RangePickerBase extends Omit<ComponentPropsWithRef<"button">, "value" 
   placeholder?: string;
   /** Submits from/to as YYYY-MM-DD under `${name}_from` and `${name}_to`. For all time both are empty. */
   name?: string;
+  /** How big it is. */
   size?: "sm" | "md";
+  /** Preferred side of the trigger. Flips when there is no room. */
   side?: Side;
+  /** Which edges line up with the trigger. */
   align?: Align;
 }
 export interface RangePickerProps extends RangePickerBase {
   allTime?: false;
+  /** Controlled value. */
   value?: RangeValue;
+  /** First value, when uncontrolled. */
   defaultValue?: RangeValue;
+  /** Called with the new value. */
   onChange?: (value: RangeValue) => void;
 }
 export interface RangePickerAllTimeProps extends RangePickerBase {
@@ -668,8 +715,11 @@ function LastDays({ limit, value, onApply }: { limit: number; value: number | un
 export interface InputOTPProps extends Omit<ComponentPropsWithRef<"input">, "value" | "defaultValue" | "onChange" | "size" | "pattern"> {
   /** Number of characters. Default 6. */
   length?: number;
+  /** Controlled value. */
   value?: string;
+  /** First value, when uncontrolled. */
   defaultValue?: string;
+  /** Called with what has been typed so far. */
   onChange?: (value: string) => void;
   /** Called once the last character is entered. */
   onComplete?: (value: string) => void;
@@ -679,7 +729,9 @@ export interface InputOTPProps extends Omit<ComponentPropsWithRef<"input">, "val
   groups?: readonly number[];
   /** Mask the characters (a PIN). */
   masked?: boolean;
+  /** Red boxes. An error on `Field` does this too. */
   invalid?: boolean;
+  /** Name of the input, outside a `Field`. */
   label?: ReactNode;
 }
 

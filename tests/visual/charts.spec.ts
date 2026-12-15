@@ -1,7 +1,7 @@
 // What charts need a real browser for: mixed colors, measured text and tooltips.
 import { expect, test, type Page } from "@playwright/test";
 import { accentStyle, contrast } from "../../src/accent";
-import { openDocs } from "./docs";
+import { openDocs, visit } from "./docs";
 
 const card = (page: Page, title: string) => page.locator("#main .amo-card").filter({ has: page.getByText(title, { exact: true }) }).last();
 
@@ -21,7 +21,7 @@ const hexes = (page: Page, selector: string, property: "color" | "backgroundColo
 const CUSTOM = ["#ffe600", "#000080", "#ff2f8e", "#777777"];
 for (const theme of ["light", "dark"] as const) {
   test(`shares are readable on every step of the accent, ${theme}`, async ({ page }) => {
-    await openDocs(page, "charts", { theme, accent: "acid" });
+    await openDocs(page, "components/segmented-bar", { theme, accent: "acid" });
     await still(page);
     const main = page.locator("#main");
     for (const accent of ["acid", "signal", "cobalt", ...CUSTOM]) {
@@ -37,7 +37,7 @@ for (const theme of ["light", "dark"] as const) {
   });
 
   test(`the accent heatmap follows the nearest accent, ${theme}`, async ({ page }) => {
-    await openDocs(page, "charts", { theme, accent: "cobalt" });
+    await openDocs(page, "components/heatmap", { theme, accent: "cobalt" });
     await still(page);
     const top = ".amo-heatmap--accent .amo-heatmap__scale .amo-heat-5";
     const [before] = await hexes(page, top, "backgroundColor");
@@ -54,8 +54,9 @@ for (const theme of ["light", "dark"] as const) {
 
 test("on a phone, tooltips stay in the chart and dates don't touch", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
-  await openDocs(page, "charts", { theme: "light", accent: "acid" });
-  for (const title of ["Time in voice", "Members", "Messages, week over week", "Activity"]) {
+  await openDocs(page, "components/line-chart", { theme: "light", accent: "acid" });
+  for (const title of ["Time in voice", "Messages, week over week", "Activity", "Members"]) {
+    if (title === "Members") await visit(page, "components/combo-chart");
     const plot = card(page, title).locator(".amo-chart__plot");
     await plot.focus();
     const frame = (await plot.boundingBox())!;
@@ -71,7 +72,7 @@ test("on a phone, tooltips stay in the chart and dates don't touch", async ({ pa
 });
 
 test("right to left, the minus stays in front of a number", async ({ page }) => {
-  await openDocs(page, "charts", { theme: "light", accent: "acid" });
+  await openDocs(page, "components/combo-chart", { theme: "light", accent: "acid" });
   await page.evaluate(() => { document.documentElement.dir = "rtl"; });
   const members = card(page, "Members");
   await members.locator("summary").click();
@@ -90,7 +91,7 @@ test("right to left, the minus stays in front of a number", async ({ page }) => 
 for (const dir of ["ltr", "rtl"] as const) {
   test(`small charts are read where the pointer is, ${dir}`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 800 });
-    await openDocs(page, "charts", { theme: "light", accent: "acid" });
+    await openDocs(page, "components/sparkline", { theme: "light", accent: "acid" });
     await page.evaluate((d) => { document.documentElement.dir = d; }, dir);
     const tip = page.locator(".amo-chart-tip--floating");
 
@@ -114,6 +115,7 @@ for (const dir of ["ltr", "rtl"] as const) {
     }
     await spark.blur();
 
+    await visit(page, "components/segmented-bar");
     // Parts run with the text: the first is on the right in Arabic, and the arrow keys follow.
     const bar = card(page, "Top channels").locator(".amo-segbar__plot");
     await bar.scrollIntoViewIfNeeded();
@@ -134,7 +136,7 @@ for (const dir of ["ltr", "rtl"] as const) {
 }
 
 test("a donut's tooltip points at the part and leaves the total free", async ({ page }) => {
-  await openDocs(page, "charts", { theme: "light", accent: "acid" });
+  await openDocs(page, "components/donut-chart", { theme: "light", accent: "acid" });
   const ring = page.locator(".amo-donut__ring").first();
   await ring.evaluate((el) => el.scrollIntoView({ block: "center" }));
   await ring.focus();

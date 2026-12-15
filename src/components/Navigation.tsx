@@ -1,10 +1,11 @@
 import {
   Fragment, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState,
-  type ComponentPropsWithRef, type KeyboardEvent, type PointerEvent, type ReactNode,
+  type ComponentPropsWithRef, type KeyboardEvent, type PointerEvent, type ReactNode, type SyntheticEvent,
 } from "react";
 import { isKey } from "../chords";
 import { filterCommands, markMatches } from "../command-search";
 import { useLink, type RenderLink } from "../link";
+import { useDialogClose, type OpenChangeHandler } from "../open-change";
 import { cx, inlineKey, isolate } from "../utils";
 import { Spinner } from "./Feedback";
 import { Kbd } from "./Primitives";
@@ -17,24 +18,31 @@ export type { NavLinkRenderProps, RenderLink } from "../link";
    Top bar
    ============================================================ */
 export interface TopBarLink {
+  /** Where it leads. */
   href: string;
+  /** The visible text. */
   label: ReactNode;
   /** Small index before the label: "01". */
   num?: ReactNode;
+  /** Marks the current page with `aria-current`. */
   current?: boolean;
 }
 export interface TopBarProps extends ComponentPropsWithRef<"header"> {
   /** Logo / name on the left. */
   brand?: ReactNode;
+  /** Default "/". */
   brandHref?: string;
+  /** The numbered links. They fold into a menu on phones. */
   links?: readonly TopBarLink[];
   /** Right side: theme switch, buttons. Stays visible on mobile. */
   actions?: ReactNode;
+  /** Stays at the top while the page scrolls. */
   sticky?: boolean;
   /** Accessible name for the nav. Default "Main". */
   navLabel?: string;
   /** Where the links sit: next to the brand (default) or pushed right, next to the actions. */
   navAlign?: "start" | "end";
+  /** Your router's link. Set it once for the whole app on `AmoProvider` instead. */
   renderLink?: RenderLink;
 }
 /** Site header: brand, nav links (collapse to a menu below 760px), actions. */
@@ -100,18 +108,27 @@ export function TopBar({
    Tabs
    ============================================================ */
 export interface TabItem<V extends string = string> {
+  /** What onChange gives back. */
   value: V;
+  /** Text of the tab. */
   label: ReactNode;
+  /** Its panel. */
   content?: ReactNode;
   /** Small counter badge. */
   count?: ReactNode;
+  /** Can't be used. */
   disabled?: boolean;
 }
 export interface TabsProps<V extends string = string> extends Omit<ComponentPropsWithRef<"div">, "onChange" | "defaultValue"> {
+  /** What it shows, in order. */
   items: readonly TabItem<V>[];
+  /** Controlled value. */
   value?: V;
+  /** First value, when uncontrolled. */
   defaultValue?: V;
+  /** Called with the new value. */
   onChange?: (value: V) => void;
+  /** An underline, or boxes. */
   variant?: "line" | "boxed";
   /** Accessible name for the tab list. */
   label?: string;
@@ -194,12 +211,18 @@ export function Tabs<V extends string = string>({
 /* ============================================================
    Breadcrumb
    ============================================================ */
-export interface BreadcrumbItem { label: ReactNode; href?: string }
+export interface BreadcrumbItem {
+  /** The visible text. */
+  label: ReactNode;
+  /** Where it leads. Without one it is plain text. */
+  href?: string;
+}
 export interface BreadcrumbProps extends ComponentPropsWithRef<"nav"> {
   /** The last item is the current page. */
   items: readonly BreadcrumbItem[];
   /** Leading ">" in the accent. */
   prompt?: boolean;
+  /** Your router's link. Set it once for the whole app on `AmoProvider` instead. */
   renderLink?: RenderLink;
 }
 /** Path trail: HOME / PROJECTS / REM. */
@@ -246,7 +269,9 @@ export function pageRange(page: number, count: number, siblings = 1): (number | 
 export interface PaginationProps extends Omit<ComponentPropsWithRef<"nav">, "onChange"> {
   /** Current page, 1-based. */
   page: number;
+  /** How many pages there are. */
   count: number;
+  /** Renders buttons, and is called with the page. */
   onPageChange?: (page: number) => void;
   /** Render links instead of buttons. */
   getHref?: (page: number) => string;
@@ -254,6 +279,7 @@ export interface PaginationProps extends Omit<ComponentPropsWithRef<"nav">, "onC
   siblings?: number;
   /** Zero-pad numbers: 01, 02… Default true. */
   pad?: boolean;
+  /** Your router's link. Set it once for the whole app on `AmoProvider` instead. */
   renderLink?: RenderLink;
   /** Words, for translation. prevPage, nextPage and page are read by screen readers. */
   labels?: Partial<PaginationLabels>;
@@ -319,6 +345,7 @@ export interface Command {
   hint?: ReactNode;
   /** Keys shown as <kbd>: ["G", "H"]. Display only. */
   shortcut?: readonly string[];
+  /** Glyph or `<svg>`. Hidden from screen readers. */
   icon?: ReactNode;
   /** Draws the label your way, for a row with an avatar or a second line. You get the label with its matches marked. */
   render?: (label: ReactNode) => ReactNode;
@@ -326,7 +353,9 @@ export interface Command {
   checked?: boolean;
   /** Never filtered out: "Search everything for “abc”". Listed after the matches. */
   always?: boolean;
+  /** Can't be used. */
   disabled?: boolean;
+  /** Runs it. */
   onSelect?: () => void;
 }
 
@@ -380,11 +409,18 @@ export function useRecentCommands(storageKey: string, limit = 5): [ids: string[]
 }
 
 export interface CommandPaletteProps {
+  /** Is it shown? Always controlled; see `useCommandPalette()`. */
   open: boolean;
-  onOpenChange: (open: boolean) => void;
+  /**
+   * Called with false before it closes, and why: `details.reason` is `"select"` when a command runs.
+   * It stays open until you set `open` to false.
+   */
+  onOpenChange: OpenChangeHandler;
+  /** Everything it can find. */
   commands: readonly Command[];
   /** The search text, when you keep it yourself, for example to load results. It is cleared when the palette closes. */
   query?: string;
+  /** Called with the search text. */
   onQueryChange?: (query: string) => void;
   /** Results are on their way: adds a busy row under the ones already there. */
   loading?: boolean;
@@ -392,6 +428,7 @@ export interface CommandPaletteProps {
   keepGroups?: boolean;
   /** Runs for every command, before its own `onSelect`. */
   onRun?: (command: Command) => void;
+  /** Shown while it is empty. */
   placeholder?: string;
   /** Shown when nothing matches. */
   empty?: ReactNode;
@@ -399,6 +436,7 @@ export interface CommandPaletteProps {
   label?: string;
   /** Hide the key hints footer. */
   hideFooter?: boolean;
+  /** On the dialog. */
   className?: string;
 }
 /**
@@ -475,15 +513,16 @@ export function CommandPalette({
   // Run the command after the dialog has closed and returned focus,
   // so navigation or focus changes made by onSelect are not undone.
   const pending = useRef<Command | null>(null);
-  const run = useCallback((c: Command | undefined) => {
+  const closing = useDialogClose(open, onOpenChange, true);
+  const run = (c: Command | undefined, event: Event) => {
     if (!c || c.disabled) return;
     pending.current = c;
-    onOpenChange(false);
-  }, [onOpenChange]);
-  const onClose = () => {
+    if (!closing.ask("select", event)) pending.current = null;
+  };
+  const onClose = (e: SyntheticEvent<HTMLDialogElement>) => {
     const c = pending.current;
     pending.current = null;
-    if (open) onOpenChange(false);
+    closing.onClose(e);
     if (!c) return;
     onRun?.(c);
     c.onSelect?.();
@@ -504,7 +543,7 @@ export function CommandPalette({
     else if (e.key === "ArrowUp") { e.preventDefault(); move(-1); }
     else if (e.key === "Home" && e.ctrlKey) { e.preventDefault(); setActive(0); }
     else if (e.key === "End" && e.ctrlKey) { e.preventDefault(); setActive(flat.length - 1); }
-    else if (e.key === "Enter") { e.preventDefault(); run(flat[active]); }
+    else if (e.key === "Enter") { e.preventDefault(); run(flat[active], e.nativeEvent); }
   };
 
   const optId = (i: number) => `${base}-opt-${i}`;
@@ -524,7 +563,7 @@ export function CommandPalette({
         aria-disabled={c.disabled || undefined}
         className="amo-palette__item"
         onPointerMove={(e) => onPointerMove(e, i)}
-        onClick={() => run(c)}
+        onClick={(e) => run(c, e.nativeEvent)}
       >
         {c.icon != null && <span className="amo-palette__icon" aria-hidden="true">{c.icon}</span>}
         {c.render ? <div className="amo-palette__custom">{c.render(text)}</div> : <span className="amo-palette__label">{text}</span>}
@@ -543,8 +582,9 @@ export function CommandPalette({
       ref={ref}
       className={cx("amo-palette", className)}
       aria-label={label}
+      onCancel={closing.onCancel}
       onClose={onClose}
-      onClick={(e) => { if (e.target === e.currentTarget) onOpenChange(false); }}
+      onClick={(e) => { if (e.target === e.currentTarget) closing.ask("outside", e.nativeEvent); }}
     >
       {open && (
         <>

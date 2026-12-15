@@ -12,14 +12,19 @@ import type { Tone } from "./Primitives";
    Accordion: native <details>, so it works with no JS
    ============================================================ */
 export interface AccordionItem {
+  /** Also the element's id, so links to #id work. */
   id: string;
+  /** The row that opens it. */
   title: ReactNode;
+  /** What it opens. */
   content: ReactNode;
   /** Mono note on the right of the header: "3 RULES", "BETA". */
   meta?: ReactNode;
+  /** Can't be opened. */
   disabled?: boolean;
 }
 export interface AccordionProps extends Omit<ComponentPropsWithRef<"div">, "children" | "onChange"> {
+  /** What it shows, in order. */
   items: readonly AccordionItem[];
   /** single: opening one closes the others (native `<details name>`). Default "multiple". */
   type?: "single" | "multiple";
@@ -73,8 +78,11 @@ export function Accordion({
 export interface CollapsibleProps extends Omit<ComponentPropsWithRef<"details">, "open" | "onToggle"> {
   /** The always-visible row that toggles it. */
   summary: ReactNode;
+  /** Controlled state. */
   open?: boolean;
+  /** Open at first, when uncontrolled. */
   defaultOpen?: boolean;
+  /** Called when it opens or closes. */
   onOpenChange?: (open: boolean) => void;
 }
 /** Show-more section on `<details>`. Pass `open` to control it. */
@@ -112,7 +120,9 @@ const AVATAR_PX: Record<AvatarSize, number> = { xs: 24, sm: 32, md: 40, lg: 56, 
 export interface AvatarProps extends Omit<ComponentPropsWithRef<"span">, "children"> {
   /** Person or thing it shows. Used for the alt text and the initials fallback. */
   name: string;
+  /** The picture. Without one, or when it fails to load, the initials show. */
   src?: string;
+  /** 24, 32, 40, 56 or 80px. */
   size?: AvatarSize;
   /** Square by default, like the rest of the system. */
   shape?: "square" | "round";
@@ -177,9 +187,11 @@ export function AvatarGroup({ max, label, className, children, ...rest }: Avatar
    Badge: compact counts and markers
    ============================================================ */
 export interface BadgeProps extends ComponentPropsWithRef<"span"> {
+  /** Accent by default. */
   tone?: Tone;
   /** Show a number; above `max` it reads "99+". */
   count?: number;
+  /** A higher count reads "99+". */
   max?: number;
   /** A bare square marker, no text (pair it with visible or sr-only text). */
   dot?: boolean;
@@ -198,8 +210,11 @@ export function Badge({ tone = "accent", count, max = 99, dot, className, childr
    Skeleton
    ============================================================ */
 export interface SkeletonProps extends Omit<ComponentPropsWithRef<"span">, "children"> {
+  /** A number is px. */
   width?: Length;
+  /** A number is px. */
   height?: Length;
+  /** "rect" by default. */
   shape?: "rect" | "text" | "circle";
   /** For text: number of lines; the last one is shorter. */
   lines?: number;
@@ -232,7 +247,9 @@ export function Skeleton({ width, height, shape = "rect", lines = 1, className, 
    Empty state
    ============================================================ */
 export interface EmptyProps extends Omit<ComponentPropsWithRef<"div">, "title"> {
+  /** What is missing. */
   title: ReactNode;
+  /** Why, and what to do about it. */
   description?: ReactNode;
   /** Glyph or small illustration. Default "∅", and "✕" for a fault. */
   icon?: ReactNode;
@@ -240,6 +257,7 @@ export interface EmptyProps extends Omit<ComponentPropsWithRef<"div">, "title"> 
   actions?: ReactNode;
   /** Mono code above the title: "ERR 0 / NO DATA". */
   label?: ReactNode;
+  /** How big it is. */
   size?: "sm" | "md";
   /** "fault": something failed, rather than nothing to show. */
   tone?: "neutral" | "fault";
@@ -278,6 +296,7 @@ export interface DataStateProps<T = unknown> {
    * and null or an empty list shows `empty`. Without it, use `isEmpty`.
    */
   data?: T;
+  /** Overrides what counts as empty: null and empty lists. */
   isEmpty?: boolean;
   /** An Error or a sentence, shown under the title. An element replaces the whole message. */
   error?: unknown;
@@ -287,6 +306,7 @@ export interface DataStateProps<T = unknown> {
   empty?: ReactNode;
   /** Placeholder for the first load, best in the shape of the content. Default: one skeleton block. */
   loading?: ReactNode;
+  /** The content. As a function it only runs when there is data. */
   children: ReactNode | ((data: NonNullable<T>) => ReactNode);
 }
 /**
@@ -334,8 +354,11 @@ export function DataState<T = unknown>(props: DataStateProps<T>) {
    Item: a row with media, text and actions
    ============================================================ */
 export interface ItemProps extends Omit<ComponentPropsWithRef<"div">, "title"> {
+  /** In front, usually an `Avatar` or an icon. */
   media?: ReactNode;
+  /** The heading. */
   title: ReactNode;
+  /** A line of text under the title. */
   description?: ReactNode;
   /** Right side, before actions: a value, a date, a Tag. */
   meta?: ReactNode;
@@ -343,9 +366,13 @@ export interface ItemProps extends Omit<ComponentPropsWithRef<"div">, "title"> {
   actions?: ReactNode;
   /** Makes the whole row a link (the title is the link; actions stay separate). */
   href?: string;
+  /** Passed to the link. */
   target?: string;
+  /** Passed to the link. */
   rel?: string;
+  /** How big it is. */
   size?: "sm" | "md";
+  /** "outline" and "muted" stand alone, for settings rows. */
   variant?: "plain" | "outline" | "muted";
 }
 /** One row: avatar or icon, title and description, meta, actions. Lists, settings, search results. */
@@ -397,6 +424,7 @@ export function AspectRatio({ ratio = 16 / 9, className, style, ...rest }: Aspec
    Scroll area
    ============================================================ */
 export interface ScrollAreaProps extends ComponentPropsWithRef<"div"> {
+  /** Scrolls from this height on. */
   maxHeight?: Length;
   /** Which way it scrolls. Default "vertical". */
   orientation?: "vertical" | "horizontal" | "both";
@@ -421,9 +449,13 @@ export function ScrollArea({ maxHeight, orientation = "vertical", label, classNa
    Toggle and toggle group
    ============================================================ */
 export interface ToggleProps extends Omit<ComponentPropsWithRef<"button">, "onChange"> {
+  /** Controlled state. */
   pressed?: boolean;
+  /** On at first, when uncontrolled. */
   defaultPressed?: boolean;
+  /** Called when it is switched. */
   onPressedChange?: (pressed: boolean) => void;
+  /** How big it is. */
   size?: "sm" | "md";
 }
 /** A button that stays on: aria-pressed. For icon-only toggles pass aria-label. */
@@ -447,26 +479,35 @@ export function Toggle({ pressed, defaultPressed, onPressedChange, size = "md", 
 }
 
 export interface ToggleGroupItem<T extends string = string> {
+  /** Controlled value. */
   value: T;
+  /** The visible text. */
   label: ReactNode;
   /** Needed when label is only an icon. */
   "aria-label"?: string;
+  /** Can't be used. */
   disabled?: boolean;
 }
 interface ToggleGroupBase<T extends string> extends Omit<ComponentPropsWithRef<"div">, "defaultValue" | "onChange"> {
+  /** The buttons. */
   items: readonly ToggleGroupItem<T>[];
   /** Accessible name of the group. */
   label: string;
+  /** How big it is. */
   size?: "sm" | "md";
   /** "pills": separate boxes that wrap onto more lines, for filters with many options. Default "joined". */
   variant?: "joined" | "pills";
 }
 export interface ToggleGroupSingleProps<T extends string = string> extends ToggleGroupBase<T> {
+  /** One button at a time, or any number of them. */
   type: "single";
   /** Pressing the active button keeps it on. */
   required?: false;
+  /** Controlled value. */
   value?: T | null;
+  /** First value, when uncontrolled. */
   defaultValue?: T | null;
+  /** Called with what is on: one value or null, or a list for "multiple". */
   onValueChange?: (value: T | null) => void;
 }
 /** Like single, but once a button is on, one always is. */

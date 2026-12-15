@@ -4,5 +4,5 @@
     "paths": { "amo-ui": ["../src/index.ts"], "amo-ui/theme-script": ["../src/theme-script.ts"], "amo-ui/locales/*": ["../src/locales/*.ts"] },
     "types": ["vite/client", "node"]
   },
-  "include": [".", "../vitest.config.ts", "../playwright.config.ts"]
+  "include": [".", "../docs/src/virtual.d.ts", "../vitest.config.ts", "../playwright.config.ts"]
 }

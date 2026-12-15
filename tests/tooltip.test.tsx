@@ -74,7 +74,7 @@ test("a dialog that closes doesn't open it, and a click hides it", async () => {
   expect(tip()).toBeNull();
   rerender(ui(true));
   await user.keyboard("{Escape}");
-  expect(onOpenChange).toHaveBeenLastCalledWith(false);
+  expect(onOpenChange).toHaveBeenLastCalledWith(false, expect.objectContaining({ reason: "escape" }));
   rerender(ui(false));
   wait(500);
   expect(tip()).toBeNull();
@@ -91,7 +91,7 @@ test("Esc hides the tooltip first, the dialog around it second", async () => {
   expect(tip()).toBeNull();
   expect(onOpenChange).not.toHaveBeenCalled();
   await user.keyboard("{Escape}");
-  expect(onOpenChange).toHaveBeenCalledWith(false);
+  expect(onOpenChange).toHaveBeenCalledWith(false, expect.objectContaining({ reason: "escape" }));
 });
 
 test("a tap opens a hint on text, not on a control, and a tap elsewhere closes it", async () => {

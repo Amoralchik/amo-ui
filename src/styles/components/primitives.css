@@ -1,5 +1,5 @@
 /* ============================================================
-   primitives.css — link, tag, meta line, kbd, divider, status dot.
+   primitives.css — link, tag, chip, meta line, kbd, divider, status dot.
    ============================================================ */
 
 /* ---- Link ----
@@ -60,6 +60,61 @@
 .amo-tag--ok     { --_fg: var(--amo-ok); --_bd: currentColor; }
 .amo-tag--warn   { --_fg: var(--amo-warn); --_bd: currentColor; }
 .amo-tag--lg     { padding: 5px 10px; font-size: var(--amo-fs-label); }
+
+/* ---- Chip ----
+   Sentence-case label in a hairline box: a filter that is on, a picked item.
+   .amo-chip__icon      leading icon
+   .amo-chip__value     "+1" before the text; --ok --warn --fault --accent
+   .amo-chip__remove    × button, as tall as the chip                    */
+.amo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: max(var(--amo-control-h-xs), var(--amo-control-min));
+  padding-inline: var(--amo-control-px-xs);
+  border: var(--amo-border-hair) solid var(--amo-control-border-color, var(--amo-line-strong));
+  background: var(--amo-surface, var(--amo-paper));
+  color: var(--amo-ink-2);
+  font-family: var(--amo-font-body);
+  font-size: var(--amo-control-fs-sm);
+  line-height: 1.2;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.amo-chip--removable { padding-inline-end: 0; }
+.amo-chip__icon { display: inline-flex; flex: none; color: var(--amo-ink-3); }
+.amo-chip__icon > svg { width: 1.1em; height: 1.1em; }
+.amo-chip__value {
+  flex: none;
+  color: var(--amo-ink);
+  font-family: var(--amo-font-mono);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.amo-chip__value--accent { color: var(--amo-accent-text); }
+.amo-chip__value--ok     { color: var(--amo-ok); }
+.amo-chip__value--warn   { color: var(--amo-warn); }
+.amo-chip__value--fault  { color: var(--amo-fault); }
+.amo-chip__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.amo-chip__remove {
+  flex: none;
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  min-width: max(var(--amo-control-h-xs), var(--amo-control-min));
+  margin-block: calc(var(--amo-border-hair) * -1);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--amo-font-mono);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+.amo-chip__remove:hover { background: var(--amo-ink); color: var(--amo-paper); }
+.amo-chip__remove:focus-visible { outline: var(--amo-border-rule) solid var(--amo-focus); outline-offset: -2px; }
 
 /* Status dot: square "LED" in front of a label */
 .amo-dot {

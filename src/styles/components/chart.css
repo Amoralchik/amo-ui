@@ -75,6 +75,9 @@
 .amo-chart__line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .amo-chart__line--dashed { stroke-dasharray: 5 4; stroke-linecap: butt; }
 .amo-chart__area { opacity: 0.1; }
+.amo-chart__area--gradient { opacity: 1; }
+.amo-chart__fade { stop-opacity: 0.24; }
+.amo-chart__fade--zero { stop-opacity: 0.02; }
 .amo-chart__dot { stroke: var(--amo-paper); stroke-width: 2; }
 .amo-chart__bar { shape-rendering: crispEdges; }
 .amo-chart__band { fill: var(--amo-paper-2); }

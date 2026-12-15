@@ -76,3 +76,13 @@ test.each(["amo", "pulse", 7])("a topo tile continues on the opposite edge, seed
   expect(crossing("x", 0, 300)).toEqual(crossing("x", 400, 300));
   expect(crossing("y", 0, 400)).toEqual(crossing("y", 300, 400));
 });
+
+test.each([
+  ["stroke", "amo-hl"],
+  ["slab", "amo-hl amo-hl--slab"],
+  ["block", "amo-hl amo-hl--block"],
+] as const)("Hl variant %s keeps the title's text and gets its class", (variant, className) => {
+  render(<h1><Hl variant={variant} className="mine">Breadcrumb</Hl></h1>);
+  const hl = screen.getByRole("heading", { name: "Breadcrumb" }).firstElementChild!;
+  expect(hl.className).toBe(`${className} mine`);
+});

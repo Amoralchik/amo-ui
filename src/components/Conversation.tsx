@@ -37,7 +37,9 @@ export interface MessageProps extends ComponentPropsWithRef<"div"> {
   name?: string;
   /** Keep `name` for screen readers only. */
   hideName?: boolean;
+  /** Beside the bubble, usually an `Avatar`. */
   avatar?: ReactNode;
+  /** Printed after the name. */
   time?: ReactNode;
   /** Surface behind the content. Default: ink for the user, plain for the assistant. */
   tone?: BubbleTone;
@@ -146,6 +148,7 @@ function parseBlocks(text: string): Block[] {
 }
 
 export interface MessageTextProps extends Omit<ComponentPropsWithRef<"div">, "children"> {
+  /** The text, with a little markdown: paragraphs, lists, bold, italic, code and links. */
   children: string;
   /** Which links may be clickable; others become plain text. Default: http(s), mailto, "/" and "#". */
   allowLink?: (href: string) => boolean;
@@ -198,6 +201,7 @@ export interface MessageScrollerProps extends ComponentPropsWithRef<"div"> {
   busy?: boolean;
   /** Change it when the reader sends something: the view goes back to the end. */
   followKey?: string | number;
+  /** Scrolls from this height on. */
   maxHeight?: Length;
   /** Button shown away from the end. Default "Latest". */
   latestLabel?: string;
@@ -278,8 +282,11 @@ export function MessageScroller({
    Suggestions
    ============================================================ */
 export interface SuggestionsProps extends Omit<ComponentPropsWithRef<"ul">, "children"> {
+  /** The texts to start from. */
   items: readonly string[];
+  /** Called with the text that was clicked. */
   onPick: (text: string) => void;
+  /** Can't be used. */
   disabled?: boolean;
 }
 /** Questions to start from, one tap each. */
@@ -298,7 +305,9 @@ export function Suggestions({ items, onPick, disabled, className, ...rest }: Sug
    ============================================================ */
 export type TraceStatus = "pending" | "running" | "done" | "failed";
 export interface TraceStep {
+  /** Tells it apart from the others. Keep it stable. */
   key?: string;
+  /** What was done. */
   label: ReactNode;
   /** Default "done". */
   status?: TraceStatus;
@@ -308,9 +317,11 @@ export interface TraceStep {
   meta?: ReactNode;
 }
 export interface TraceProps extends Omit<ComponentPropsWithRef<"details">, "children" | "open"> {
+  /** The steps, oldest first. */
   steps: readonly TraceStep[];
   /** Closed-state line once all steps ended: "Looked at 3 pages". While one runs, its label shows instead. */
   summary: ReactNode;
+  /** Shows the steps at first. */
   defaultOpen?: boolean;
   /** Words for screen readers. */
   statusLabels?: Partial<Record<TraceStatus, string>>;
@@ -363,6 +374,7 @@ export function formatBytes(n: number, locale?: string, units: AmoLabels["attach
 }
 
 export interface AttachmentProps extends Omit<ComponentPropsWithRef<"div">, "children"> {
+  /** File name. */
   name: string;
   /** Bytes. */
   size?: number;
@@ -374,8 +386,11 @@ export interface AttachmentProps extends Omit<ComponentPropsWithRef<"div">, "chi
   progress?: number;
   /** What went wrong: "Too large (max 10 MB)". */
   error?: ReactNode;
+  /** Adds a button to try again, next to an error. */
   onRetry?: () => void;
+  /** Text of the retry button. */
   retryLabel?: string;
+  /** Adds a remove button. */
   onRemove?: () => void;
   /** Default: `Remove ${name}`. */
   removeLabel?: string;
@@ -420,9 +435,13 @@ export function AttachmentList({ className, ...rest }: ComponentPropsWithRef<"di
 export interface ComposerProps extends Omit<ComponentPropsWithRef<"form">, "onSubmit" | "children"> {
   /** Accessible name of the input: "Ask Rem". */
   label: string;
+  /** Shown while it is empty. */
   placeholder?: string;
+  /** Controlled value. */
   value?: string;
+  /** First value, when uncontrolled. */
   defaultValue?: string;
+  /** Called with every change of the text. */
   onValueChange?: (text: string) => void;
   /** Gets the trimmed text; the input clears. Return false to keep it. */
   onSend: (text: string) => void | false;
@@ -430,6 +449,7 @@ export interface ComposerProps extends Omit<ComponentPropsWithRef<"form">, "onSu
   busy?: boolean;
   /** Turns the send button into a stop button while busy. */
   onStop?: () => void;
+  /** Can't be used. */
   disabled?: boolean;
   /** Allow sending without text (there are attachments, say). */
   canSendEmpty?: boolean;
@@ -443,11 +463,15 @@ export interface ComposerProps extends Omit<ComponentPropsWithRef<"form">, "onSu
   hint?: ReactNode;
   /** Right of the hint: a "New question" button. */
   actions?: ReactNode;
+  /** Most characters. */
   maxLength?: number;
   /** Lines before it scrolls. Default 6. */
   maxRows?: number;
+  /** Name of the send button. */
   sendLabel?: string;
+  /** Name of the stop button. */
   stopLabel?: string;
+  /** Name of the file button. */
   attachLabel?: string;
 }
 /**
@@ -560,18 +584,30 @@ export function Composer({
 /* ============================================================
    Questionnaire
    ============================================================ */
-export interface QuestionOption { value: string; label: string; description?: ReactNode }
+export interface QuestionOption {
+  /** What the answer contains. */
+  value: string;
+  /** The visible text. */
+  label: string;
+  /** A line under the label. */
+  description?: ReactNode;
+}
 export interface Question {
+  /** Tells it apart from the others. Keep it stable. */
   id: string;
+  /** The question. */
   title: string;
+  /** A line of text under the title. */
   description?: ReactNode;
   /** Default "single". */
   type?: "single" | "multiple" | "text";
+  /** The choices, for "single" and "multiple". */
   options?: readonly QuestionOption[];
   /** Adds a free-text choice; its text becomes the answer. */
   allowOther?: boolean;
   /** Can be passed over without an answer. */
   optional?: boolean;
+  /** For "text". */
   placeholder?: string;
 }
 /** single and text questions give a string, multiple gives a list. Skipped questions are left out. */
@@ -585,11 +621,13 @@ export interface QuestionnaireLabels {
 export interface QuestionnaireProps extends Omit<ComponentPropsWithRef<"div">, "onSubmit" | "children"> {
   /** Accessible name: "Rem has 3 questions". */
   label: string;
+  /** Shown one at a time. */
   questions: readonly Question[];
   /** The form then folds into a summary of the answers. */
   onSubmit: (answers: Answers) => void;
   /** Adds a way out without answering. */
   onDismiss?: () => void;
+  /** Every word it shows. */
   labels?: Partial<QuestionnaireLabels>;
 }
 const OTHER = "\u0000other";

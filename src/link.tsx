@@ -4,8 +4,11 @@ import { createContext, useContext, type ComponentPropsWithRef, type ReactNode }
 
 /** What a link is rendered with: `href`, `className`, `children` and any other `<a>` prop, `ref` included. */
 export interface NavLinkRenderProps extends Omit<ComponentPropsWithRef<"a">, "href" | "className" | "children"> {
+  /** Where it leads. */
   href: string;
+  /** Put it on your link. */
   className: string;
+  /** The content. */
   children?: ReactNode;
 }
 /** Render your router's link (Next, React Router…). Pass every prop on. Default: a plain `<a>`. */

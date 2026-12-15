@@ -20,6 +20,7 @@ export interface ThemeOptions {
 }
 
 export interface ThemeState {
+  /** What the user picked. */
   theme: ThemeMode;
   /** A name from `accents`, or "custom". */
   accent: string;

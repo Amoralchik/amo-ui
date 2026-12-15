@@ -22,6 +22,7 @@ export interface CarouselProps extends Omit<ComponentPropsWithRef<"section">, "c
   markers?: boolean;
   /** "02 / 05" readout. Default true. */
   counter?: boolean;
+  /** Called with the stop that came into view. */
   onIndexChange?: (index: number) => void;
 }
 

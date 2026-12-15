@@ -2,6 +2,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
+import { amoDocs } from "./docs/build/plugin";
 import { themeOptions } from "./docs/src/theme";
 import { themeScript } from "./src/theme-script";
 
@@ -10,6 +11,7 @@ export default defineConfig({
   base: "./",
   plugins: [
     react(),
+    amoDocs(),
     { name: "theme-script", transformIndexHtml: () => [{ tag: "script", children: themeScript(themeOptions), injectTo: "head" }] },
   ],
   resolve: {

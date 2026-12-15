@@ -8,7 +8,7 @@ export default function IndexDemo() {
         title="Rem"
         text="A Discord bot for server stats, digests and moderation."
         meta="TYPESCRIPT · DISCORD.JS · POSTGRES"
-        href="#/data/index"
+        href="#/components/index-list"
         media={<Checker />}
       />
       <IndexRow
@@ -16,7 +16,7 @@ export default function IndexDemo() {
         title="New Tab"
         text="A quiet start page with a clock, links and nothing else."
         meta="EXTENSION · 2026"
-        href="#/data/index"
+        href="#/components/index-list"
         accent="#7d97ff"
       />
       <IndexRow

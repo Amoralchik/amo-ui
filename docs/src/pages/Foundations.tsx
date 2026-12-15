@@ -94,6 +94,13 @@ export function Foundations({ accent, setAccent }: PageProps) {
             <Text>Nothing in here is restyled. <code>inverse</code> sets <code>color-scheme: dark</code>, and every token resolves its dark half.</Text>
             <Text variant="label" prompt>Status: <span className="amo-accent-text">stable</span></Text>
           </Theme>
+          <h3 className="amo-label d-subhead">D / Chart colors</h3>
+          <p className="amo-body">Eight slots in a fixed order, checked for color-blind separation. Give a series a slot, not a rank, so filtering never repaints the others. Past eight, fold the rest into Other or split the chart. In light mode four slots are under 3:1 on white, which is why every chart has a legend and a data table. <code>--amo-ok</code> and <code>--amo-fault</code> are for states, not for series.</p>
+          <ApiTable columns={["Token", "Colors"]} rows={[
+            { prop: "--amo-chart-1…8", type: "light-dark()", note: "Blue, orange, aqua, yellow, magenta, green, violet, red." },
+            { prop: "--amo-chart-ink / accent / base / other", type: "light-dark()", note: "A lone series, a highlight, the rest when one is highlighted, the Other slice." },
+            { prop: "--amo-heat-1…5", type: "light-dark()", note: "One blue ramp for heatmaps. Near zero it recedes into the surface." },
+          ]} />
         </Section>
 
         <Section id="type" aria-labelledby="type-title">

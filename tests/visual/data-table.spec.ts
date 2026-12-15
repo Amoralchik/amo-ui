@@ -2,14 +2,14 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openDocs } from "./docs";
 
-const demo = (page: Page, n: number) => page.locator("#data-table .amo-datatable").nth(n);
+const demo = (page: Page, n: number) => page.locator("#main .amo-datatable").nth(n);
 
 test.describe("360px", () => {
   test.use({ viewport: { width: 360, height: 800 } });
 
   for (const dir of ["ltr", "rtl"] as const) {
     test(`the server table shows cards and doesn't widen the page, ${dir}`, async ({ page }) => {
-      await openDocs(page, "data/data-table", { dir });
+      await openDocs(page, "components/data-table", { dir });
       const table = demo(page, 1);
       await expect(table.getByRole("rowheader")).toHaveCount(5);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
@@ -23,7 +23,7 @@ test.describe("360px", () => {
   }
 
   test("it sorts, searches and pages from the keyboard", async ({ page }) => {
-    await openDocs(page, "data/data-table");
+    await openDocs(page, "components/data-table");
     const table = demo(page, 1);
     const status = table.getByRole("status");
     const title = table.getByRole("rowheader").first();
@@ -44,7 +44,7 @@ test.describe("360px", () => {
   });
 
   test("a pinned column leaves room for the others", async ({ page }) => {
-    await openDocs(page, "data/data-table");
+    await openDocs(page, "components/data-table");
     const pins = await demo(page, 0).locator("thead [data-pin]").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().width));
     expect(Math.max(...pins)).toBeLessThanOrEqual(360 * 0.44 + 1);
   });
@@ -53,7 +53,7 @@ test.describe("360px", () => {
 for (const dir of ["ltr", "rtl"] as const) {
   test(`a shade marks the side with more columns, ${dir}`, async ({ page }) => {
     await page.setViewportSize({ width: 600, height: 900 });
-    await openDocs(page, "data/data-table", { dir });
+    await openDocs(page, "components/data-table", { dir });
     const frame = demo(page, 0).locator(".amo-table-wrap");
     const scroll = (by: number) => frame.locator(".amo-table-scroll").evaluate((el, x) => { el.scrollLeft = x; }, dir === "rtl" ? -by : by);
     const sides = () => frame.evaluate((el) => [el.hasAttribute("data-more-start"), el.hasAttribute("data-more-end")]);

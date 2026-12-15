@@ -19,6 +19,7 @@ export interface DataTableColumn<T, K extends string = string> extends TableColu
   csvValue?: ((row: T) => string | number | boolean | null | undefined) | false;
   /** Whether the columns menu can hide it. Default true, false for the row header. */
   hideable?: boolean;
+  /** Hidden until it is turned on in the columns menu. */
   defaultHidden?: boolean;
 }
 
@@ -58,8 +59,11 @@ function download(name: string, text: string) {
    Data table
    ============================================================ */
 export interface DataTableFilter<T> {
+  /** The field it filters by. */
   key: string;
+  /** The visible text. */
   label: string;
+  /** The choices. Several in one filter mean "or". */
   options: readonly { value: string; label?: string }[];
   /** Does the row have this option? Default: row[key] equals the value. */
   match?: (row: T, value: string) => boolean;
@@ -67,55 +71,73 @@ export interface DataTableFilter<T> {
 export type FilterValues = Readonly<Record<string, readonly string[]>>;
 
 export interface DataTableSelection<T> {
+  /** Keys of the selected rows. */
   keys: readonly string[];
   /** The selected rows among `rows` (with a server-side table: those on this page). */
   rows: readonly T[];
+  /** Selects nothing. */
   clear: () => void;
 }
 
 export interface DataTableProps<T, K extends string = string> extends Omit<ComponentPropsWithRef<"div">, "children"> {
   /** Accessible name of the table: "Members". */
   label: string;
+  /** Everything a `Table` column takes, and more. */
   columns: readonly DataTableColumn<T, K>[];
+  /** The data. With `manual`: one page of it. */
   rows: readonly T[];
   /** Stable unique key; selection is kept by it. */
   rowKey: (row: T) => string;
   /** Name of a row for its checkbox. Default: the row-header cell, else the key. */
   rowLabel?: (row: T) => string;
 
+  /** Controlled sorting. */
   sort?: SortState<K> | null;
+  /** First sorting, when uncontrolled. */
   defaultSort?: SortState<K> | null;
+  /** Called when the sorting changes. null means unsorted. */
   onSortChange?: (sort: SortState<K> | null) => void;
 
   /** Search box. Default true. */
   searchable?: boolean;
+  /** Shown in the empty search field. */
   searchPlaceholder?: string;
+  /** Controlled search text. */
   query?: string;
+  /** Called with the search text. */
   onQueryChange?: (query: string) => void;
   /** Milliseconds without typing before the search applies. Enter applies it at once. Default 250 with `manual`, else 0. */
   searchDelay?: number;
 
   /** Menus of checkboxes: options inside one filter are "or", filters combine with "and". */
   filters?: readonly DataTableFilter<T>[];
+  /** Controlled filters, by their key. */
   filterValues?: FilterValues;
+  /** Called when a filter changes. */
   onFilterValuesChange?: (values: FilterValues) => void;
 
   /** Rows per page, or false for one long list. */
   pageSize?: number | false;
   /** Default 10. */
   defaultPageSize?: number;
+  /** Called when another page size is chosen. */
   onPageSizeChange?: (size: number) => void;
   /** Choices for rows per page. Default [10, 25, 50]; [] hides the control. */
   pageSizes?: readonly number[];
   /** Current page, 1-based. */
   page?: number;
+  /** Called with the page to show. */
   onPageChange?: (page: number) => void;
   /** "pages": numbered pages. "range": only previous and next beside "1–25 of 340", for dense lists. Default "pages". */
   pager?: "pages" | "range";
 
+  /** A box in front of every row. */
   selectable?: boolean;
+  /** Controlled selection: row keys. */
   selected?: readonly string[];
+  /** Selected at first, when uncontrolled. */
   defaultSelected?: readonly string[];
+  /** Called with the selected keys. */
   onSelectedChange?: (keys: readonly string[]) => void;
   /** Buttons shown while rows are selected. */
   bulkActions?: (selection: DataTableSelection<T>) => ReactNode;
@@ -137,6 +159,7 @@ export interface DataTableProps<T, K extends string = string> extends Omit<Compo
    * (all matching rows) and fetch from the on…Change callbacks.
    */
   manual?: boolean;
+  /** With `manual`: how many rows the server has. */
   total?: number;
   /** Skeleton rows on the first load; after that the old rows dim. */
   loading?: boolean;
@@ -148,8 +171,11 @@ export interface DataTableProps<T, K extends string = string> extends Omit<Compo
   empty?: ReactNode;
   /** Extra controls at the right of the toolbar. */
   toolbar?: ReactNode;
+  /** Lower rows. */
   dense?: boolean;
+  /** Shades every second row. */
   striped?: boolean;
+  /** Scrolls from this height on. */
   maxHeight?: Length;
   /** Narrower than this, the table scrolls sideways. */
   minWidth?: Length;
