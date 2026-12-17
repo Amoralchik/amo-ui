@@ -45,5 +45,24 @@
     "hover-lift": "How far buttons and link cards rise on hover. 0px keeps them flat.",
     "hover-invert": "0 keeps a button's colors on hover, 1 swaps text and fill, 0.05 gives a light tint.",
     "pill-fill": { "default": "1", "note": "1 fills the selected pill with the accent, 0 gives it a thick ink border. Nothing in between." }
+  },
+  "charts": {
+    "chart-ink": "A lone series, and the line of a comparison. Follows ink.",
+    "chart-accent": "The one series or column to look at. Follows the accent.",
+    "on-chart-ink": "Text on a chart-ink fill.",
+    "on-chart-accent": "Text on a chart-accent fill.",
+    "chart-1": "Series slot 1, blue. The eight slots are an order checked for color blindness: change them together, not one by one.",
+    "chart-2": "Series slot 2, orange.",
+    "chart-3": "Series slot 3, aqua.",
+    "chart-4": "Series slot 4, yellow.",
+    "chart-5": "Series slot 5, magenta.",
+    "chart-6": "Series slot 6, green.",
+    "chart-7": "Series slot 7, violet.",
+    "chart-8": "Series slot 8, red.",
+    "heat-1": "Heatmap step 1 of 5, the fewest. Near zero it recedes into the surface.",
+    "heat-2": "Heatmap step 2 of 5.",
+    "heat-3": "Heatmap step 3 of 5.",
+    "heat-4": "Heatmap step 4 of 5.",
+    "heat-5": "Heatmap step 5 of 5, the most."
   }
 }

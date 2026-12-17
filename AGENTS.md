@@ -145,11 +145,12 @@ The docs import `amo-ui` through an alias to `src/index.ts` and load
   `data-amo-hover` reaches it.
 - **A variable made from other variables is resolved where it is declared**, then
   inherited as a finished value. If it uses an accent or surface token, declare it
-  on `[data-accent]` and the other scopes too, like the block in `chart.css`, or
+  on `[data-accent]` and the other scopes too, like the block in `chart-colors.css`, or
   resolve it in the rule. `tests/visual/accents.spec.ts` covers the chart ones.
-- Chart and heatmap colors live in `src/styles/components/chart.css`, not in
-  `tokens.json`. Their order is checked for color-blind separation: don't
-  reorder them or swap single values.
+- Chart and heatmap colors live in `src/styles/chart-colors.css` (tokens layer, so
+  skins can set them; they are in `contract.json`), not in `tokens.json`. Their
+  order is checked for color-blind separation: don't reorder them or swap single
+  values. The accent heat ramp stays in `chart.css`, where `npm run contrast` reads it.
 - `npm run contrast` only reads `tokens.json` and the skins. It cannot see colors written in
   component CSS, so check those pairs yourself, in both themes.
 - Class names: `amo-block`, `amo-block__part`, `amo-block--modifier`, and

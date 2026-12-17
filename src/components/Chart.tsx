@@ -27,6 +27,18 @@ export interface ChartSeries {
   dashed?: boolean;
   /** Key of this series' own x value, shown beside its name. See `alignPeriods()`. */
   x?: string;
+  /**
+   * How this series' values are written in the tooltip, the keyboard readout and the data table, e.g. leaves
+   * stored as negative numbers: `(v) => \`${-v} left\``. The axis keeps its own format. Default: the axis format.
+   */
+  format?: (value: number) => string;
+  /** Lines only: the fill under this line, over the chart's `area`. `false` leaves a dashed comparison line unfilled. */
+  area?: boolean | "gradient";
+  /**
+   * Key of the series this one belongs to, such as an average line that goes with its bars. With `toggleable`,
+   * it has no legend button of its own and turns on and off with that series.
+   */
+  of?: string;
 }
 export type ChartRow = Record<string, unknown>;
 
@@ -127,7 +139,9 @@ function ToggleLegend({ label, items, isOn, onToggle }: {
   );
 }
 
-interface TipRow { label: string; note: string; value: string; color: string; kind: "line" | "rect"; dashed?: boolean }
+interface TipRow { label: string; note: string; value: string; color?: string; kind?: "line" | "rect"; dashed?: boolean }
+/** How the readout says a row: a row of your own without a label is a phrase on its own. */
+const readRow = (r: TipRow) => (r.label ? `${r.label}${r.note && ` (${r.note})`} ${r.value}` : r.value);
 /** Puts a tooltip `gap` beside x, on the side with more room, and keeps it between 0 and `width`. */
 function useBeside(x: number, width: number, gap: number) {
   const ref = useRef<HTMLDivElement>(null);
@@ -145,14 +159,17 @@ function Tooltip({ x, y, width, title, rows }: { x: number; y: number; width: nu
   return (
     <div ref={ref} className="amo-chart-tip" style={{ top: y }} aria-hidden="true">
       <span className="amo-chart-tip__title">{title}</span>
-      {rows.map((r) => (
-        <span key={r.label} className="amo-chart-tip__row">
-          <Key color={r.color} kind={r.kind} dashed={r.dashed} />
+      {rows.map((r, i) => (!r.label ? (
+        <span key={i} className="amo-chart-tip__row">{isolate(r.value)}</span>
+      ) : (
+        <span key={i} className="amo-chart-tip__row">
+          {/* A row of your own has no mark: an empty one keeps its value in line with the others. */}
+          <Key color={r.color ?? "transparent"} kind={r.kind} dashed={r.dashed} />
           <strong>{isolate(r.value)}</strong>
           <span>{r.label}</span>
           {r.note && <span className="amo-chart-tip__note">{r.note}</span>}
         </span>
-      ))}
+      )))}
     </div>
   );
 }
@@ -233,6 +250,8 @@ export interface ReferenceLine {
   label: string;
   /** ComboChart: the scale the value belongs to. Default "start". */
   axis?: "start" | "end";
+  /** Draw the line in a chart color: a slot (1–8), "accent" or any CSS color. The label stays in ink. Default: secondary ink. */
+  color?: ChartColor;
 }
 
 interface CartesianCommon extends Omit<ComponentPropsWithRef<"div">, "children"> {
@@ -250,16 +269,37 @@ interface CartesianCommon extends Omit<ComponentPropsWithRef<"div">, "children">
   height?: number;
   /** How the labels of the x axis are written. */
   xFormat?: (value: unknown, index: number) => string;
+  /**
+   * The long form of an x value ("Monday, 1 December", "14:00 UTC"): the title of the tooltip, the keyboard
+   * readout and the row names of the data table. Default: `xFormat`.
+   */
+  xTitle?: (value: unknown, index: number) => string;
+  /**
+   * More rows under the series in the tooltip, such as a total or a count that has no mark of its own. They are
+   * read out with the point, and each is a column of the data table, named by the first row that has it.
+   * Without a `label`, the value is a phrase on its own ("3 sessions, 2h 10m"), and its column has no name.
+   */
+  tooltipRows?: (row: ChartRow, index: number) => readonly { label?: string; value: string }[];
   /** How values are written. Default: 1,234, and 12K from 10,000 up. */
   yFormat?: (value: number) => string;
   /** Your own ticks for a scale that has to reach `max`, e.g. `durationTicks`. Default: round numbers. */
   yTicks?: (max: number) => number[];
+  /** Whole-number ticks, for counts: steps of 1, 2, 5, never 0.25. */
+  integer?: boolean;
   /** Dashed lines for a target, limit or average. */
   referenceLines?: readonly ReferenceLine[];
-  /** A dashed line at the mean: of the first visible series, or of the one with this key. Stacked columns: the mean total. */
-  average?: boolean | string;
+  /**
+   * A dashed line at the mean: of the first visible series, or of the one with this key. Stacked columns: the mean total.
+   * As an object, `key` picks the series, `label` names the line and `color` draws it in a chart color, as on a reference line.
+   */
+  average?: boolean | string | { key?: string; label?: string; color?: ChartColor };
   /** Show the data table under the chart (it is always there for screen readers). */
   showTable?: boolean;
+  /**
+   * Render a data table. Default true. With `false` there is none, not even for screen readers: you then own the
+   * text alternative, such as an accessible table of your own next to the chart.
+   */
+  table?: boolean;
   /** Hide the legend (shown by default for two or more series). */
   hideLegend?: boolean;
   /** The legend turns series on and off. */
@@ -281,8 +321,9 @@ interface PlotAxis {
   format?: (value: number) => string;
   ticks?: (max: number) => number[];
   zero?: boolean;
+  integer?: boolean;
 }
-interface PlotProps extends Omit<CartesianCommon, "series" | "yFormat" | "yTicks"> {
+interface PlotProps extends Omit<CartesianCommon, "series" | "yFormat" | "yTicks" | "integer"> {
   series: readonly PlotSeries[];
   axes: { start: PlotAxis; end?: PlotAxis };
   area?: boolean | "gradient";
@@ -323,14 +364,18 @@ const roundMean = (v: number) => (Math.abs(v) >= 100 ? Math.round(v) : Number(v.
 
 /** LineChart, BarChart and ComboChart: one plot with lines, columns or both, on one scale or two. */
 function Plot({
-  data, x, series: all, axes, label, summary, height = 220, xFormat, referenceLines = [], average, showTable, hideLegend,
-  toggleable, visible, defaultVisible, onVisibleChange, storageKey,
+  data, x, series: all, axes, label, summary, height = 220, xFormat, xTitle, tooltipRows, referenceLines = [], average, showTable,
+  table = true, hideLegend, toggleable, visible, defaultVisible, onVisibleChange, storageKey,
   area, curve, endLabel, stacked = false, valueLabels, highlight, gap = "normal", className, ...rest
 }: PlotProps) {
   const { labels: t, locale } = useWords();
   const [ref, width] = useWidth<HTMLDivElement>(640);
   const [active, setActive] = useState<number | null>(null);
-  const [isOn, toggle] = useVisible({ series: all, visible, defaultVisible, onVisibleChange, storageKey });
+  // A series that belongs to another one turns on and off with it, and has no legend button of its own.
+  const parentOf = (s: ChartSeries) => (s.of !== undefined && s.of !== s.key && all.some((p) => p.key === s.of) ? s.of : undefined);
+  const leaders = all.filter((s) => parentOf(s) === undefined);
+  const [isOn, toggle] = useVisible({ series: leaders, visible, defaultVisible, onVisibleChange, storageKey });
+  const shows = (s: ChartSeries) => isOn(parentOf(s) ?? s.key);
   const summaryId = useId(), fadeId = useId();
 
   const n = data.length;
@@ -338,7 +383,7 @@ function Plot({
   // Colors go with the place in the full list, so hiding a series never repaints the others.
   const colored = all.map((s, i) => ({ ...s, axis: s.axis ?? ("start" as Side), color: resolveColor(s.color, i, all.length) }));
   type Mark = (typeof colored)[number];
-  const series = colored.filter((s) => isOn(s.key));
+  const series = colored.filter(shows);
   const bars = series.filter((s) => s.type === "bar");
   const lines = series.filter((s) => s.type === "line");
   const band = all.some((s) => s.type === "bar");
@@ -346,15 +391,18 @@ function Plot({
 
   /* ---- x ---- */
   const print = (v: unknown, i: number) => (xFormat ? xFormat(v, i) : String(v ?? ""));
-  const ownX = (s: Mark, i: number) => { const v = s.x === undefined ? null : data[i]![s.x]; return v == null ? "" : print(v, i); };
+  // Ticks are short, everything that reads one point says it in full.
+  const long = (v: unknown, i: number) => (xTitle ? xTitle(v, i) : print(v, i));
+  const ownX = (s: Mark, i: number) => { const v = s.x === undefined ? null : data[i]![s.x]; return v == null ? "" : long(v, i); };
   // A row past the end of the current period has no x of its own, only the one of the earlier period.
   const compared = all.some((s) => s.x !== undefined);
   const xs = data.map((row, i) => (compared && row[x] == null ? "" : print(row[x], i)));
-  const titles = xs.map((s, i) => s || series.map((m) => ownX(m, i)).find(Boolean) || "");
+  const titles = data.map((row, i) => (compared && row[x] == null ? "" : long(row[x], i)) || series.map((m) => ownX(m, i)).find(Boolean) || "");
 
   /* ---- y ---- */
   const refs = referenceLines.map((r) => ({ ...r, axis: r.axis ?? ("start" as Side) }));
-  const averaged = average ? series.find((s) => average === true || s.key === average) : undefined;
+  const mean = typeof average === "object" ? average : average ? { key: average === true ? undefined : average } : undefined;
+  const averaged = mean ? series.find((s) => mean.key === undefined || s.key === mean.key) : undefined;
   if (averaged) {
     const of = stacked && averaged.type === "bar" ? bars.filter((s) => s.axis === averaged.axis) : [averaged];
     const sums = data.flatMap((_, i) => {
@@ -364,8 +412,9 @@ function Plot({
     if (sums.length) {
       refs.push({
         value: roundMean(sums.reduce((a, b) => a + b, 0) / sums.length),
-        label: t.chart.average(lone || of.length > 1 ? undefined : averaged.label),
+        label: mean?.label ?? t.chart.average(lone || of.length > 1 ? undefined : averaged.label),
         axis: averaged.axis,
+        color: mean?.color,
       });
     }
   }
@@ -402,14 +451,14 @@ function Plot({
   const steps = height < 160 ? 3 : 4;
   const range = extent("start");
   const own = ownTicks("start", range[1]);
-  let startTicks = own ?? niceTicks(...range, steps);
+  let startTicks = own ?? niceTicks(...range, { count: steps, integer: axes.start.integer });
   let end: ReturnType<typeof scale> | null = null;
   if (axes.end) {
     const range2 = extent("end");
     const own2 = ownTicks("end", range2[1]);
-    if (own || own2) end = scale("end", own2 ?? niceTicks(...range2, steps), range2);
+    if (own || own2) end = scale("end", own2 ?? niceTicks(...range2, { count: steps, integer: axes.end.integer }), range2);
     else {
-      const [first, second] = alignTicks(startTicks, ...range2);
+      const [first, second] = alignTicks(startTicks, ...range2, axes.end.integer);
       startTicks = first;
       end = scale("end", second, range2);
       // The first scale may go below zero where this one has nothing to say.
@@ -475,6 +524,7 @@ function Plot({
   /* ---- lines ---- */
   const paths = lines.map((s) => {
     const base = zeroY(s.axis);
+    const fill = s.area ?? area;
     // A gap in the data ends one run of points and starts the next.
     const runs: [number, number][][] = [];
     let open = false;
@@ -486,10 +536,10 @@ function Plot({
       runs.at(-1)!.push([X(i), Y(v, s.axis)]);
     });
     const parts = runs.map((run) => linePath(run, curve));
-    const a = area ? parts.map((p, i) => `${p}L${runs[i]!.at(-1)![0]},${base}L${runs[i]![0]![0]},${base}Z`).join("") : "";
+    const a = fill ? parts.map((p, i) => `${p}L${runs[i]!.at(-1)![0]},${base}L${runs[i]![0]![0]},${base}Z`).join("") : "";
     // The fade is strongest at the values furthest from zero, above and below it.
     const ys = runs.flat().map(([, y]) => y);
-    return { s, d: parts.join(""), a, base, high: Math.min(base, ...ys), low: Math.max(base, ...ys) };
+    return { s, fill, d: parts.join(""), a, base, high: Math.min(base, ...ys), low: Math.max(base, ...ys) };
   });
 
   /* ---- reading values ---- */
@@ -513,28 +563,35 @@ function Plot({
   };
   // New data can have fewer rows than the one that was being read.
   const at = active !== null && active < n ? active : null;
-  const tipRows = (i: number): TipRow[] => series.flatMap((s) => {
-    const v = value(s, i);
-    return v === null ? [] : [{
-      label: s.label, note: ownX(s, i), value: on(s.axis).fmt(v), color: colorFor(s, i), kind: s.type === "line" ? "line" : "rect", dashed: s.dashed && s.type === "line",
-    }];
-  });
-  const activeText = at === null ? "" : `${titles[at]}: ${tipRows(at).map((r) => `${r.label}${r.note && ` (${r.note})`} ${r.value}`).join(", ")}`;
+  const fmtOf = (s: Mark) => s.format ?? on(s.axis).fmt;
+  const extras = tooltipRows ? data.map((row, i) => tooltipRows(row, i)) : [];
+  const tipRows = (i: number): TipRow[] => [
+    ...series.flatMap((s): TipRow[] => {
+      const v = value(s, i);
+      return v === null ? [] : [{
+        label: s.label, note: ownX(s, i), value: fmtOf(s)(v), color: colorFor(s, i), kind: s.type === "line" ? "line" : "rect", dashed: s.dashed && s.type === "line",
+      }];
+    }),
+    ...(extras[i] ?? []).map((r) => ({ label: r.label ?? "", note: "", value: r.value })),
+  ];
+  const activeText = at === null ? "" : `${titles[at]}: ${tipRows(at).map(readRow).join(", ")}`;
   const cell = (s: Mark, i: number) => {
     const v = value(s, i), date = ownX(s, i);
-    return v === null ? "—" : `${on(s.axis).fmt(v)}${date && ` (${date})`}`;
+    return v === null ? "—" : `${fmtOf(s)(v)}${date && ` (${date})`}`;
   };
+  // Your own rows are columns by position, each named by the first row that has it. A phrase has no name.
+  const extraHeads = Array.from({ length: Math.max(0, ...extras.map((r) => r.length)) }, (_, k) => extras.find((r) => r[k])![k]!.label ?? "");
   const column = (s: Mark) => { const name = axes[s.axis]?.label; return name && name !== s.label ? `${s.label} (${name})` : s.label; };
-  const keys = colored.map((s): LegendKey => ({
+  const keyOf = (s: Mark): LegendKey => ({
     id: s.key, label: s.label, color: s.color, kind: s.type === "line" ? "line" : "rect", dashed: s.dashed && s.type === "line",
-  }));
+  });
 
   return (
     <div className={cx("amo-chart", className)} {...rest}>
       {summary != null && <p className="amo-chart__summary" id={summaryId}>{summary}</p>}
       {!lone && !hideLegend && (toggleable
-        ? <ToggleLegend label={t.chart.series} items={keys} isOn={isOn} onToggle={toggle} />
-        : <ChartLegend items={keys.filter((k) => isOn(k.id))} />)}
+        ? <ToggleLegend label={t.chart.series} items={colored.filter((s) => parentOf(s) === undefined).map(keyOf)} isOn={isOn} onToggle={toggle} />
+        : <ChartLegend items={series.map(keyOf)} />)}
       {(axes.start.label || axes.end?.label) && (
         <div className="amo-chart__axes" aria-hidden="true"><span>{axes.start.label}</span><span>{axes.end?.label}</span></div>
       )}
@@ -563,9 +620,9 @@ function Plot({
             <text key={i} className="amo-chart__tick" x={X(i)} y={height - 8} textAnchor={band || n <= 1 ? "middle" : i === 0 ? "start" : i === n - 1 ? "end" : "middle"}>{s}</text>
           ) : null))}
           {rects}
-          {area === "gradient" && (
+          {paths.some((p) => p.fill === "gradient") && (
             <defs>
-              {paths.map((p, i) => (
+              {paths.map((p, i) => p.fill === "gradient" && (
                 <linearGradient key={p.s.key} id={`${fadeId}${i}`} gradientUnits="userSpaceOnUse" x1={0} x2={0} y1={p.high} y2={p.low}>
                   {p.high < p.base && <stop className="amo-chart__fade" offset={0} stopColor={p.s.color} />}
                   <stop className="amo-chart__fade amo-chart__fade--zero" offset={(p.base - p.high) / (p.low - p.high || 1)} stopColor={p.s.color} />
@@ -574,14 +631,17 @@ function Plot({
               ))}
             </defs>
           )}
-          {area && paths.map((p, i) => (
+          {paths.map((p, i) => p.fill && (
             <path
-              key={`a-${p.s.key}`} d={p.a} fill={area === "gradient" ? `url(#${fadeId}${i})` : p.s.color}
-              className={cx("amo-chart__area", area === "gradient" && "amo-chart__area--gradient")}
+              key={`a-${p.s.key}`} d={p.a} fill={p.fill === "gradient" ? `url(#${fadeId}${i})` : p.s.color}
+              className={cx("amo-chart__area", p.fill === "gradient" && "amo-chart__area--gradient")}
             />
           ))}
           {refs.map((r, i) => (
-            <g key={i} className="amo-chart__ref">
+            <g
+              key={i} className={cx("amo-chart__ref", r.color !== undefined && "amo-chart__ref--color")}
+              style={r.color === undefined ? undefined : ({ "--ref": cssColor(r.color) } as CSSProperties)}
+            >
               <line x1={left} x2={left + pw} y1={Y(r.value, r.axis)} y2={Y(r.value, r.axis)} />
               <text x={r.axis === "end" ? left + pw - 4 : left + 4} y={Y(r.value, r.axis) - 6} textAnchor={r.axis === "end" ? "end" : undefined}>{`${r.label} ${on(r.axis).fmt(r.value)}`}</text>
             </g>
@@ -614,13 +674,15 @@ function Plot({
         {at !== null && <Tooltip x={X(at)} y={top} width={width} title={titles[at]!} rows={tipRows(at)} />}
         <Live text={activeText} />
       </div>
-      <DataTable
-        caption={label}
-        visible={showTable}
-        head={["", ...series.map(column)]}
-        rows={titles.map((title, i) => [title, ...series.map((s) => cell(s, i))])}
-        foot={series.length ? refs.map((r) => [r.label, on(r.axis).fmt(r.value)]) : []}
-      />
+      {table && (
+        <DataTable
+          caption={label}
+          visible={showTable}
+          head={["", ...series.map(column), ...extraHeads]}
+          rows={titles.map((title, i) => [title, ...series.map((s) => cell(s, i)), ...extraHeads.map((_, k) => extras[i]?.[k]?.value ?? "—")])}
+          foot={series.length ? refs.map((r) => [r.label, on(r.axis).fmt(r.value)]) : []}
+        />
+      )}
     </div>
   );
 }
@@ -641,8 +703,8 @@ export interface LineChartProps extends CartesianCommon {
  * Trend over an ordered x (days, hours). Crosshair and one tooltip for every series;
  * arrow keys walk the points when focused. Zero-based unless the data goes negative.
  */
-export function LineChart({ series, yFormat, yTicks, endLabel = true, ...rest }: LineChartProps) {
-  return <Plot series={series.map((s) => ({ ...s, type: "line" }))} axes={{ start: { format: yFormat, ticks: yTicks } }} endLabel={endLabel} {...rest} />;
+export function LineChart({ series, yFormat, yTicks, integer, endLabel = true, ...rest }: LineChartProps) {
+  return <Plot series={series.map((s) => ({ ...s, type: "line" }))} axes={{ start: { format: yFormat, ticks: yTicks, integer } }} endLabel={endLabel} {...rest} />;
 }
 
 /* ============================================================
@@ -660,11 +722,11 @@ export interface BarChartProps extends CartesianCommon {
 }
 
 /** Columns from one baseline, 24px at most. Hover or arrow keys show every series in that column. */
-export function BarChart({ series, yFormat, yTicks, stacked, ...rest }: BarChartProps) {
+export function BarChart({ series, yFormat, yTicks, integer, stacked, ...rest }: BarChartProps) {
   return (
     <Plot
       series={series.map((s) => ({ ...s, type: "bar" }))}
-      axes={{ start: { format: yFormat, ticks: yTicks } }}
+      axes={{ start: { format: yFormat, ticks: yTicks, integer } }}
       stacked={stacked && series.length > 1}
       {...rest}
     />
@@ -690,34 +752,41 @@ export function Histogram({ bins, valueLabel, ...rest }: HistogramProps) {
 export interface ComboSeries extends ChartSeries {
   /** Default "bar". */
   type?: "line" | "bar";
-  /** The scale it is read on: "start" is on the left, "end" on the right. Default "start". */
+  /** The scale it is read on: "start" is on the left, "end" on the right. Without an end axis, every series is on the start one. Default "start". */
   axis?: "start" | "end";
 }
 export interface ChartAxis {
-  /** What the scale counts. Printed above the axis and named in the data table. */
-  label: string;
+  /** What the scale counts. Printed above the axis and named in the data table. Two scales need one each; one scale can do without. */
+  label?: string;
   /** How values of this axis are written. */
   format?: (value: number) => string;
   /** Your own ticks for a scale that has to reach `max`. Default: round numbers on the gridlines of the other scale. */
   ticks?: (max: number) => number[];
   /** Start the scale at zero. Default true. With false it fits the data, but a scale with columns always keeps its zero. */
   zero?: boolean;
+  /** Whole-number ticks, for counts: steps of 1, 2, 5, never 0.25. */
+  integer?: boolean;
 }
-export interface ComboChartProps extends Omit<CartesianCommon, "series" | "yFormat" | "yTicks"> {
+export interface ComboChartProps extends Omit<CartesianCommon, "series" | "yFormat" | "yTicks" | "integer"> {
   /** Columns and lines, each on one of the two axes. */
   series: readonly ComboSeries[];
-  /** Both scales, each with a label. */
-  axes: { start: ChartAxis; end: ChartAxis };
+  /** The scales, each with a label. Leave out `end` for columns and lines on one scale. */
+  axes: { start: ChartAxis; end?: ChartAxis };
   /** Put the columns of a scale on top of each other, with negative ones below zero. */
   stacked?: boolean;
+  /** Fill the space under each line: `true` is an even 10% wash, "gradient" fades out toward zero. A series can set its own. */
+  area?: boolean | "gradient";
+  /** "smooth" rounds the corners of the lines. They still pass through every value and never go past one. Default "linear". */
+  curve?: "linear" | "smooth";
 }
 
 /**
  * Lines and columns over the same x, on two scales: a member total in thousands above daily joins
- * and leaves. When both scales have a zero, it is on the same line.
+ * and leaves. When both scales have a zero, it is on the same line. Without an `end` axis, all of them
+ * share one scale: columns with a dashed line for the average.
  */
-export function ComboChart({ series, ...rest }: ComboChartProps) {
-  return <Plot series={series.map((s) => ({ ...s, type: s.type ?? "bar" }))} {...rest} />;
+export function ComboChart({ series, axes, ...rest }: ComboChartProps) {
+  return <Plot series={series.map((s) => ({ ...s, type: s.type ?? "bar", axis: axes.end ? s.axis : "start" }))} axes={axes} {...rest} />;
 }
 
 /* ============================================================

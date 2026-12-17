@@ -7,11 +7,24 @@ function niceStep(raw: number): number {
   return (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10) * mag;
 }
 
-/** Round axis ticks covering [lo, hi]: steps of 1, 2, 2.5 or 5 × 10ⁿ. */
-export function niceTicks(lo: number, hi: number, count = 4): number[] {
+/** A round step that is also a whole number: never under 1, and 2.5 becomes 5. */
+const wholeStep = (step: number) => (Number.isInteger(step) ? step : step < 1 ? 1 : niceStep(step * 1.01));
+
+/** How `niceTicks()` divides its range. */
+export interface NiceTicksOptions {
+  /** About how many steps. Default 4. */
+  count?: number;
+  /** Whole numbers only, for counts: steps of 1, 2, 5, 10… and never 0.25. */
+  integer?: boolean;
+}
+
+/** Round axis ticks covering [lo, hi]: steps of 1, 2, 2.5 or 5 × 10ⁿ. Pass `{ integer: true }` for counts. */
+export function niceTicks(lo: number, hi: number, options: number | NiceTicksOptions = 4): number[] {
+  const { count = 4, integer = false } = typeof options === "number" ? { count: options } : options;
   if (!Number.isFinite(lo) || !Number.isFinite(hi)) return [0, 1];
   if (hi === lo) hi = lo + (lo === 0 ? 1 : Math.abs(lo));
-  const step = niceStep((hi - lo) / Math.max(1, count));
+  const raw = niceStep((hi - lo) / Math.max(1, count));
+  const step = integer ? wholeStep(raw) : raw;
   const start = Math.floor(lo / step) * step;
   const end = Math.ceil(hi / step) * step;
   const out: number[] = [];
@@ -23,7 +36,8 @@ export function niceTicks(lo: number, hi: number, count = 4): number[] {
  * @internal Ticks for a second axis that fall on the gridlines of the first. When both scales contain
  * zero, the two zeros share a line, so the first axis may need one more step on either side.
  */
-export function alignTicks(first: readonly number[], lo: number, hi: number): [number[], number[]] {
+export function alignTicks(first: readonly number[], lo: number, hi: number, integer = false): [number[], number[]] {
+  const round = (step: number) => (integer ? wholeStep(step) : step);
   let start = [...first];
   const step = start.length > 1 ? start[1]! - start[0]! : 1;
   if (hi === lo) hi = lo + (lo === 0 ? 1 : Math.abs(lo));
@@ -31,12 +45,12 @@ export function alignTicks(first: readonly number[], lo: number, hi: number): [n
     if (lo < 0 && start[0] === 0) start = [-step, ...start];
     if (hi > 0 && start.at(-1) === 0) start.push(step);
     const below = start.indexOf(0), above = start.length - 1 - below;
-    const s = niceStep(Math.max(above ? hi / above : 0, below ? -lo / below : 0));
+    const s = round(niceStep(Math.max(above ? hi / above : 0, below ? -lo / below : 0)));
     return [start, start.map((_, i) => (i - below) * s)];
   }
   const n = Math.max(1, start.length - 1);
-  let s = niceStep((hi - lo) / n);
-  while (Math.floor(lo / s) * s + n * s < hi) s = niceStep(s * 1.01);
+  let s = round(niceStep((hi - lo) / n));
+  while (Math.floor(lo / s) * s + n * s < hi) s = round(niceStep(s * 1.01));
   const from = Math.floor(lo / s);
   return [start, start.map((_, i) => (from + i) * s)];
 }
@@ -74,10 +88,16 @@ export function linePath(points: readonly (readonly [x: number, y: number])[], c
 export type DurationUnit = "ms" | "s" | "min" | "h";
 const SECONDS: Record<DurationUnit, number> = { ms: 0.001, s: 1, min: 60, h: 3600 };
 const MIN = 60, HOUR = 3600, DAY = 86400;
+/** Past a week, days step by 1, 2 or 5 × 10ⁿ: 10d, 20d, 50d, never 25d. */
+function daySteps(raw: number): number {
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const norm = raw / mag;
+  return Math.max(1, (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10) * mag);
+}
 const STEPS = [1, 2, 5, 10, 15, 30, MIN, 2 * MIN, 5 * MIN, 10 * MIN, 15 * MIN, 30 * MIN, HOUR, 2 * HOUR, 3 * HOUR, 6 * HOUR, 12 * HOUR, DAY, 2 * DAY, 7 * DAY];
 
 /**
- * Axis ticks for durations, on steps people count in: 15m, 1h, 6h, 1d. Say what your numbers count,
+ * Axis ticks for durations, on steps people count in: 15m, 1h, 6h, 1d, then 10d, 20d, 50d. Say what your numbers count,
  * and print them with `formatDuration()`.
  *
  * ```tsx
@@ -89,7 +109,7 @@ export function durationTicks(max: number, unit: DurationUnit = "s"): number[] {
   const top = max * per;
   if (!(top > 0) || !Number.isFinite(top)) return [0, 1];
   if (top < 1) return niceTicks(0, max);
-  const step = STEPS.find((s) => top / s <= 4) ?? niceStep(top / 4 / DAY) * DAY;
+  const step = STEPS.find((s) => top / s <= 4) ?? daySteps(top / 4 / DAY) * DAY;
   return Array.from({ length: Math.ceil(top / step - 1e-9) + 1 }, (_, i) => (i * step) / per);
 }
 
