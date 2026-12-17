@@ -88,10 +88,16 @@ export function linePath(points: readonly (readonly [x: number, y: number])[], c
 export type DurationUnit = "ms" | "s" | "min" | "h";
 const SECONDS: Record<DurationUnit, number> = { ms: 0.001, s: 1, min: 60, h: 3600 };
 const MIN = 60, HOUR = 3600, DAY = 86400;
+/** Past a week, days step by 1, 2 or 5 × 10ⁿ: 10d, 20d, 50d, never 25d. */
+function daySteps(raw: number): number {
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const norm = raw / mag;
+  return Math.max(1, (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10) * mag);
+}
 const STEPS = [1, 2, 5, 10, 15, 30, MIN, 2 * MIN, 5 * MIN, 10 * MIN, 15 * MIN, 30 * MIN, HOUR, 2 * HOUR, 3 * HOUR, 6 * HOUR, 12 * HOUR, DAY, 2 * DAY, 7 * DAY];
 
 /**
- * Axis ticks for durations, on steps people count in: 15m, 1h, 6h, 1d. Say what your numbers count,
+ * Axis ticks for durations, on steps people count in: 15m, 1h, 6h, 1d, then 10d, 20d, 50d. Say what your numbers count,
  * and print them with `formatDuration()`.
  *
  * ```tsx
@@ -103,7 +109,7 @@ export function durationTicks(max: number, unit: DurationUnit = "s"): number[] {
   const top = max * per;
   if (!(top > 0) || !Number.isFinite(top)) return [0, 1];
   if (top < 1) return niceTicks(0, max);
-  const step = STEPS.find((s) => top / s <= 4) ?? niceStep(top / 4 / DAY) * DAY;
+  const step = STEPS.find((s) => top / s <= 4) ?? daySteps(top / 4 / DAY) * DAY;
   return Array.from({ length: Math.ceil(top / step - 1e-9) + 1 }, (_, i) => (i * step) / per);
 }
 

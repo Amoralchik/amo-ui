@@ -140,6 +140,8 @@ function ToggleLegend({ label, items, isOn, onToggle }: {
 }
 
 interface TipRow { label: string; note: string; value: string; color?: string; kind?: "line" | "rect"; dashed?: boolean }
+/** How the readout says a row: a row of your own without a label is a phrase on its own. */
+const readRow = (r: TipRow) => (r.label ? `${r.label}${r.note && ` (${r.note})`} ${r.value}` : r.value);
 /** Puts a tooltip `gap` beside x, on the side with more room, and keeps it between 0 and `width`. */
 function useBeside(x: number, width: number, gap: number) {
   const ref = useRef<HTMLDivElement>(null);
@@ -157,7 +159,9 @@ function Tooltip({ x, y, width, title, rows }: { x: number; y: number; width: nu
   return (
     <div ref={ref} className="amo-chart-tip" style={{ top: y }} aria-hidden="true">
       <span className="amo-chart-tip__title">{title}</span>
-      {rows.map((r, i) => (
+      {rows.map((r, i) => (!r.label ? (
+        <span key={i} className="amo-chart-tip__row">{isolate(r.value)}</span>
+      ) : (
         <span key={i} className="amo-chart-tip__row">
           {/* A row of your own has no mark: an empty one keeps its value in line with the others. */}
           <Key color={r.color ?? "transparent"} kind={r.kind} dashed={r.dashed} />
@@ -165,7 +169,7 @@ function Tooltip({ x, y, width, title, rows }: { x: number; y: number; width: nu
           <span>{r.label}</span>
           {r.note && <span className="amo-chart-tip__note">{r.note}</span>}
         </span>
-      ))}
+      )))}
     </div>
   );
 }
@@ -273,8 +277,9 @@ interface CartesianCommon extends Omit<ComponentPropsWithRef<"div">, "children">
   /**
    * More rows under the series in the tooltip, such as a total or a count that has no mark of its own. They are
    * read out with the point, and each is a column of the data table, named by the first row that has it.
+   * Without a `label`, the value is a phrase on its own ("3 sessions, 2h 10m"), and its column has no name.
    */
-  tooltipRows?: (row: ChartRow, index: number) => readonly { label: string; value: string }[];
+  tooltipRows?: (row: ChartRow, index: number) => readonly { label?: string; value: string }[];
   /** How values are written. Default: 1,234, and 12K from 10,000 up. */
   yFormat?: (value: number) => string;
   /** Your own ticks for a scale that has to reach `max`, e.g. `durationTicks`. Default: round numbers. */
@@ -283,8 +288,11 @@ interface CartesianCommon extends Omit<ComponentPropsWithRef<"div">, "children">
   integer?: boolean;
   /** Dashed lines for a target, limit or average. */
   referenceLines?: readonly ReferenceLine[];
-  /** A dashed line at the mean: of the first visible series, or of the one with this key. Stacked columns: the mean total. */
-  average?: boolean | string;
+  /**
+   * A dashed line at the mean: of the first visible series, or of the one with this key. Stacked columns: the mean total.
+   * As an object, `key` picks the series, `label` names the line and `color` draws it in a chart color, as on a reference line.
+   */
+  average?: boolean | string | { key?: string; label?: string; color?: ChartColor };
   /** Show the data table under the chart (it is always there for screen readers). */
   showTable?: boolean;
   /**
@@ -393,7 +401,8 @@ function Plot({
 
   /* ---- y ---- */
   const refs = referenceLines.map((r) => ({ ...r, axis: r.axis ?? ("start" as Side) }));
-  const averaged = average ? series.find((s) => average === true || s.key === average) : undefined;
+  const mean = typeof average === "object" ? average : average ? { key: average === true ? undefined : average } : undefined;
+  const averaged = mean ? series.find((s) => mean.key === undefined || s.key === mean.key) : undefined;
   if (averaged) {
     const of = stacked && averaged.type === "bar" ? bars.filter((s) => s.axis === averaged.axis) : [averaged];
     const sums = data.flatMap((_, i) => {
@@ -403,8 +412,9 @@ function Plot({
     if (sums.length) {
       refs.push({
         value: roundMean(sums.reduce((a, b) => a + b, 0) / sums.length),
-        label: t.chart.average(lone || of.length > 1 ? undefined : averaged.label),
+        label: mean?.label ?? t.chart.average(lone || of.length > 1 ? undefined : averaged.label),
         axis: averaged.axis,
+        color: mean?.color,
       });
     }
   }
@@ -562,15 +572,15 @@ function Plot({
         label: s.label, note: ownX(s, i), value: fmtOf(s)(v), color: colorFor(s, i), kind: s.type === "line" ? "line" : "rect", dashed: s.dashed && s.type === "line",
       }];
     }),
-    ...(extras[i] ?? []).map((r) => ({ label: r.label, note: "", value: r.value })),
+    ...(extras[i] ?? []).map((r) => ({ label: r.label ?? "", note: "", value: r.value })),
   ];
-  const activeText = at === null ? "" : `${titles[at]}: ${tipRows(at).map((r) => `${r.label}${r.note && ` (${r.note})`} ${r.value}`).join(", ")}`;
+  const activeText = at === null ? "" : `${titles[at]}: ${tipRows(at).map(readRow).join(", ")}`;
   const cell = (s: Mark, i: number) => {
     const v = value(s, i), date = ownX(s, i);
     return v === null ? "—" : `${fmtOf(s)(v)}${date && ` (${date})`}`;
   };
-  // Your own rows are columns by position, each named by the first row that has it.
-  const extraHeads = Array.from({ length: Math.max(0, ...extras.map((r) => r.length)) }, (_, k) => extras.find((r) => r[k])![k]!.label);
+  // Your own rows are columns by position, each named by the first row that has it. A phrase has no name.
+  const extraHeads = Array.from({ length: Math.max(0, ...extras.map((r) => r.length)) }, (_, k) => extras.find((r) => r[k])![k]!.label ?? "");
   const column = (s: Mark) => { const name = axes[s.axis]?.label; return name && name !== s.label ? `${s.label} (${name})` : s.label; };
   const keyOf = (s: Mark): LegendKey => ({
     id: s.key, label: s.label, color: s.color, kind: s.type === "line" ? "line" : "rect", dashed: s.dashed && s.type === "line",
@@ -746,8 +756,8 @@ export interface ComboSeries extends ChartSeries {
   axis?: "start" | "end";
 }
 export interface ChartAxis {
-  /** What the scale counts. Printed above the axis and named in the data table. */
-  label: string;
+  /** What the scale counts. Printed above the axis and named in the data table. Two scales need one each; one scale can do without. */
+  label?: string;
   /** How values of this axis are written. */
   format?: (value: number) => string;
   /** Your own ticks for a scale that has to reach `max`. Default: round numbers on the gridlines of the other scale. */

@@ -553,3 +553,56 @@ test("ticks for counts are whole numbers", () => {
   );
   expect(ticks(container).filter((t) => t!.includes("."))).toEqual([]);
 });
+
+test("a row of your own without a label is a phrase: no mark, no name, a column without a head", async () => {
+  const { container } = render(
+    <LineChart
+      label="Online" data={HOURS} x="h" series={[{ key: "n", label: "Online" }]} endLabel={false}
+      tooltipRows={(r) => [{ value: `${r.seen} sessions` }, { label: "Seen", value: String(r.seen) }]}
+    />,
+  );
+  expect(heads()).toEqual(["Online", "Seen"]);
+  expect(container.querySelector("thead tr")!.children).toHaveLength(4); // the phrase column is there, without a name
+  expect(row("14")).toEqual(["7", "12 sessions", "12"]);
+  plot().focus();
+  await user.keyboard("{ArrowRight}{ArrowRight}");
+  expect(container.querySelector("[aria-live]")!.textContent).toBe("14: Online 7, 12 sessions, Seen 12");
+  const rows = container.querySelectorAll(".amo-chart-tip .amo-chart-tip__row");
+  expect(rows[1]!.textContent).toBe("12 sessions");
+  expect(rows[1]!.querySelector(".amo-chart-key")).toBeNull();
+  expect(rows[2]!.querySelector(".amo-chart-key")).not.toBeNull();
+  await expectAccessible(container);
+});
+
+test("the average can have its own name and color", () => {
+  const { container, rerender } = render(<BarChart label="L" data={DAYS} x="d" series={AB} average={{ key: "b", label: "Typical day", color: "accent" }} />);
+  expect(row("Typical day")).toEqual(["200"]);
+  const ref = container.querySelector(".amo-chart__ref") as SVGElement;
+  expect(ref.classList.contains("amo-chart__ref--color")).toBe(true);
+  expect(ref.style.getPropertyValue("--ref")).toBe("var(--amo-chart-accent)");
+  rerender(<BarChart label="L" data={DAYS} x="d" series={AB} average={{ color: 3 }} />);
+  expect(row("Alpha, average")).toEqual(["30"]); // the default series and name
+  rerender(<BarChart label="L" data={DAYS} x="d" series={AB} average />);
+  expect(container.querySelector(".amo-chart__ref--color")).toBeNull();
+});
+
+test("one scale needs no axis label", async () => {
+  const { container } = render(
+    <ComboChart label="Messages" data={DAYS} x="d" axes={{ start: {} }} series={[{ key: "a", label: "Alpha" }, { key: "b", label: "Beta", type: "line" }]} />,
+  );
+  expect(container.querySelector(".amo-chart__axes")).toBeNull();
+  expect(heads()).toEqual(["Alpha", "Beta"]);
+  await expectAccessible(container);
+});
+
+test("past a week, durations step in whole days of 1, 2 or 5 × 10ⁿ", () => {
+  const days = (max: number) => durationTicks(max, "h").map((v) => formatDuration(v, "h"));
+  expect(days(24 * 80)).toEqual(["0s", "20d", "40d", "60d", "80d"]); // not 25d
+  expect(days(24 * 30)).toEqual(["0s", "10d", "20d", "30d"]);
+  expect(days(24 * 190)).toEqual(["0s", "50d", "100d", "150d", "200d"]);
+  for (const max of [24 * 29, 24 * 45, 24 * 81, 24 * 400, 24 * 3000]) {
+    const step = durationTicks(max, "h")[1]! / 24;
+    expect(Number.isInteger(step)).toBe(true);
+    expect(String(step)).toMatch(/^[125]0*$/);
+  }
+});

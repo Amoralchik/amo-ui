@@ -22,13 +22,14 @@
 - `Hl variant="block"`: ink letters on an upright block of the accent, for a whole title. A title that wraps gets a block on every line.
 - `Spinner variant="dots"`: three dots that light in turn, for "someone is typing" or an answer on its way. It takes the same `size`, `tone` and `label`.
 - `LineChart` can draw smooth lines with `curve="smooth"`. They pass through every value and never go past one. `area="gradient"` fades the fill toward zero. The defaults look as before.
-- **Tooltips that say more.** `LineChart`, `BarChart`, `ComboChart` and `Histogram` take `xTitle`, the long form of an x value ("14:00 UTC") for the tooltip, the keyboard readout and the rows of the data table, while `xFormat` keeps the ticks short. `tooltipRows` adds rows of your own under the series, such as a total; each is also a column of the table.
+- **Tooltips that say more.** `LineChart`, `BarChart`, `ComboChart` and `Histogram` take `xTitle`, the long form of an x value ("14:00 UTC") for the tooltip, the keyboard readout and the rows of the data table, while `xFormat` keeps the ticks short. `tooltipRows` adds rows of your own under the series, such as a total; each is also a column of the table. A row without a `label` is a phrase on its own ("3 sessions, 2h 10m"): no mark in the tooltip, just the phrase in the readout, and a column without a head in the table.
 - A series can have its own `format` for the tooltip, the readout and the table, so leaves stored as negative numbers read "12 left" while the axis stays signed. Its own `area` overrides the chart's: `false` leaves a dashed comparison line unfilled.
 - `of` on a series names the one it belongs to. With `toggleable` it has no legend button and turns on and off with that series.
 - `table={false}` renders no data table at all, for a page that has its own accessible table next to the chart. The text alternative is then yours.
 - `integer` keeps the ticks of a count on whole numbers: on `LineChart`, `BarChart` and `Histogram`, and on each axis of a `ComboChart`. `niceTicks()` takes it as `niceTicks(0, 3, { integer: true })`; a count as the third argument works as before.
 - A reference line can take a chart `color`. Its label stays in ink.
-- `ComboChart` without `axes.end` puts columns and lines on one scale, such as bars with a dashed average. Its lines take `area` and `curve` as in a `LineChart`.
+- `ComboChart` without `axes.end` puts columns and lines on one scale, such as bars with a dashed average. Its lines take `area` and `curve` as in a `LineChart`. The `label` of a `ChartAxis` is optional; with two scales, give each one.
+- `average` also takes `{ key, label, color }`: which series, the name of the line and a chart color for it. `true` and a key work as before.
 
 ### Fixed
 
@@ -36,6 +37,7 @@
 - Esc no longer closes a `Dialog`, `Sheet`, `Drawer` or `CommandPalette` before you answer. The browser used to close the `<dialog>` first, so one you kept open with `open={true}` was gone from the screen anyway.
 - `Surface` sets its text color. Text directly in it was unreadable inside a `Theme` with the opposite scheme.
 - Two chart series with the same name no longer make React warn about duplicate keys in the tooltip.
+- `durationTicks()` past four weeks steps in 10, 20 or 50 days and so on, never 25.
 
 ## 0.4.0 — 2026-12-14
 
