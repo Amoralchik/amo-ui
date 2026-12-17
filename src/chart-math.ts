@@ -7,11 +7,24 @@ function niceStep(raw: number): number {
   return (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10) * mag;
 }
 
-/** Round axis ticks covering [lo, hi]: steps of 1, 2, 2.5 or 5 × 10ⁿ. */
-export function niceTicks(lo: number, hi: number, count = 4): number[] {
+/** A round step that is also a whole number: never under 1, and 2.5 becomes 5. */
+const wholeStep = (step: number) => (Number.isInteger(step) ? step : step < 1 ? 1 : niceStep(step * 1.01));
+
+/** How `niceTicks()` divides its range. */
+export interface NiceTicksOptions {
+  /** About how many steps. Default 4. */
+  count?: number;
+  /** Whole numbers only, for counts: steps of 1, 2, 5, 10… and never 0.25. */
+  integer?: boolean;
+}
+
+/** Round axis ticks covering [lo, hi]: steps of 1, 2, 2.5 or 5 × 10ⁿ. Pass `{ integer: true }` for counts. */
+export function niceTicks(lo: number, hi: number, options: number | NiceTicksOptions = 4): number[] {
+  const { count = 4, integer = false } = typeof options === "number" ? { count: options } : options;
   if (!Number.isFinite(lo) || !Number.isFinite(hi)) return [0, 1];
   if (hi === lo) hi = lo + (lo === 0 ? 1 : Math.abs(lo));
-  const step = niceStep((hi - lo) / Math.max(1, count));
+  const raw = niceStep((hi - lo) / Math.max(1, count));
+  const step = integer ? wholeStep(raw) : raw;
   const start = Math.floor(lo / step) * step;
   const end = Math.ceil(hi / step) * step;
   const out: number[] = [];
@@ -23,7 +36,8 @@ export function niceTicks(lo: number, hi: number, count = 4): number[] {
  * @internal Ticks for a second axis that fall on the gridlines of the first. When both scales contain
  * zero, the two zeros share a line, so the first axis may need one more step on either side.
  */
-export function alignTicks(first: readonly number[], lo: number, hi: number): [number[], number[]] {
+export function alignTicks(first: readonly number[], lo: number, hi: number, integer = false): [number[], number[]] {
+  const round = (step: number) => (integer ? wholeStep(step) : step);
   let start = [...first];
   const step = start.length > 1 ? start[1]! - start[0]! : 1;
   if (hi === lo) hi = lo + (lo === 0 ? 1 : Math.abs(lo));
@@ -31,12 +45,12 @@ export function alignTicks(first: readonly number[], lo: number, hi: number): [n
     if (lo < 0 && start[0] === 0) start = [-step, ...start];
     if (hi > 0 && start.at(-1) === 0) start.push(step);
     const below = start.indexOf(0), above = start.length - 1 - below;
-    const s = niceStep(Math.max(above ? hi / above : 0, below ? -lo / below : 0));
+    const s = round(niceStep(Math.max(above ? hi / above : 0, below ? -lo / below : 0)));
     return [start, start.map((_, i) => (i - below) * s)];
   }
   const n = Math.max(1, start.length - 1);
-  let s = niceStep((hi - lo) / n);
-  while (Math.floor(lo / s) * s + n * s < hi) s = niceStep(s * 1.01);
+  let s = round(niceStep((hi - lo) / n));
+  while (Math.floor(lo / s) * s + n * s < hi) s = round(niceStep(s * 1.01));
   const from = Math.floor(lo / s);
   return [start, start.map((_, i) => (from + i) * s)];
 }

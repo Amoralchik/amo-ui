@@ -6,6 +6,8 @@
 
 - `IndexList` arranges its rows by its own width instead of the screen's, so it also fits beside a sidebar. It no longer grows with its content: inside a flex row or another box that shrinks to fit, give it a width.
 - A `Dialog`, `Sheet`, `Drawer` or `CommandPalette` now stays on screen until `open` is false. If your `onOpenChange` ignored `false` from Esc, Esc used to close it anyway; now it doesn't.
+- `dist/` has one file per source module (`dist/components/Chart.js`, `dist/format.js`…) instead of everything in `dist/index.js`, so a bundler can leave out what a page doesn't use. The entry points in `exports` are the same. If you imported another file from `dist/` directly, import from `amo-ui` instead. Only the modules that use React start with `"use client"`, as `index.js` does.
+- The chart and heatmap colors are part of the skin contract: `--amo-chart-ink`, `--amo-chart-accent`, `--amo-on-chart-ink`, `--amo-on-chart-accent`, `--amo-chart-1` to `--amo-chart-8` and `--amo-heat-1` to `--amo-heat-5`. They moved from `chart.css` into the tokens layer, with the same values, so a skin can set them. The `editorial` skin now sets them too: inside it, chart colors you set on `:root` no longer reach the charts. Set them on the skin's element instead.
 
 ### New
 
@@ -20,12 +22,20 @@
 - `Hl variant="block"`: ink letters on an upright block of the accent, for a whole title. A title that wraps gets a block on every line.
 - `Spinner variant="dots"`: three dots that light in turn, for "someone is typing" or an answer on its way. It takes the same `size`, `tone` and `label`.
 - `LineChart` can draw smooth lines with `curve="smooth"`. They pass through every value and never go past one. `area="gradient"` fades the fill toward zero. The defaults look as before.
+- **Tooltips that say more.** `LineChart`, `BarChart`, `ComboChart` and `Histogram` take `xTitle`, the long form of an x value ("14:00 UTC") for the tooltip, the keyboard readout and the rows of the data table, while `xFormat` keeps the ticks short. `tooltipRows` adds rows of your own under the series, such as a total; each is also a column of the table.
+- A series can have its own `format` for the tooltip, the readout and the table, so leaves stored as negative numbers read "12 left" while the axis stays signed. Its own `area` overrides the chart's: `false` leaves a dashed comparison line unfilled.
+- `of` on a series names the one it belongs to. With `toggleable` it has no legend button and turns on and off with that series.
+- `table={false}` renders no data table at all, for a page that has its own accessible table next to the chart. The text alternative is then yours.
+- `integer` keeps the ticks of a count on whole numbers: on `LineChart`, `BarChart` and `Histogram`, and on each axis of a `ComboChart`. `niceTicks()` takes it as `niceTicks(0, 3, { integer: true })`; a count as the third argument works as before.
+- A reference line can take a chart `color`. Its label stays in ink.
+- `ComboChart` without `axes.end` puts columns and lines on one scale, such as bars with a dashed average. Its lines take `area` and `curve` as in a `LineChart`.
 
 ### Fixed
 
 - A tall menu or listbox with little room above and below no longer covers its trigger. It gets shorter and scrolls.
 - Esc no longer closes a `Dialog`, `Sheet`, `Drawer` or `CommandPalette` before you answer. The browser used to close the `<dialog>` first, so one you kept open with `open={true}` was gone from the screen anyway.
 - `Surface` sets its text color. Text directly in it was unreadable inside a `Theme` with the opposite scheme.
+- Two chart series with the same name no longer make React warn about duplicate keys in the tooltip.
 
 ## 0.4.0 — 2026-12-14
 

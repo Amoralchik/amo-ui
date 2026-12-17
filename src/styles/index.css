@@ -13,6 +13,7 @@
 @import url("./tokens.css") layer(amo.tokens);
 @import url("./scheme.css") layer(amo.tokens);
 @import url("./direction.css") layer(amo.tokens);
+@import url("./chart-colors.css") layer(amo.tokens);
 @import url("./reset.css") layer(amo.reset);
 @import url("./base.css") layer(amo.base);
 @import url("./type.css") layer(amo.base);

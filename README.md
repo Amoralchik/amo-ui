@@ -267,7 +267,7 @@ npm run typecheck  # tsc over src, docs and tests
 npm run contrast   # WCAG check for every skin × theme × accent (exits 1 on failure)
 npm test           # component tests; server-renders, hydrates and axe-checks every docs example
 npm run test:visual # Poster screenshots and on-screen contrast, in Docker
-npm run build      # dist/: index.js, .d.ts, styles.css, core.css, fonts.css
+npm run build      # dist/: index.js and one .js per module, .d.ts, styles.css, core.css, fonts.css
 ```
 
 To change a token, edit `tokens/tokens.json`. `src/styles/tokens.css` and `skins/editorial.css` are generated from it.

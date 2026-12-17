@@ -1,5 +1,7 @@
-// Library build: src/index.ts -> dist/index.js and src/enhance.ts -> dist/enhance.js,
-// src/test-setup.ts -> dist/test-setup.js, src/theme-script.ts -> dist/theme-script.js, src/locales/*.ts -> dist/locales/*.js (ESM).
+// Library build: one file per source module, under the same path: src/index.ts -> dist/index.js,
+// src/components/Chart.tsx -> dist/components/Chart.js. An app that imports only a provider at its
+// root then doesn't pull the chart code into its entry chunk, whatever its bundler does with one big file.
+// The entries in package.json "exports": index, enhance, test-setup, theme-script, locales/uk, locales/ru (ESM).
 // React stays external; enhance.js imports nothing.
 // CSS is built separately by scripts/build-css.mjs into dist/styles.css.
 import { defineConfig } from "vite";
@@ -22,13 +24,16 @@ export default defineConfig({
         "locales/ru": "src/locales/ru.ts",
       },
       formats: ["es"],
-      fileName: (_format, name) => `${name}.js`,
     },
     rollupOptions: {
       external: ["react", "react-dom", "react/jsx-runtime"],
       output: {
+        preserveModules: true,
+        preserveModulesRoot: "src",
+        entryFileNames: "[name].js",
         // Components use state and effects: lets server-component frameworks (Next.js) import them as is.
-        banner: (chunk) => (chunk.name === "index" ? '"use client";' : ""),
+        // Only modules that import React get it, so themeScript(), the locales and enhance stay usable on the server.
+        banner: (chunk) => (chunk.name === "index" || chunk.imports.some((id) => id === "react" || id.startsWith("react/")) ? '"use client";' : ""),
       },
     },
   },

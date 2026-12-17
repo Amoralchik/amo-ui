@@ -434,10 +434,14 @@ export const charts: ComponentGroup = {
       ],
       notes: [
         "Focus the chart and use the arrow keys for the same readout as the pointer.",
-        "There is always a data table for screen readers. `showTable` adds a button for everyone.",
-        "Colors are slots from 1 to 8, in an order checked for color blindness. [Foundations](#/foundations/color) has the rules.",
+        "`xFormat` writes the ticks, `xTitle` the long form of the same x (\"Monday, 1 December\") for the tooltip, the readout and the table. `tooltipRows` adds rows of your own under the series, such as a total. Each is also a column of the table.",
+        "A series can write its values its own way with `format`, so leaves stored as negative numbers read \"12 left\" while the axis stays signed. It can also have its own `area`: `false` leaves a dashed comparison line unfilled.",
+        "With `toggleable`, a series with `of` set to another series' key has no button of its own and turns on and off with that one.",
+        "`integer` keeps the ticks of a count on whole numbers. A reference line can take a chart `color`; its label stays in ink.",
+        "There is always a data table for screen readers. `showTable` adds a button for everyone. `table={false}` leaves it out, for a page that renders its own accessible table next to the chart: the text alternative is then yours.",
+        "Colors are slots from 1 to 8, in an order checked for color blindness. [Foundations](#/foundations/color) has the rules. They are tokens a skin may set.",
       ],
-      api: ["LineChart", "ChartSeries", "ReferenceLine", "alignPeriods", "durationTicks", "formatDuration"],
+      api: ["LineChart", "ChartSeries", "ReferenceLine", "alignPeriods", "durationTicks", "formatDuration", "niceTicks"],
     },
     {
       slug: "bar-chart",
@@ -451,7 +455,10 @@ export const charts: ComponentGroup = {
   BarChart
     series`,
       variations: [{ title: "Stacked", demo: "charts/StackedDemo", layout: "block" }],
-      notes: ["`highlight` puts the accent on the columns that matter and makes the rest neutral."],
+      notes: [
+        "`highlight` puts the accent on the columns that matter and makes the rest neutral.",
+        "`xTitle`, `tooltipRows`, `integer`, `table` and a series' own `format` work as in a [LineChart](#/components/line-chart).",
+      ],
       api: ["BarChart", "ChartSeries"],
     },
     {
@@ -473,9 +480,15 @@ export const charts: ComponentGroup = {
 />`,
       parts: `Card — or Panel
   ComboChart
-    axes — start and end, both with a label
+    axes — start, and end for a second scale, each with a label
     series`,
-      notes: ["Two scales invite readers to compare heights that have nothing in common. Use them only for numbers that belong together."],
+      variations: [
+        { title: "One scale", demo: "charts/OneScaleDemo", layout: "block", note: "Leave out `axes.end` and columns and lines share the start scale. Here the leaves are stored below zero but read \"6 left\", the ticks stay whole numbers, and the tooltip adds the member total." },
+      ],
+      notes: [
+        "Two scales invite readers to compare heights that have nothing in common. Use them only for numbers that belong together.",
+        "Lines take `area` and `curve` as in a [LineChart](#/components/line-chart), and so do `xTitle`, `tooltipRows`, `table` and a series' `format` and `of`. Each axis takes `integer`.",
+      ],
       api: ["ComboChart", "ComboSeries", "ChartAxis"],
     },
     {
@@ -489,6 +502,7 @@ export const charts: ComponentGroup = {
       parts: `Card — or Panel
   Histogram
     bins`,
+      notes: ["`integer`, `xTitle` (\"14:00 UTC\" for a bin named \"14\"), `tooltipRows` and `table` work as in a [BarChart](#/components/bar-chart)."],
       api: ["Histogram"],
     },
     {

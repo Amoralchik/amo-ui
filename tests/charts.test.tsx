@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
 import {
-  ArcGauge, BarChart, ComboChart, Dialog, DonutChart, Heatmap, LineChart, SegmentedBar, Sparkline, Stat, alignPeriods, durationTicks, formatDuration, niceTicks,
+  ArcGauge, BarChart, ComboChart, Dialog, DonutChart, Heatmap, Histogram, LineChart, SegmentedBar, Sparkline, Stat, alignPeriods, durationTicks, formatDuration, niceTicks,
 } from "amo-ui";
 import { alignTicks, linePath } from "../src/chart-math";
 import { expectAccessible } from "./axe";
@@ -422,4 +422,134 @@ test("a donut reads its parts like the bar, and keeps its total", async () => {
   rerender(<DonutChart label="Kinds" parts={[{ label: "Text", value: 60 }]} />);
   await user.hover(screen.getByRole("listitem"));
   expect([lit(), tip()]).toEqual([["Text60100%"], undefined]);
+});
+
+/* ============================================================
+   What a point says, and how
+   ============================================================ */
+const HOURS = [{ h: 13, n: 4, seen: 9 }, { h: 14, n: 7, seen: 12 }, { h: 15, n: 2, seen: 5 }];
+
+test("the tooltip, the readout and the table use the long x and your own rows", async () => {
+  const { container } = render(
+    <LineChart
+      label="Online" data={HOURS} x="h" series={[{ key: "n", label: "Online" }, { key: "seen", label: "Seen", dashed: true }]}
+      xFormat={(v) => `${v}h`} xTitle={(v) => `${v}:00 UTC`}
+      tooltipRows={(r) => [{ label: "Total", value: `${Number(r.n) + Number(r.seen)} people` }, ...(r.h === 14 ? [{ label: "Peak", value: "yes" }] : [])]}
+    />,
+  );
+  expect(ticks(container)).toContain("14h");
+  expect(heads()).toEqual(["Online", "Seen", "Total", "Peak"]);
+  expect(row("14:00 UTC")).toEqual(["7", "12", "19 people", "yes"]);
+  expect(row("13:00 UTC")).toEqual(["4", "9", "13 people", "—"]);
+  plot().focus();
+  await user.keyboard("{ArrowRight}{ArrowRight}");
+  expect(container.querySelector("[aria-live]")!.textContent).toBe("14:00 UTC: Online 7, Seen 12, Total 19 people, Peak yes");
+  const tip = container.querySelector(".amo-chart-tip")!;
+  expect(tip.querySelector(".amo-chart-tip__title")!.textContent).toBe("14:00 UTC");
+  expect(texts(tip.querySelectorAll(".amo-chart-tip__row"))).toEqual(["7Online", "12Seen", "19 peopleTotal", "yesPeak"]);
+});
+
+test("a series writes its values its own way, and the axis keeps the signed scale", async () => {
+  const { container } = render(
+    <BarChart
+      label="Members" data={GROWTH} x="day" stacked
+      series={[{ key: "joins", label: "Joins" }, { key: "leaves", label: "Leaves", format: (v) => `${-v} left` }]}
+    />,
+  );
+  expect(row("Tue")).toEqual(["20", "6 left"]);
+  expect(ticks(container).some((t) => t!.startsWith("-"))).toBe(true);
+  plot().focus();
+  await user.keyboard("{ArrowRight}");
+  expect(container.querySelector("[aria-live]")!.textContent).toBe("Mon: Joins 12, Leaves 4 left");
+});
+
+test("table={false} leaves the data table out, even for screen readers", () => {
+  const { container } = render(<><LineChart label="L" data={DAYS} x="d" series={AB} table={false} showTable /><Histogram label="H" bins={[{ label: "0", value: 1 }]} table={false} /></>);
+  expect(screen.queryByRole("table")).toBeNull();
+  expect(container.querySelector(".amo-chart-data, .amo-chart-table")).toBeNull();
+});
+
+test("a series can have its own fill, or none", () => {
+  const data = [{ d: "1", a: 1, b: 2 }, { d: "2", a: 3, b: 1 }];
+  const areas = (root: Element) => [...root.querySelectorAll(".amo-chart__area")].map((p) => [p.getAttribute("fill"), p.classList.contains("amo-chart__area--gradient")]);
+  const { container, rerender } = render(<LineChart label="L" data={data} x="d" series={[{ key: "a", label: "A" }, { key: "b", label: "B", dashed: true, area: false }]} area />);
+  expect(areas(container)).toEqual([["var(--amo-chart-1)", false]]);
+  rerender(<LineChart label="L" data={data} x="d" series={[{ key: "a", label: "A" }, { key: "b", label: "B", area: "gradient" }]} />);
+  expect(areas(container)).toEqual([[expect.stringMatching(/^url\(#/), true]]);
+  expect(container.querySelectorAll("linearGradient")).toHaveLength(1);
+});
+
+test("a reference line can take a chart color, and its label stays in ink", () => {
+  const { container } = render(
+    <LineChart label="L" data={DAYS} x="d" series={[AB[0]!]} referenceLines={[{ value: 40, label: "Goal", color: 2 }, { value: 20, label: "Floor" }]} />,
+  );
+  const [goal, floor] = container.querySelectorAll(".amo-chart__ref");
+  expect(goal!.classList.contains("amo-chart__ref--color")).toBe(true);
+  expect((goal as SVGElement).style.getPropertyValue("--ref")).toBe("var(--amo-chart-2)");
+  expect(floor!.classList.contains("amo-chart__ref--color")).toBe(false);
+  expect(floor!.getAttribute("style")).toBeNull();
+});
+
+test("a combo chart without an end axis puts everything on one scale, lines with area and curve", () => {
+  const data = [{ d: "1", n: 4, avg: 5 }, { d: "2", n: 8, avg: 5 }, { d: "3", n: 3, avg: 5 }, { d: "4", n: 6, avg: 5 }];
+  const { container } = render(
+    <ComboChart
+      label="Messages" data={data} x="d" axes={{ start: { label: "Per day" } }} curve="smooth" area
+      series={[{ key: "n", label: "Messages" }, { key: "avg", label: "Average", type: "line", axis: "end", dashed: true, area: false }]}
+    />,
+  );
+  expect(heads()).toEqual(["Messages (Per day)", "Average (Per day)"]);
+  expect(container.querySelectorAll('.amo-chart__tick[text-anchor="start"]')).toHaveLength(0); // no ticks on the end side
+  expect(container.querySelectorAll(".amo-chart__area")).toHaveLength(0); // the only line said no
+  const line = container.querySelector(".amo-chart__line")!.getAttribute("d")!;
+  expect(line).toContain("C");
+  // Read on the same scale, the line at 5 runs between the tops of the columns of 4 and 6.
+  const [four, , , six] = [...container.querySelectorAll(".amo-chart__bar")].map((b) => Number(b.getAttribute("y")));
+  const five = Number(line.match(/^M[\d.]+,([\d.]+)/)![1]);
+  expect(five).toBeLessThan(four!);
+  expect(five).toBeGreaterThan(six!);
+});
+
+test("a series that belongs to another turns on and off with it", async () => {
+  const onChange = vi.fn();
+  const { container } = render(
+    <ComboChart
+      label="L" data={DAYS} x="d" axes={{ start: { label: "N" } }} toggleable onVisibleChange={onChange}
+      series={[{ key: "a", label: "Alpha" }, { key: "b", label: "Beta" }, { key: "avg", label: "Alpha, average", type: "line", of: "a" }]}
+    />,
+  );
+  const group = screen.getByRole("group", { name: "Series" });
+  expect(texts(within(group).getAllByRole("button"))).toEqual(["Alpha", "Beta"]);
+  expect(container.querySelectorAll(".amo-chart__line")).toHaveLength(1);
+  await user.click(within(group).getByRole("button", { name: "Alpha" }));
+  expect(onChange).toHaveBeenLastCalledWith(["b"]);
+  expect(heads()).toEqual(["Beta (N)"]);
+  expect(container.querySelectorAll(".amo-chart__line")).toHaveLength(0);
+  await user.click(within(group).getByRole("button", { name: "Alpha" }));
+  expect(heads()).toEqual(["Alpha (N)", "Beta (N)", "Alpha, average (N)"]);
+  await expectAccessible(container);
+});
+
+test("ticks for counts are whole numbers", () => {
+  expect(niceTicks(0, 2)).toEqual([0, 0.5, 1, 1.5, 2]);
+  expect(niceTicks(0, 2, { integer: true })).toEqual([0, 1, 2]);
+  expect(niceTicks(0, 1, { integer: true })).toEqual([0, 1]);
+  expect(niceTicks(0, 0, { integer: true })).toEqual([0, 1]);
+  expect(niceTicks(0, 10, { count: 4, integer: true })).toEqual([0, 5, 10]); // 2.5 is no step for counts
+  expect(niceTicks(0, 3, 4)).toEqual([0, 1, 2, 3]); // the count alone, as before
+  expect(alignTicks([0, 1, 2, 3], 0, 7)[1]).toEqual([0, 2.5, 5, 7.5]);
+  expect(alignTicks([0, 1, 2, 3], 0, 7, true)[1]).toEqual([0, 5, 10, 15]);
+
+  const data = [{ d: "1", n: 1 }, { d: "2", n: 2 }];
+  const { container, rerender } = render(<LineChart label="L" data={data} x="d" series={[{ key: "n", label: "N" }]} endLabel={false} />);
+  expect(ticks(container)).toContain("0.5");
+  rerender(<LineChart label="L" data={data} x="d" series={[{ key: "n", label: "N" }]} endLabel={false} integer />);
+  expect(ticks(container).filter((t) => t!.includes("."))).toEqual([]);
+  rerender(
+    <ComboChart
+      label="L" data={data.map((r) => ({ ...r, m: r.n * 3 }))} x="d" series={[{ key: "n", label: "N" }, { key: "m", label: "M", type: "line", axis: "end" }]}
+      axes={{ start: { label: "N", integer: true }, end: { label: "M", integer: true } }}
+    />,
+  );
+  expect(ticks(container).filter((t) => t!.includes("."))).toEqual([]);
 });

@@ -1,53 +1,7 @@
 /* ============================================================
-   chart.css: SVG and HTML charts.
-   Categorical slots: a validated order (adjacent-pair CVD ΔE ≥ 10,
-   normal-vision ΔE ≥ 20 on #fff and #0d0d10). Light slots 2–5 sit
-   under 3:1 on white, so every chart ships a legend or labels plus a
-   data table. Text never wears a series color.
+   chart.css: SVG and HTML charts. Their colors are tokens, in
+   ../chart-colors.css. Text never wears a series color.
    ============================================================ */
-:root {
-  --amo-chart-1: light-dark(#257de0, #338ced);
-  --amo-chart-2: light-dark(#f47230, #e76624);
-  --amo-chart-3: light-dark(#00b894, #00a888);
-  --amo-chart-4: light-dark(#f2a600, #d28e05);
-  --amo-chart-5: light-dark(#ee7fac, #e24d8b);
-  --amo-chart-6: light-dark(#008a17, #0aac23);
-  --amo-chart-7: light-dark(#6a4ce2, #9887ef);
-  --amo-chart-8: light-dark(#ec4647, #eb6263);
-  /* With a highlight, the other columns go neutral. */
-  --amo-chart-base: light-dark(#b4b4ba, #4a4a52);
-  --amo-chart-other: light-dark(#8e8e96, #6a6a73);
-  /* Text on those fills (SegmentedBar shares), each at least 4.5:1. */
-  --amo-on-chart-1: #0c0c0e;
-  --amo-on-chart-2: #0c0c0e;
-  --amo-on-chart-3: #0c0c0e;
-  --amo-on-chart-4: #0c0c0e;
-  --amo-on-chart-5: #0c0c0e;
-  --amo-on-chart-6: light-dark(#ffffff, #0c0c0e);
-  --amo-on-chart-7: light-dark(#ffffff, #0c0c0e);
-  --amo-on-chart-8: #0c0c0e;
-  --amo-on-chart-base: light-dark(#0c0c0e, #ffffff);
-  --amo-on-chart-other: light-dark(#0c0c0e, #ffffff);
-  /* Sequential (heatmap): one blue hue, near-zero recedes toward the surface. */
-  --amo-heat-1: light-dark(#cce3fd, #10284a);
-  --amo-heat-2: light-dark(#84b9f3, #1757ac);
-  --amo-heat-3: light-dark(#338ced, #2370cd);
-  --amo-heat-4: light-dark(#1b64be, #519ced);
-  --amo-heat-5: light-dark(#0e3d7e, #9dc8f7);
-}
-
-/* A lone series is ink, a highlighted column takes the accent. A variable made from others is
-   resolved where it is declared, so these are declared again on everything that changes them.
-   The last selector is accentStyle() on an element without data-accent. */
-:root,
-[data-accent],
-[data-amo-skin],
-[style*="--amo-accent:"] {
-  --amo-chart-ink: var(--amo-ink);
-  --amo-chart-accent: light-dark(var(--amo-accent-text), var(--amo-accent));
-  --amo-on-chart-ink: var(--amo-paper);
-  --amo-on-chart-accent: light-dark(#ffffff, var(--amo-on-accent));
-}
 /* On the accent itself, everything is drawn in its text color. */
 .amo-accent-block {
   --amo-chart-ink: var(--amo-on-accent);
@@ -84,6 +38,8 @@
 .amo-chart__crosshair { stroke: var(--amo-ink-3); stroke-width: 1; shape-rendering: crispEdges; }
 .amo-chart__ref line { stroke: var(--amo-ink-2); stroke-width: 1.5; stroke-dasharray: 6 4; }
 .amo-chart__ref text { fill: var(--amo-ink-2); }
+/* A reference line in a chart color. Its label stays in ink: text never wears a series color. */
+.amo-chart__ref--color line { stroke: var(--ref); }
 .amo-chart__hit { fill: transparent; cursor: crosshair; touch-action: pan-y; }
 
 .amo-chart__summary { font-size: 14px; color: var(--amo-ink-2); }

@@ -12,7 +12,8 @@ const read = (path: string) => readFileSync(join(STYLES, path), "utf8").replace(
 const files = readdirSync(STYLES, { recursive: true, encoding: "utf8" }).map((f) => f.replaceAll("\\", "/")).filter((f) => f.endsWith(".css"));
 const skins = files.filter((f) => f.startsWith("skins/")).sort().map((f) => [f.slice(6, -4), read(f)] as const);
 const library = files.filter((f) => !f.startsWith("skins/") && f !== "tailwind.css").map(read).join("\n");
-const tokensCss = read("tokens.css");
+// Where tokens get their defaults: generated from tokens.json, and the chart colors by hand.
+const tokensCss = read("tokens.css") + read("chart-colors.css");
 
 const groups = Object.entries(contract).filter(([name]) => !name.startsWith("$")) as [string, Record<string, unknown>][];
 const tokens = groups.flatMap(([, list]) => Object.entries(list));
@@ -31,8 +32,15 @@ test("editorial covers the whole contract, so it resets any other skin", () => {
   expect(settable.filter((token) => !css.includes(`--amo-${token}:`))).toEqual([]);
 });
 
+// Chart.tsx names the series slots as `var(--amo-chart-${n})`, and the text on a chart fill by swapping in --amo-on-chart-.
+const chartCode = readFileSync("src/components/Chart.tsx", "utf8");
+const usedInCode = (token: string): boolean =>
+  chartCode.includes(`var(--amo-${token})`)
+  || (/^chart-[1-8]$/.test(token) && chartCode.includes("`var(--amo-chart-${"))
+  || (token.startsWith("on-chart-") && chartCode.includes('"--amo-on-chart-"') && usedInCode(token.slice(3)));
+
 test.each(tokens)("--amo-%s is used, and has the default the contract names", (token, entry) => {
-  expect(library).toContain(`var(--amo-${token}${typeof entry === "string" ? ")" : ","}`);
+  if (!usedInCode(token)) expect(library).toContain(`var(--amo-${token}${typeof entry === "string" ? ")" : ","}`);
   if (typeof entry === "string") expect(tokensCss).toContain(`--amo-${token}:`);
   // Declared on :root, it would stop following a nested theme or accent block.
   else expect(tokensCss).not.toContain(`--amo-${token}:`);
