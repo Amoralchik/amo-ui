@@ -3,7 +3,9 @@ import { expect, test, type Page } from "@playwright/test";
 import { accentStyle, contrast } from "../../src/accent";
 import { openDocs, visit } from "./docs";
 
-const card = (page: Page, title: string) => page.locator("#main .amo-card").filter({ has: page.getByText(title, { exact: true }) }).last();
+// By the card's own title: the same words can also be in a table or tooltip of another card.
+const card = (page: Page, title: string) =>
+  page.locator("#main .amo-card").filter({ has: page.locator(".amo-card__title").getByText(title, { exact: true }) }).last();
 
 // With reduced motion every element has a tiny transition, so a read right after a change returns the old color.
 const still = (page: Page) => page.addStyleTag({ content: "* { transition: none !important; }" });
