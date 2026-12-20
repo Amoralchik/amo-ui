@@ -172,10 +172,11 @@ const [open, setOpen] = useState(false);
       parts: `Dialog
   label — mono text in the bar
   title
-  description
+  description — or a header of your own in place of both
   children
   footer — Button`,
       notes: [
+        "`header` replaces the title and description with your own content, such as a title with a button beside it. `title` and `description` stay for screen readers and still name and describe the dialog. `hideTitle` and `hideDescription` keep them for screen readers only, and `label={false}` leaves the bar without text; the ✕ stays.",
         "Built on the native `<dialog>`, so focus stays inside, Esc closes it and focus returns to the button.",
         "`dismissible={false}` ignores Esc and clicks outside. To confirm something, use [AlertDialog](#/components/alert-dialog).",
         "`onOpenChange` gets a second argument: `details.reason` says what closed it (`\"escape\"`, `\"outside\"`, `\"close-button\"`). It stays open until you set `open` to false, so to keep unsaved work, don't. Esc no longer closes it behind your back.",
@@ -203,7 +204,7 @@ const [open, setOpen] = useState(false);
   description
   children
   cancel, confirm — brings both buttons`,
-      notes: ["Cancel has the focus first and Esc means Cancel, so the safe answer is the easy one.", "`busy` locks it while the action runs. Close it yourself when it is done."],
+      notes: ["Cancel has the focus first and Esc means Cancel, so the safe answer is the easy one.", "`busy` locks it while the action runs. Close it yourself when it is done.", "`label={false}` leaves the bar without text."],
       api: ["AlertDialog"],
     },
     {
@@ -228,6 +229,7 @@ const [open, setOpen] = useState(false);
   children — scrolls
   footer — stays in view`,
       variations: [{ title: "Drawer", demo: "overlays/DrawerDemo", note: "From the bottom, with a grab handle." }],
+      notes: ["`header`, `hideTitle`, `hideDescription` and `label={false}` work as in a [Dialog](#/components/dialog)."],
       api: ["Sheet", "Drawer"],
     },
     {
@@ -248,6 +250,7 @@ const [open, setOpen] = useState(false);
         "A click outside or Esc closes it. It flips to the other side when there is no room, and with little room on either side it gets shorter and scrolls.",
         "On the panel, `data-side` says where it ended up, and `--amo-available-height`, `--amo-anchor-width` and `--amo-transform-origin` are there for your CSS: `className` with `transform-origin: var(--amo-transform-origin)` grows it from the trigger.",
         "`onOpenChange(open, details)` says why: `details.reason` is `\"trigger\"`, `\"outside\"` or `\"escape\"`. Call `details.cancel()` to keep it as it is, also when you don't control `open`.",
+        "`matchWidth` makes the panel at least as wide as its trigger. `offset` is the gap to the trigger, 6px by default.",
         "For a list of actions, use [DropdownMenu](#/components/dropdown-menu).",
       ],
       api: ["Popover", "OpenChangeDetails"],
@@ -275,7 +278,7 @@ const [open, setOpen] = useState(false);
     radio
     label
     separator`,
-      notes: ["Arrow keys move, Home and End jump, typing a letter goes to the next match, Esc closes.", "Checkboxes keep the menu open."],
+      notes: ["Arrow keys move, Home and End jump, typing a letter goes to the next match, Esc closes.", "Checkboxes keep the menu open.", "`offset` is the gap to the trigger, 6px by default."],
       api: ["DropdownMenu", "MenuActionItem", "MenuCheckboxItem", "MenuRadioItem"],
     },
     {

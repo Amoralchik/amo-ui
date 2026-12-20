@@ -99,6 +99,16 @@
 
 /* ---- listbox (SelectMenu, Combobox) ---- */
 .amo-listbox { margin: 0; padding: 4px; list-style: none; }
+.amo-listbox__group { margin: 0; padding: 0; list-style: none; }
+.amo-listbox__heading {
+  padding: 8px 10px 4px;
+  font-family: var(--amo-font-mono);
+  font-size: var(--amo-fs-micro);
+  letter-spacing: var(--amo-tracking-label);
+  text-transform: uppercase;
+  color: var(--amo-ink-3);
+}
+.amo-listbox__separator { height: 1px; margin: 4px -4px; background: var(--amo-line); }
 .amo-listbox__option {
   display: flex;
   align-items: flex-start;

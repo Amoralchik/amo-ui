@@ -167,10 +167,19 @@ export interface DialogProps extends Omit<ComponentPropsWithRef<"dialog">, "open
   onOpenChange: OpenChangeHandler;
   /** Big uppercase heading (the accessible name). */
   title: ReactNode;
-  /** Mono label in the header bar: "SYS / CONFIRM". */
-  label?: ReactNode;
+  /** Mono label in the header bar: "SYS / CONFIRM". `false` shows none; the ✕ stays. */
+  label?: ReactNode | false;
   /** A line under the title, and the accessible description. */
   description?: ReactNode;
+  /**
+   * Your own head in place of the title and description, such as a title with a button beside it. `title` and
+   * `description` are still there for screen readers, so they still name and describe the dialog.
+   */
+  header?: ReactNode;
+  /** Keep the title for screen readers only. It still names the dialog. */
+  hideTitle?: boolean;
+  /** Keep the description for screen readers only. It still describes the dialog. */
+  hideDescription?: boolean;
   /** Buttons, right-aligned. */
   footer?: ReactNode;
   /** Color of the header bar. */
@@ -203,10 +212,27 @@ export function DialogHead({ onClose, children }: { onClose?: (event: Event) => 
     </div>
   );
 }
+/**
+ * @internal The title and description of Dialog and Sheet, or your own header with them kept for
+ * screen readers.
+ */
+export function DialogHeading({ titleId, descId, title, description, header, hideTitle, hideDescription, titleClass }: {
+  titleId: string; descId: string; titleClass: string;
+} & Pick<DialogProps, "title" | "description" | "header" | "hideTitle" | "hideDescription">) {
+  const own = header != null;
+  return (
+    <>
+      {header}
+      <h2 id={titleId} className={own || hideTitle ? "amo-sr-only" : titleClass}>{title}</h2>
+      {description != null && <p id={descId} className={own || hideDescription ? "amo-sr-only" : "amo-dialog__desc"}>{description}</p>}
+    </>
+  );
+}
+
 /** Modal on the native <dialog>: focus trap, Esc and focus return come from the browser. */
 export function Dialog({
-  open, onOpenChange, title, label, description, footer, tone = "default", size = "md", dismissible = true,
-  className, children, onCancel, onClose, onClick, ...rest
+  open, onOpenChange, title, label, description, header, hideTitle, hideDescription, footer, tone = "default", size = "md",
+  dismissible = true, className, children, onCancel, onClose, onClick, ...rest
 }: DialogProps) {
   const { labels: t } = useWords();
   const ref = useRef<HTMLDialogElement>(null);
@@ -233,11 +259,13 @@ export function Dialog({
       {open && (
         <>
           <DialogHead onClose={dismissible ? (e) => closing.ask("close-button", e) : undefined}>
-            {label ?? (tone === "fault" ? t.dialog.faultLabel : t.dialog.label)}
+            {label === false ? null : label ?? (tone === "fault" ? t.dialog.faultLabel : t.dialog.label)}
           </DialogHead>
           <div className="amo-dialog__body">
-            <h2 id={titleId} className="amo-dialog__title">{title}</h2>
-            {description != null && <p id={descId} className="amo-dialog__desc">{description}</p>}
+            <DialogHeading
+              titleId={titleId} descId={descId} titleClass="amo-dialog__title" title={title} description={description}
+              header={header} hideTitle={hideTitle} hideDescription={hideDescription}
+            />
             {children}
           </div>
           {footer != null && <div className="amo-dialog__foot">{footer}</div>}

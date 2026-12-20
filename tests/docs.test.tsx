@@ -60,7 +60,7 @@ describe("the API reference", () => {
     const { members = [], element } = api.Button!;
     const prop = (name: string) => members.find((m) => m.name === name);
     expect(element).toBe("button");
-    expect(prop("variant")).toMatchObject({ type: '"default" | "accent" | "ink" | "ghost" | "danger"', optional: true });
+    expect(prop("variant")).toMatchObject({ type: '"default" | "accent" | "ink" | "soft" | "ghost" | "danger"', optional: true });
     expect(api.Popover!.members!.find((m) => m.name === "side")!.type).toContain('"start"'); // a type made of another
     expect(prop("href")).toMatchObject({ type: "string", optional: true }); // only the link form has it
     expect(api.IconButton!.members!.find((m) => m.name === "label")!.optional).toBe(false);

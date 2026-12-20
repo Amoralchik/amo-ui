@@ -109,7 +109,11 @@ export const actions: ComponentGroup = {
         { title: "Busy and disabled", demo: "button/States", note: "`busy` shows a blinking cursor and sets `aria-busy`. It doesn't block clicks by itself." },
         { title: "Full width", demo: "button/Block", layout: "block" },
       ],
-      notes: ["It is `type=\"button\"` by default. In a form, write `type=\"submit\"`.", "For an icon alone, use [IconButton](#/components/icon-button)."],
+      notes: [
+        "It is `type=\"button\"` by default. In a form, write `type=\"submit\"`.",
+        "`variant=\"soft\"` is a quiet fill for secondary actions, such as Save as draft beside the accent button. Its text names it; the fill is too light to be a boundary on its own, so don't use it for a button without text.",
+        "For an icon alone, use [IconButton](#/components/icon-button).",
+      ],
       api: ["Button"],
     },
     {

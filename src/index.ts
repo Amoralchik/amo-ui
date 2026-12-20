@@ -88,7 +88,7 @@ export {
 } from "./components/Overlay";
 export type {
   PopoverProps, HoverCardProps, DropdownMenuProps, ContextMenuProps, MenuEntry, MenuActionItem, MenuCheckboxItem,
-  MenuRadioItem, MenuSeparator, MenuLabel, ListOption, SelectMenuProps, ComboboxProps, SheetProps, AlertDialogProps,
+  MenuRadioItem, MenuSeparator, MenuLabel, ListOption, ListGroup, ListSeparator, ListEntry, SelectMenuProps, ComboboxProps, SheetProps, AlertDialogProps,
   Side, Align,
 } from "./components/Overlay";
 export type { OpenChangeDetails, OpenChangeHandler, OpenChangeReason } from "./open-change";

@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Changes to check when you update
+
+- `Checkbox` without `label` renders the `<input>` alone, with the class `amo-check__box`, instead of inside an empty `<label class="amo-check">`. It can now sit in a label of yours. If your CSS selected `.amo-check` around a checkbox without text, select `.amo-check__box` instead. With a `label`, the markup is the same.
+- `DataTable` puts its selection checkboxes in a `<label class="amo-check">` of its own, so they look and measure as before.
+
+### New
+
+- **A head of your own on `Dialog` and `Sheet`.** `header` replaces the title and description, such as a title with a button beside it; `title` and `description` stay for screen readers and still name and describe it. `hideTitle` and `hideDescription` keep them for screen readers only. `label={false}` leaves the bar without text, also on `AlertDialog`; the ✕ stays.
+- **Groups in `SelectMenu`.** `options` takes `{ type: "group", label, options }` for options under a heading and `{ type: "separator" }` for a line between them. The keyboard and typeahead skip both. New types `ListGroup`, `ListSeparator` and `ListEntry`.
+- `Button variant="soft"`, also on `IconButton`: a quiet fill for secondary actions. `npm run contrast` checks its text, also on hover.
+- `Popover matchWidth`: at least as wide as its trigger. `DropdownMenu` takes `offset`, like `Popover`.
+
 ## 0.5.0 — 2026-12-20
 
 Charts that say as much as a dashboard needs, forms that check themselves, a docs page for every component, and a build you only pay for in part.
