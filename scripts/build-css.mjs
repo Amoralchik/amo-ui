@@ -3,7 +3,8 @@
 // 2. src/styles/*.css (order and layers from src/styles/index.css) -> dist/styles.css
 //    and dist/core.css, the same without the amo.reset layer
 // 3. src/styles/fonts.css -> dist/fonts.css
-// 4. tokens/contract.json -> src/styles/skins/editorial.css (generated, committed: the default look as a skin),
+// 4. tokens/contract.json (+ defaults from src/styles/chart-colors.css) -> src/styles/skins/editorial.css
+//    (generated, committed: the default look as a skin),
 //    then src/styles/skins/*.css -> dist/skins/
 // 5. tokens/contract.json -> src/styles/tailwind.css (generated, committed: the tokens as Tailwind 4 utilities) -> dist/
 import { readFile, readdir, writeFile, mkdir, copyFile } from "node:fs/promises";
@@ -98,10 +99,14 @@ const parts = await Promise.all(files.map(async ({ file, layer }) => ({
 })));
 // ---------- skins ----------
 const contract = JSON.parse(await readFile(p("tokens", "contract.json"), "utf8"));
+// The chart tokens are written by hand in chart-colors.css: their first declaration is the default.
+const chartCss = (await readFile(styles("chart-colors.css"), "utf8")).replace(/\/\*[\s\S]*?\*\//g, "");
+const skinDefaults = new Map(defaults);
+for (const [, key, value] of chartCss.matchAll(/^\s*(--amo-[\w-]+):\s*([^;]+);/gm)) if (!skinDefaults.has(key)) skinDefaults.set(key, value.trim());
 const editorial = Object.entries(contract)
   .filter(([group]) => !isMeta(group) && group !== "accent")
   .flatMap(([, list]) => Object.keys(list))
-  .map((key) => `    --amo-${key}: ${defaults.get(`--amo-${key}`) ?? "initial"};`);
+  .map((key) => `    --amo-${key}: ${skinDefaults.get(`--amo-${key}`) ?? "initial"};`);
 await writeFile(styles("skins", "editorial.css"), `/* ============================================================
    editorial: the default look, as a skin — GENERATED from tokens/.
    Only needed to get back to it inside another skin.

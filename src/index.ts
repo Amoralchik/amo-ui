@@ -111,7 +111,7 @@ export {
   LineChart, BarChart, ComboChart, Histogram, BarList, Sparkline, DonutChart, SegmentedBar, Heatmap, ChartLegend, formatValue,
 } from "./components/Chart";
 export { niceTicks, durationTicks, formatDuration, alignPeriods } from "./chart-math";
-export type { DurationUnit } from "./chart-math";
+export type { DurationUnit, NiceTicksOptions } from "./chart-math";
 export type {
   ChartColor, ChartSeries, ChartRow, ChartLegendItem, ReferenceLine, LineChartProps, BarChartProps, ComboChartProps, ComboSeries, ChartAxis,
   HistogramProps, BarListItem,
