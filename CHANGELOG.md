@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 — 2026-12-20
+
+Charts that say as much as a dashboard needs, forms that check themselves, a docs page for every component, and a build you only pay for in part.
 
 ### Changes to check when you update
 
