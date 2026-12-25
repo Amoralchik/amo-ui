@@ -147,7 +147,7 @@ export const forms: ComponentGroup = {
       variations: [
         { title: "Groups", demo: "forms/SelectMenuGroupsDemo", layout: "block", note: "`{ type: \"group\", label, options }` puts options under a heading, `{ type: \"separator\" }` draws a line. The keyboard and typing a name skip both." },
       ],
-      notes: ["Keys work as in a native select: arrows, Home, End, typing a name, Enter and Esc.", "It is typed: `SelectMenu<Range>` only accepts your union.", "Groups are for SelectMenu only; a Combobox takes plain options."],
+      notes: ["Keys work as in a native select: arrows, Home, End, typing a name, Enter and Esc.", "It is typed: `SelectMenu<Range>` only accepts your union.", "For a list to search, see [Combobox](#/components/combobox) and [SearchList](#/components/search-list). A Combobox takes plain options, without groups."],
       api: ["SelectMenu", "ListOption", "ListGroup", "ListSeparator"],
     },
     {
@@ -167,7 +167,7 @@ export const forms: ComponentGroup = {
       parts: `Field
   Combobox
     options`,
-      notes: ["Enter picks. Esc closes the list, then clears the text.", "Give an option `textValue` when its `label` is not a string."],
+      notes: ["Enter picks. Esc closes the list, then clears the text.", "Give an option `textValue` when its `label` is not a string.", "Which one: [SelectMenu](#/components/select-menu) for a short list in a form. [Combobox](#/components/combobox) for a form field with a long list, where the field itself takes the typing. [SearchList](#/components/search-list) in a Popover behind a button, for a long list that is loaded or grouped, or where a pick runs an action."],
       api: ["Combobox", "ListOption"],
     },
     {

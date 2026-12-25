@@ -79,6 +79,6 @@ The page follows the system's light or dark setting. Set `data-theme="dark"` or 
 | With CSS alone | Layout, type, patterns, `Button`, `Link`, `Tag`, `Status`, `KeyValue`, `Steps`, `Card`, `SpecCard`, `Panel`, `Stat`, `Terminal`, `Alert`, `Progress`, `Spinner`, `Table` without sorting, `Breadcrumb`, `SiteFooter`, `Badge`, `Avatar`, `Skeleton`, `Empty` |
 | With what the browser has built in | Text fields, `Select`, `Checkbox`, `Radio`, `Switch`, `Accordion` (`<details>`), `Dialog` and `Sheet` (`<dialog>` and one line of script) |
 | With `enhance()` | The menu of `TopBar` on phones |
-| Only with React | Menus, popovers and tooltips, `Combobox`, `Tabs`, toasts, `CommandPalette`, `Sidebar`, dates, `DataTable`, interactive charts, `Carousel`, the conversation parts |
+| Only with React | Menus, popovers and tooltips, `Combobox`, `SearchList`, `Tabs`, toasts, `CommandPalette`, `Sidebar`, dates, `DataTable`, interactive charts, `Carousel`, the conversation parts |
 
 For the markup of a component, render it once with React, or copy it from the docs with your browser's inspector. With a JavaScript build step, `renderToStaticMarkup()` writes the HTML for you and no React reaches the page.

@@ -1,7 +1,7 @@
 import {
   cloneElement, useLayoutEffect, useRef, type ReactElement, type Ref, type RefObject,
 } from "react";
-import { place, type AnchorRect, type PlaceOptions } from "./position";
+import { place, type AnchorRect, type PlaceOptions, type Side } from "./position";
 
 // Shared by everything that floats: overlays, tooltips and the shell's menus.
 
@@ -78,14 +78,22 @@ export function useLayer({ open, floating, anchor, track, inside, onDismiss, sid
     const el = floating.current;
     if (!open || !el) return;
     try { el.showPopover?.(); } catch { /* already open or unsupported */ }
-    const update = () => {
+    const update = (stay: boolean) => {
       const a = anchor();
-      if (a) place(a, el, { side, align, offset, padding, matchWidth });
+      if (a) place(a, el, { side: stay ? (el.dataset.side as Side) : side, align, offset, padding, matchWidth });
     };
-    update();
+    update(false);
     let frame = 0;
-    const schedule = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(update); };
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(schedule) : null;
+    let stay = true;
+    const request = (keepSide: boolean) => {
+      stay &&= keepSide;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => { update(stay); stay = true; });
+    };
+    // A list that gets shorter while you type stays on its side, also when it would fit on the other one now.
+    const resized = () => request(true);
+    const schedule = (e: Event) => { if (!(e.target instanceof Node && el.contains(e.target))) request(false); };
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resized) : null;
     ro?.observe(el);
     const tracked = track?.();
     if (tracked) ro?.observe(tracked);

@@ -24,6 +24,7 @@ export default function DensityModes() {
                 <Button>md</Button>
                 <Button size="lg">lg</Button>
                 <IconButton label="Restart" icon="↻" />
+                <IconButton label="Dismiss" icon="✕" size="xs" />
               </Cluster>
             </Stack>
           </Panel>

@@ -244,7 +244,7 @@ Run the docs with `npm run dev`: every component has a page with an example, its
 | **Forms** | `Form` `Field` `Fieldset` `Input` `InputGroup` `InputAddon` `Textarea` `Select` `Checkbox` `Radio` `Switch` `Range` `Segmented` `ColorPicker` `ColorEditor` `Swatch` `SaveBar` `UnsavedChanges` + `useDirtySection()` `useDraft()` `useUnsavedGuard()` |
 | **Containers** | `Card` `SpecCard` `Panel` `Stat` `Terminal` `TerminalComment` `TerminalGlyph` `CodeBlock` `Barcode` |
 | **Navigation** | `TopBar` `Tabs` `Breadcrumb` `Pagination` `CommandPalette` + `useCommandPalette()` `useRecentCommands()` `SiteFooter` |
-| **Overlays** | `Popover` `HoverCard` `DropdownMenu` `ContextMenu` `SelectMenu` `Combobox` `Sheet` `Drawer` `AlertDialog` + `place()` |
+| **Overlays** | `Popover` `HoverCard` `DropdownMenu` `ContextMenu` `SelectMenu` `Combobox` `SearchList` `Sheet` `Drawer` `AlertDialog` + `place()` |
 | **Display** | `Accordion` `Collapsible` `Avatar` `AvatarGroup` `Badge` `Skeleton` `Empty` `DataState` `Item` `ItemGroup` `AspectRatio` `ScrollArea` `Toggle` `ToggleGroup` |
 | **Shell** | `AppShell` `Sidebar` `SidebarTrigger` `useSidebar` `useChords` `PageHeader` `ResizableGroup` `ResizablePanel` `NavigationMenu` `Menubar` |
 | **Data table** | `DataTable` (search, filters, columns menu, selection, paging, CSV, cards on phones, server mode) `toCSV` `readTableParams` `writeTableParams` |

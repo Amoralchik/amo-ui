@@ -103,7 +103,7 @@
   font-size: 18px;
 }
 .amo-icon-btn:is(.amo-btn--xs, .amo-btn--sm, .amo-btn--lg) { padding: 0; }
-.amo-icon-btn.amo-btn--xs { width: max(var(--amo-control-h-xs), var(--amo-control-min)); font-size: 13px; }
+.amo-icon-btn.amo-btn--xs { width: max(var(--amo-control-h-xs), var(--amo-control-min)); min-height: max(var(--amo-control-h-xs), var(--amo-control-min)); font-size: 13px; }
 .amo-icon-btn.amo-btn--sm { width: var(--amo-control-h-sm); min-height: var(--amo-control-h-sm); font-size: 15px; }
 .amo-icon-btn.amo-btn--lg { width: var(--amo-control-h-lg); min-height: var(--amo-control-h-lg); font-size: 22px; }
 

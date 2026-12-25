@@ -1,6 +1,6 @@
 /* ============================================================
    overlay.css: floating panels (popover, hover card, menus,
-   listboxes), the select trigger, combobox, and sheets.
+   listboxes), the select trigger, combobox, search list, and sheets.
    Floating elements are position: fixed; position.ts sets
    left/top. With the Popover API they sit in the top layer.
    ============================================================ */
@@ -97,7 +97,7 @@
 }
 .amo-menu__sep { height: 1px; margin: 4px -4px; background: var(--amo-line); }
 
-/* ---- listbox (SelectMenu, Combobox) ---- */
+/* ---- listbox (SelectMenu, Combobox, SearchList) ---- */
 .amo-listbox { margin: 0; padding: 4px; list-style: none; }
 .amo-listbox__group { margin: 0; padding: 0; list-style: none; }
 .amo-listbox__heading {
@@ -128,6 +128,11 @@
   font-family: var(--amo-font-mono);
   font-size: var(--amo-fs-label);
   color: var(--amo-ink-3);
+}
+
+/* The accent fill is gone in forced colors. */
+@media (forced-colors: active) {
+  .amo-listbox__option[data-active] { outline: 2px solid Highlight; outline-offset: -2px; }
 }
 
 /* ---- select trigger ---- */
@@ -173,6 +178,47 @@
   cursor: pointer;
 }
 .amo-combobox:has([aria-expanded="true"]) .amo-combobox__toggle span { display: inline-block; rotate: 180deg; }
+
+/* ---- search list ----
+   The width is one of its own, so the panel keeps its size while the options change; min and max make it
+   fill a panel with another width. */
+.amo-search-list { display: flex; flex-direction: column; width: 300px; min-width: 100%; max-width: 100%; }
+.amo-search-list__input {
+  flex: none;
+  width: 100%;
+  min-height: var(--amo-control-h);
+  padding: var(--amo-control-py) 14px;
+  border: 0;
+  border-bottom: var(--amo-border-hair) solid var(--amo-line-strong);
+  border-radius: 0;
+  outline: 2px solid transparent; /* the line below marks focus; in forced colors this does */
+  outline-offset: -2px;
+  background: transparent;
+  color: var(--amo-ink);
+  font-family: var(--amo-font-body);
+  font-size: var(--amo-control-fs);
+  line-height: 1.3;
+  appearance: none;
+}
+.amo-search-list__input::placeholder { color: var(--amo-ink-3); opacity: 1; }
+.amo-search-list__input:focus-visible { outline: 2px solid transparent; outline-offset: -2px; box-shadow: inset 0 calc(var(--amo-border-rule) * -1) 0 var(--amo-focus); }
+.amo-search-list__list { position: relative; max-height: 320px; overflow-y: auto; }
+.amo-search-list__list:empty { padding: 0; }
+.amo-search-list__list .amo-listbox__text { overflow-wrap: anywhere; }
+/* In a panel the list takes the room that is left, and the field above it stays in view. */
+.amo-pop:popover-open:has(> .amo-search-list) { display: flex; flex-direction: column; }
+.amo-pop:popover-open > .amo-search-list { min-height: 0; }
+/* Above its button the panel grows upward: the field goes at the bottom, or it would move as the list changes. */
+.amo-pop[data-side="top"] > .amo-search-list { flex-direction: column-reverse; }
+.amo-pop[data-side="top"] > .amo-search-list > .amo-search-list__input { border-top: var(--amo-border-hair) solid var(--amo-line-strong); border-bottom: 0; }
+.amo-pop:popover-open > .amo-search-list > .amo-search-list__list { min-height: 0; max-height: none; }
+/* Below the list, so results that arrive don't move the ones that are there. */
+.amo-search-list__status { flex: none; }
+.amo-search-list__status:empty { display: contents; } /* still there for screen readers, which need it before the text */
+.amo-search-list__busy,
+.amo-search-list__empty { padding: 12px 14px; font-family: var(--amo-font-mono); font-size: var(--amo-fs-label); color: var(--amo-ink-2); }
+.amo-search-list__busy { display: flex; align-items: center; gap: 12px; }
+.amo-search-list__list:not(:empty) + .amo-search-list__status > .amo-search-list__busy { border-top: var(--amo-border-hair) solid var(--amo-line); }
 
 /* ---- context area ---- */
 .amo-context-area { -webkit-touch-callout: none; }

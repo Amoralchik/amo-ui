@@ -84,11 +84,11 @@ export { Tooltip, Truncate } from "./components/Tooltip";
 export type { TooltipProps, TruncateProps } from "./components/Tooltip";
 
 export {
-  Popover, HoverCard, DropdownMenu, ContextMenu, SelectMenu, Combobox, Sheet, Drawer, AlertDialog,
+  Popover, HoverCard, DropdownMenu, ContextMenu, SelectMenu, Combobox, SearchList, Sheet, Drawer, AlertDialog,
 } from "./components/Overlay";
 export type {
   PopoverProps, HoverCardProps, DropdownMenuProps, ContextMenuProps, MenuEntry, MenuActionItem, MenuCheckboxItem,
-  MenuRadioItem, MenuSeparator, MenuLabel, ListOption, ListGroup, ListSeparator, ListEntry, SelectMenuProps, ComboboxProps, SheetProps, AlertDialogProps,
+  MenuRadioItem, MenuSeparator, MenuLabel, ListOption, ListGroup, ListSeparator, ListEntry, SelectMenuProps, ComboboxProps, SearchListProps, SheetProps, AlertDialogProps,
   Side, Align,
 } from "./components/Overlay";
 export type { OpenChangeDetails, OpenChangeHandler, OpenChangeReason } from "./open-change";
