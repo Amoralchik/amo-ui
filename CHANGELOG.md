@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 — 2026-12-25
+
+What a dashboard's forms and overlays still asked for: your own dialog heads, a checkbox inside your label, grouped selects and a quiet button.
 
 ### Changes to check when you update
 
