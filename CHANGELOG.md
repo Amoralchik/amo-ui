@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 — 2026-12-25
+
+A searchable list for the pickers that sit behind a button.
 
 ### New
 

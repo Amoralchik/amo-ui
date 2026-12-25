@@ -3,13 +3,13 @@
 A technical-editorial **React UI library**. Huge type. Tiny metadata. One loud accent.
 It's written in TypeScript with zero runtime dependencies (React is a peer). It supports light and dark and ships three accents.
 
-> Status: **0.6.0**. Until 1.0, a minor version may change props or class names; the [changelog](CHANGELOG.md) says which.
+> Status: **0.7.0**. Until 1.0, a minor version may change props or class names; the [changelog](CHANGELOG.md) says which.
 
 ## Install & use
 
 ```sh
 # peer: react >= 19
-npm i https://github.com/Amoralchik/amo-ui/releases/download/v0.6.0/amo-ui-0.6.0.tgz
+npm i https://github.com/Amoralchik/amo-ui/releases/download/v0.7.0/amo-ui-0.7.0.tgz
 ```
 
 It isn't on the npm registry yet, so install the file attached to the [release](https://github.com/Amoralchik/amo-ui/releases).
