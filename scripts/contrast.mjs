@@ -98,6 +98,9 @@ if (!custom.light && !custom.dark) for (const [skin, own] of Object.entries(skin
     }
     // A partial --amo-hover-invert mixes text and fill. 0 and 1 are pairs checked already.
     const invert = Number(own["hover-invert"] ?? 0);
+    // A soft button: ink on a paper-2 fill, and swapped on hover: as far as the skin goes, or fully (data-amo-hover="invert").
+    check(`${at}: soft button`, c.ink, c["paper-2"], 4.5);
+    check(`${at}: hovered soft button`, mix(c["paper-2"], c.ink, invert || 1), mix(c.ink, c["paper-2"], invert || 1), 4.5);
     if (invert > 0 && invert < 1) {
       for (const bg of ["paper", ...raised]) {
         for (const [label, fg, to] of [["button", c.ink, c.paper], ["danger button", c.fault, c["on-status"]]]) {

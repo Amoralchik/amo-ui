@@ -3,7 +3,7 @@ import { useState } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, test, vi } from "vitest";
-import { AmoProvider, Button, Field, Form, Input, SelectMenu, type FormProps, type ValidateOn } from "amo-ui";
+import { AmoProvider, Button, Checkbox, Field, Form, IconButton, Input, SelectMenu, type FormProps, type ValidateOn } from "amo-ui";
 import { uk } from "amo-ui/locales/uk";
 import { expectAccessible } from "./axe";
 
@@ -188,4 +188,35 @@ test("a Field without a Form checks on blur, and numbers are written in the app'
   await user.type(box("Код"), "12");
   await user.tab();
   expect(errorOf(box("Код"))).toBe("Щонайменше 4 символи.");
+});
+
+describe("Checkbox", () => {
+  test("without a label it is the checkbox alone, so a label of yours toggles it once", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const { container } = render(<label>Select row <Checkbox onChange={onChange} /></label>);
+    expect(container.querySelectorAll("label")).toHaveLength(1);
+    const box = role("checkbox", { name: "Select row" });
+    expect(box.className).toBe("amo-check__box");
+    await user.click(screen.getByText("Select row"));
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(box).toHaveProperty("checked", true);
+    await expectAccessible(container);
+  });
+
+  test("with a label it keeps its own", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Checkbox label="Remember me" className="mine" />);
+    expect(container.firstElementChild!.tagName).toBe("LABEL");
+    expect(container.firstElementChild!.className).toBe("amo-check");
+    expect(role("checkbox").className).toBe("mine");
+    await user.click(screen.getByText("Remember me"));
+    expect(role("checkbox", { name: "Remember me" })).toHaveProperty("checked", true);
+  });
+});
+
+test('Button and IconButton take variant="soft"', () => {
+  render(<><Button variant="soft">Later</Button><IconButton variant="soft" label="Pin" icon="✱" /></>);
+  expect(role("button", { name: "Later" }).className).toBe("amo-btn amo-btn--soft");
+  expect(role("button", { name: "Pin" }).className).toContain("amo-btn--soft");
 });

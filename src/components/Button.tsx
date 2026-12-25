@@ -2,11 +2,11 @@ import type { ComponentPropsWithRef, MouseEvent, ReactNode } from "react";
 import { useLink } from "../link";
 import { cx } from "../utils";
 
-export type ButtonVariant = "default" | "accent" | "ink" | "ghost" | "danger";
+export type ButtonVariant = "default" | "accent" | "ink" | "soft" | "ghost" | "danger";
 export type ButtonSize = "xs" | "sm" | "md" | "lg";
 
 interface ButtonOwnProps {
-  /** "accent" is the primary action: use one per view. */
+  /** "accent" is the primary action: use one per view. "soft" is a quiet fill for secondary actions, "ghost" has no border until hovered. */
   variant?: ButtonVariant;
   /** 48px tall by default. "xs" 28, "sm" 36, "lg" 60; all smaller in compact density. */
   size?: ButtonSize;

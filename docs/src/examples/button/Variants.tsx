@@ -6,6 +6,7 @@ export default function Variants() {
       <Button variant="accent" arrow>Add to server</Button>
       <Button variant="ink">Open dashboard</Button>
       <Button>See every command</Button>
+      <Button variant="soft">Save as draft</Button>
       <Button variant="ghost">Cancel</Button>
       <Button variant="danger">Purge data</Button>
     </>

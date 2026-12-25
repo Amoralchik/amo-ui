@@ -8,7 +8,7 @@ import { FOCUSABLE, rectOf, useLayer, withTrigger } from "../layer";
 import type { Align, AnchorRect, Side } from "../position";
 import { useLink } from "../link";
 import { Button } from "./Button";
-import { Dialog, DialogHead } from "./Feedback";
+import { Dialog, DialogHead, DialogHeading } from "./Feedback";
 import { useFieldProps } from "./Form";
 import { useWords } from "./Provider";
 import { askOpen, useDialogClose, type OpenChangeHandler, type OpenChangeReason } from "../open-change";
@@ -52,8 +52,10 @@ export interface PopoverProps extends Omit<ComponentPropsWithRef<"div">, "childr
   side?: Side;
   /** Which edges line up with the trigger. */
   align?: Align;
-  /** Distance from the trigger in px. */
+  /** Distance from the trigger in px. Default 6. */
   offset?: number;
+  /** At least as wide as the trigger. */
+  matchWidth?: boolean;
   /** Accessible name of the panel. Default: none (give it a heading inside instead). */
   label?: string;
   /** Mono header bar above the content: "FILTERS". */
@@ -63,7 +65,7 @@ export interface PopoverProps extends Omit<ComponentPropsWithRef<"div">, "childr
 }
 /** A non-modal panel anchored to its trigger. Outside click and Esc close it. */
 export function Popover({
-  trigger, children, open: openProp, defaultOpen, onOpenChange, side = "bottom", align = "start", offset,
+  trigger, children, open: openProp, defaultOpen, onOpenChange, side = "bottom", align = "start", offset, matchWidth,
   label, title, flush, className, ...rest
 }: PopoverProps) {
   const [open, setOpen] = useOpenState(openProp, defaultOpen, onOpenChange);
@@ -73,7 +75,7 @@ export function Popover({
   const titleId = useId();
 
   useLayer({
-    open, floating, side, align, offset,
+    open, floating, side, align, offset, matchWidth,
     anchor: () => rectOf(anchorRef.current),
     inside: () => [anchorRef.current],
     onDismiss: (reason, event) => {
@@ -354,6 +356,8 @@ export interface DropdownMenuProps {
   side?: Side;
   /** Which edges line up with the trigger. */
   align?: Align;
+  /** Distance from the trigger in px. Default 6. */
+  offset?: number;
   /** Accessible name of the menu. Default: labelled by the trigger. */
   label?: string;
   /** On the menu. */
@@ -363,7 +367,7 @@ export interface DropdownMenuProps {
 }
 /** Action menu from a button: arrow keys, Home/End, typeahead, Esc. Data-driven items. */
 export function DropdownMenu({
-  trigger, items, open: openProp, defaultOpen, onOpenChange, side = "bottom", align = "start", label, className, style,
+  trigger, items, open: openProp, defaultOpen, onOpenChange, side = "bottom", align = "start", offset, label, className, style,
 }: DropdownMenuProps) {
   const [open, setOpen] = useOpenState(openProp, defaultOpen, onOpenChange);
   const [focus, setFocus] = useState<"first" | "last">("first");
@@ -375,7 +379,7 @@ export function DropdownMenu({
     if (setOpen(false, reason, event) && reason !== "outside" && reason !== "tab") anchorRef.current?.focus();
   };
   useLayer({
-    open, floating, side, align,
+    open, floating, side, align, offset,
     anchor: () => rectOf(anchorRef.current),
     inside: () => [anchorRef.current],
     onDismiss: close,
@@ -488,6 +492,27 @@ export interface ListOption<T extends string = string> {
   /** Can't be used. */
   disabled?: boolean;
 }
+/** Options under a heading, in a SelectMenu. The heading can't be picked; the keyboard skips it. */
+export interface ListGroup<T extends string = string> {
+  /** Marks it as a group. */
+  type: "group";
+  /** The heading. */
+  label: ReactNode;
+  /** The options in it. */
+  options: readonly ListOption<T>[];
+}
+/** A line between options, in a SelectMenu. */
+export interface ListSeparator {
+  /** Marks it as a line. */
+  type: "separator";
+}
+/** What a SelectMenu lists: options, groups of options and lines between them. */
+export type ListEntry<T extends string = string> = ListOption<T> | ListGroup<T> | ListSeparator;
+const isOption = <T extends string>(e: ListEntry<T>): e is ListOption<T> => !("type" in e);
+/** The options alone, in order: what the keyboard, typeahead and the value see. */
+const optionsOf = <T extends string>(entries: readonly ListEntry<T>[]): ListOption<T>[] =>
+  entries.flatMap((e) => (isOption(e) ? [e] : e.type === "group" ? e.options : []));
+
 const optionText = (o: ListOption<string>) => (o.textValue ?? (typeof o.label === "string" ? o.label : String(o.value))).toLowerCase();
 
 function nextEnabled<T extends string>(options: readonly ListOption<T>[], from: number, step: 1 | -1): number {
@@ -501,7 +526,8 @@ function nextEnabled<T extends string>(options: readonly ListOption<T>[], from: 
 
 interface ListboxProps<T extends string> {
   id: string;
-  options: readonly ListOption<T>[];
+  /** Options, or groups and separators around them. Indexes count options only. */
+  options: readonly ListEntry<T>[];
   value: T | undefined;
   active: number;
   setActive: (i: number) => void;
@@ -534,8 +560,8 @@ function Listbox<T extends string>({ id, options, value, active, setActive, onPi
       // Keep focus on the trigger or input: clicking an option must not blur it.
       onMouseDown={(e) => e.preventDefault()}
     >
-      {options.length === 0 && <li className="amo-listbox__empty" role="presentation">{empty ?? t.selectMenu.empty}</li>}
-      {options.map((o, i) => (
+      {optionsOf(options).length === 0 && <li className="amo-listbox__empty" role="presentation">{empty ?? t.selectMenu.empty}</li>}
+      {entries(options, (o, i) => (
         <li
           key={o.value}
           id={`${id}-${i}`}
@@ -554,9 +580,27 @@ function Listbox<T extends string>({ id, options, value, active, setActive, onPi
             {o.description != null && <span className="amo-listbox__desc">{o.description}</span>}
           </span>
         </li>
-      ))}
+      ), id)}
     </ul>
   );
+}
+
+/** Renders options in order, with the index each has among the options alone, inside their groups. */
+function entries<T extends string>(list: readonly ListEntry<T>[], option: (o: ListOption<T>, index: number) => ReactNode, id: string): ReactNode[] {
+  let i = 0;
+  return list.map((e, k) => {
+    if (isOption(e)) return option(e, i++);
+    if (e.type === "separator") return <li key={`s${k}`} role="none" className="amo-listbox__separator" />;
+    const head = `${id}-g${k}`;
+    return (
+      <li key={`g${k}`} role="none">
+        <ul role="group" aria-labelledby={head} className="amo-listbox__group">
+          <li id={head} role="presentation" className="amo-listbox__heading">{e.label}</li>
+          {e.options.map((o) => option(o, i++))}
+        </ul>
+      </li>
+    );
+  });
 }
 
 /* ============================================================
@@ -564,8 +608,11 @@ function Listbox<T extends string>({ id, options, value, active, setActive, onPi
    ============================================================ */
 export interface SelectMenuProps<T extends string = string>
   extends Omit<ComponentPropsWithRef<"button">, "value" | "defaultValue" | "onChange" | "children"> {
-  /** The choices. */
-  options: readonly ListOption<T>[];
+  /**
+   * The choices. Put some under a heading with `{ type: "group", label, options }`, and draw a line between
+   * them with `{ type: "separator" }`. The keyboard and typeahead skip both.
+   */
+  options: readonly ListEntry<T>[];
   /** Controlled value. */
   value?: T;
   /** First value, when uncontrolled. */
@@ -588,9 +635,10 @@ export interface SelectMenuProps<T extends string = string>
  */
 export function SelectMenu<T extends string = string>(props: SelectMenuProps<T>) {
   const {
-    options, value: valueProp, defaultValue, onValueChange, placeholder: placeholderProp, name, required, size = "md",
+    options: entryList, value: valueProp, defaultValue, onValueChange, placeholder: placeholderProp, name, required, size = "md",
     disabled, className, style, onKeyDown, onClick, ...rest
   } = useFieldProps(props);
+  const options = optionsOf(entryList);
   const { selectMenu } = useWords().labels;
   const placeholder = placeholderProp === undefined ? selectMenu.placeholder : placeholderProp;
   const [inner, setInner] = useState<T | undefined>(defaultValue);
@@ -675,7 +723,7 @@ export function SelectMenu<T extends string = string>(props: SelectMenuProps<T>)
         <div ref={floating} popover="manual" className="amo-pop">
           <Listbox
             id={listId}
-            options={options}
+            options={entryList}
             value={value}
             active={active}
             setActive={setActive}
@@ -830,10 +878,19 @@ export interface SheetProps extends Omit<ComponentPropsWithRef<"dialog">, "open"
   side?: "start" | "end" | "left" | "right" | "top" | "bottom";
   /** The heading, and the accessible name. */
   title: ReactNode;
-  /** Mono label in the header bar. Default "Panel". */
-  label?: ReactNode;
-  /** A line of text under the title. */
+  /** Mono label in the header bar. Default "Panel". `false` shows none; the ✕ stays. */
+  label?: ReactNode | false;
+  /** A line of text under the title, and the accessible description. */
   description?: ReactNode;
+  /**
+   * Your own head in place of the title and description, such as a title with a button beside it. `title` and
+   * `description` are still there for screen readers, so they still name and describe the panel.
+   */
+  header?: ReactNode;
+  /** Keep the title for screen readers only. It still names the panel. */
+  hideTitle?: boolean;
+  /** Keep the description for screen readers only. It still describes the panel. */
+  hideDescription?: boolean;
   /** Below the content, usually buttons. */
   footer?: ReactNode;
   /** Width (left/right) or height (top/bottom). Default 420px. */
@@ -843,7 +900,7 @@ export interface SheetProps extends Omit<ComponentPropsWithRef<"dialog">, "open"
 }
 /** A modal panel that slides in from an edge: filters, details, mobile navigation. */
 export function Sheet({
-  open, onOpenChange, side = "end", title, label, description, footer, size, dismissible = true,
+  open, onOpenChange, side = "end", title, label, description, header, hideTitle, hideDescription, footer, size, dismissible = true,
   className, style, children, onCancel, onClose, onClick, ...rest
 }: SheetProps) {
   const { labels: t } = useWords();
@@ -874,11 +931,13 @@ export function Sheet({
         <>
           {side === "bottom" && <span className="amo-sheet__handle" aria-hidden="true" />}
           <DialogHead onClose={dismissible ? (e) => closing.ask("close-button", e) : undefined}>
-            {label === undefined ? t.sheet.label : label}
+            {label === undefined ? t.sheet.label : label === false ? null : label}
           </DialogHead>
           <div className="amo-sheet__body">
-            <h2 id={titleId} className="amo-sheet__title">{title}</h2>
-            {description != null && <p id={descId} className="amo-dialog__desc">{description}</p>}
+            <DialogHeading
+              titleId={titleId} descId={descId} titleClass="amo-sheet__title" title={title} description={description}
+              header={header} hideTitle={hideTitle} hideDescription={hideDescription}
+            />
             {children}
           </div>
           {footer != null && <div className="amo-dialog__foot amo-sheet__foot">{footer}</div>}
@@ -915,8 +974,8 @@ export interface AlertDialogProps {
   onConfirm: () => void;
   /** "fault" for destructive actions (default), "accent" for important but safe ones. */
   tone?: "fault" | "accent" | "default";
-  /** Mono text in the header bar. */
-  label?: ReactNode;
+  /** Mono text in the header bar. `false` shows none. */
+  label?: ReactNode | false;
   /** Shows a busy confirm button and blocks closing, while the action runs. */
   busy?: boolean;
 }
@@ -938,7 +997,7 @@ export function AlertDialog({
       tone={tone}
       title={title}
       description={description}
-      label={label ?? (tone === "fault" ? t.faultLabel : t.label)}
+      label={label === false ? false : label ?? (tone === "fault" ? t.faultLabel : t.label)}
       dismissible={false}
       onCancel={(e) => { if (!busy) askOpen(onOpenChange, false, "escape", e.nativeEvent); }}
       footer={

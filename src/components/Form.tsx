@@ -410,19 +410,26 @@ function mergeRefs<T>(...refs: (Ref<T> | undefined)[]) {
 }
 
 export interface CheckboxProps extends ToggleBase {
+  /**
+   * Visible label. Without it, only the checkbox is rendered, with no `<label>` around it, so it can sit in
+   * a label of yours (a table row, a card). Then name it with that label or `aria-label`.
+   */
+  label?: ReactNode;
   /** Mixed state ("some selected"). */
   indeterminate?: boolean;
 }
-/** A native checkbox with its label. */
-export function Checkbox({ label, labelClassName, indeterminate, ref, ...props }: CheckboxProps) {
+/** A native checkbox with its label, or on its own for a label of yours. */
+export function Checkbox({ label, labelClassName, indeterminate, ref, className, ...props }: CheckboxProps) {
   const inner = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (inner.current) inner.current.indeterminate = !!indeterminate;
   }, [indeterminate]);
+  // A label inside another label is invalid, and a click on it toggles twice.
+  if (label == null) return <input type="checkbox" ref={mergeRefs(ref, inner)} className={cx("amo-check__box", className)} {...props} />;
   return (
     <label className={cx("amo-check", labelClassName)}>
-      <input type="checkbox" ref={mergeRefs(ref, inner)} {...props} />
-      {label != null && <span>{label}</span>}
+      <input type="checkbox" ref={mergeRefs(ref, inner)} className={className} {...props} />
+      <span>{label}</span>
     </label>
   );
 }

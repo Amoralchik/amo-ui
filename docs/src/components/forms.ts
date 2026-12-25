@@ -141,9 +141,14 @@ export const forms: ComponentGroup = {
 </Field>`,
       parts: `Field
   SelectMenu
-    options`,
-      notes: ["Keys work as in a native select: arrows, Home, End, typing a name, Enter and Esc.", "It is typed: `SelectMenu<Range>` only accepts your union."],
-      api: ["SelectMenu", "ListOption"],
+    options
+    group — a heading and its options
+    separator`,
+      variations: [
+        { title: "Groups", demo: "forms/SelectMenuGroupsDemo", layout: "block", note: "`{ type: \"group\", label, options }` puts options under a heading, `{ type: \"separator\" }` draws a line. The keyboard and typing a name skip both." },
+      ],
+      notes: ["Keys work as in a native select: arrows, Home, End, typing a name, Enter and Esc.", "It is typed: `SelectMenu<Range>` only accepts your union.", "Groups are for SelectMenu only; a Combobox takes plain options."],
+      api: ["SelectMenu", "ListOption", "ListGroup", "ListSeparator"],
     },
     {
       slug: "combobox",
@@ -176,7 +181,10 @@ export const forms: ComponentGroup = {
       parts: `Fieldset — for a group
   Checkbox
   Checkbox`,
-      notes: ["`indeterminate` is for \"some of them\"."],
+      notes: [
+        "`indeterminate` is for \"some of them\".",
+        "Without `label` it is the checkbox alone, with no `<label>` around it, so it can sit in a label of yours, such as a whole row. Name it with that label or `aria-label`.",
+      ],
       api: ["Checkbox", "Fieldset"],
     },
     {

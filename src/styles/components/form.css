@@ -134,7 +134,8 @@
 .amo-select > select option { background: var(--amo-surface, var(--amo-paper)); color: var(--amo-ink); }
 
 /* ---- checkbox & radio ----
-   <label class="amo-check"><input type="checkbox"><span>Label</span></label>  */
+   <label class="amo-check"><input type="checkbox"><span>Label</span></label>
+   Without a label of its own: <input type="checkbox" class="amo-check__box">, inside your label. */
 .amo-check,
 .amo-radio {
   --_box: calc(var(--amo-control-h-xs) - 8px);
@@ -146,7 +147,8 @@
   font-size: var(--amo-fs-body);
   line-height: 1.35;
 }
-.amo-check > input,
+.amo-check__box { --_box: calc(var(--amo-control-h-xs) - 8px); }
+:is(.amo-check > input, .amo-check__box),
 .amo-radio > input {
   appearance: none;
   flex: none;
@@ -160,7 +162,7 @@
   cursor: pointer;
 }
 .amo-radio > input { border-radius: 50%; }
-.amo-check > input::before,
+:is(.amo-check > input, .amo-check__box)::before,
 .amo-radio > input::before {
   content: "";
   width: calc(var(--_box) / 2);
@@ -169,25 +171,26 @@
   transform: scale(0);
   transition: transform var(--amo-motion-fast) var(--amo-motion-step);
 }
-.amo-check > input::before {
+:is(.amo-check > input, .amo-check__box)::before {
   /* square check mark drawn as a notch */
   width: calc(var(--_box) / 2 + 1px);
   height: calc(var(--_box) / 2 + 1px);
   clip-path: polygon(14% 44%, 0 59%, 40% 100%, 100% 22%, 86% 8%, 40% 70%);
 }
 .amo-radio > input::before { border-radius: 50%; }
-.amo-check > input:checked,
+:is(.amo-check > input, .amo-check__box):checked,
 .amo-radio > input:checked { background: var(--amo-accent); }
-.amo-check > input:checked::before,
+:is(.amo-check > input, .amo-check__box):checked::before,
 .amo-radio > input:checked::before { transform: scale(1); }
-.amo-check > input:indeterminate { background: var(--amo-accent); }
-.amo-check > input:indeterminate::before { clip-path: none; height: 2px; transform: scale(1); }
-.amo-check > input:hover:not(:disabled),
+:is(.amo-check > input, .amo-check__box):indeterminate { background: var(--amo-accent); }
+:is(.amo-check > input, .amo-check__box):indeterminate::before { clip-path: none; height: 2px; transform: scale(1); }
+:is(.amo-check > input, .amo-check__box):hover:not(:disabled),
 .amo-radio > input:hover:not(:disabled) { box-shadow: min(2px, var(--amo-hover-lift)) min(2px, var(--amo-hover-lift)) 0 var(--amo-ink); }
-.amo-check > input[aria-invalid="true"],
+:is(.amo-check > input, .amo-check__box)[aria-invalid="true"],
 .amo-radio > input[aria-invalid="true"] { border-color: var(--amo-fault); }
 :is(.amo-check, .amo-radio):has(> input:disabled) { color: var(--amo-ink-3); cursor: not-allowed; }
-:is(.amo-check, .amo-radio) > input:disabled {
+:is(.amo-check, .amo-radio) > input:disabled,
+.amo-check__box:disabled {
   border-color: var(--amo-line);
   background: repeating-linear-gradient(-45deg, var(--amo-line) 0 1px, transparent 1px 4px);
   cursor: not-allowed;

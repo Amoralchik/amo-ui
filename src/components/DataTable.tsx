@@ -364,17 +364,22 @@ export function DataTable<T, K extends string = string>({
       key: SELECT,
       width: SELECT_WIDTH,
       pin: pinFirst,
+      // In a label of their own, which is the touch target on touch screens.
       header: (
-        <Checkbox
-          aria-label={t.selectPage}
-          checked={onPage > 0 && onPage === pageKeys.length}
-          indeterminate={onPage > 0 && onPage < pageKeys.length}
-          disabled={skeleton || pageKeys.length === 0}
-          onChange={(e) => toggle(pageKeys, e.target.checked)}
-        />
+        <label className="amo-check">
+          <Checkbox
+            aria-label={t.selectPage}
+            checked={onPage > 0 && onPage === pageKeys.length}
+            indeterminate={onPage > 0 && onPage < pageKeys.length}
+            disabled={skeleton || pageKeys.length === 0}
+            onChange={(e) => toggle(pageKeys, e.target.checked)}
+          />
+        </label>
       ),
       render: skeleton ? () => null : (row) => (
-        <Checkbox aria-label={t.selectRow(nameOf(row))} checked={picked.has(rowKey(row))} onChange={(e) => toggle([rowKey(row)], e.target.checked)} />
+        <label className="amo-check">
+          <Checkbox aria-label={t.selectRow(nameOf(row))} checked={picked.has(rowKey(row))} onChange={(e) => toggle([rowKey(row)], e.target.checked)} />
+        </label>
       ),
     });
   }

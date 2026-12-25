@@ -57,6 +57,29 @@ describe.each([["Dialog", Dialog], ["Sheet", Sheet as typeof Dialog]])("%s", (_n
     expect(gone("dialog")).toBeNull();
   });
 
+  test("a hidden title and description still name and describe it, and label={false} leaves the bar empty", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Opener as={Modal} description="Pick a new name." hideTitle hideDescription label={false} />);
+    await user.click(role("button", { name: "Open" }));
+    const dialog = role("dialog", { name: "Rename node", description: "Pick a new name." });
+    expect(dialog.querySelector("h2")!.className).toBe("amo-sr-only");
+    expect(dialog.querySelector("p")!.className).toBe("amo-sr-only");
+    const bar = container.querySelector(".amo-dialog__head")!;
+    expect(bar.textContent).toBe("✕");
+    expect(within(bar as HTMLElement).getByRole("button", { name: "Close" })).toBeTruthy();
+    await expectAccessible();
+  });
+
+  test("your own header replaces the title, which still names it", async () => {
+    const user = userEvent.setup();
+    render(<Opener as={Modal} description="Pick a new name." header={<div><strong>Rename</strong> <Button size="sm">Help</Button></div>} />);
+    await user.click(role("button", { name: "Open" }));
+    const dialog = role("dialog", { name: "Rename node", description: "Pick a new name." });
+    expect(within(dialog).getByRole("button", { name: "Help" })).toBeTruthy();
+    expect(within(dialog).getByRole("heading", { name: "Rename node" }).className).toBe("amo-sr-only");
+    await expectAccessible();
+  });
+
   test("dismissible={false} ignores Esc and the backdrop", async () => {
     const user = userEvent.setup();
     render(<Opener as={Modal} dismissible={false} />);
@@ -419,4 +442,63 @@ test("CommandPalette filters, skips disabled commands, and runs one after closin
   await user.keyboard("{Enter}");
   await waitFor(() => expect(ran).toHaveBeenCalledExactlyOnceWith("settings", null));
   expect(document.activeElement).toBe(role("button", { name: "Search" }));
+});
+
+test("AlertDialog takes label={false}", async () => {
+  const { container } = render(<AlertDialog open onOpenChange={() => {}} onConfirm={() => {}} title="Delete?" label={false} />);
+  expect(container.ownerDocument.querySelector(".amo-dialog__head")!.textContent).toBe("");
+  expect(role("alertdialog", { name: "Delete?" })).toBeTruthy();
+});
+
+test("SelectMenu groups: headings name their options, and the keyboard and typeahead skip them", async () => {
+  const user = userEvent.setup();
+  const onValueChange = vi.fn();
+  render(
+    <SelectMenu
+      aria-label="Channel" onValueChange={onValueChange}
+      options={[
+        { value: "all", label: "All channels" },
+        { type: "separator" },
+        { type: "group", label: "Text", options: [{ value: "general", label: "general" }, { value: "memes", label: "memes" }] },
+        { type: "group", label: "Voice", options: [{ value: "lounge", label: "lounge" }] },
+      ]}
+    />,
+  );
+  await user.click(role("combobox", { name: "Channel" }));
+  const list = role("listbox");
+  expect(within(list).getAllByRole("option").map((o) => o.textContent)).toEqual(["All channels", "general", "memes", "lounge"]);
+  const text = within(list).getByRole("group", { name: "Text" });
+  expect(within(text).getAllByRole("option").map((o) => o.textContent)).toEqual(["general", "memes"]);
+  await expectAccessible();
+  await user.keyboard("{ArrowDown}");
+  expect(role("option", { name: "general" }).hasAttribute("data-active")).toBe(true);
+  await user.keyboard("{End}");
+  expect(role("option", { name: "lounge" }).hasAttribute("data-active")).toBe(true);
+  await user.keyboard("m{Enter}");
+  expect(onValueChange).toHaveBeenLastCalledWith("memes");
+  expect(role("combobox", { name: "Channel" }).textContent).toContain("memes");
+});
+
+test("Popover matchWidth is at least as wide as its trigger, and offset reaches DropdownMenu", async () => {
+  const user = userEvent.setup();
+  const rect = { left: 10, top: 10, width: 180, height: 40, right: 190, bottom: 50, x: 10, y: 10, toJSON: () => "" };
+  render(
+    <>
+      <Popover matchWidth label="Filters" trigger={<Button ref={(el) => { if (el) el.getBoundingClientRect = () => rect; }}>Filters</Button>}><p>Body</p></Popover>
+      <DropdownMenu offset={20} trigger={<Button ref={(el) => { if (el) el.getBoundingClientRect = () => rect; }}>More</Button>} items={[{ label: "Rename", onSelect: () => {} }]} />
+    </>,
+  );
+  await user.click(role("button", { name: "Filters" }));
+  expect(role("dialog", { name: "Filters" }).style.minWidth).toBe("180px");
+  await user.keyboard("{Escape}");
+  const view = document.documentElement;
+  Object.defineProperty(view, "clientWidth", { configurable: true, value: 1000 });
+  Object.defineProperty(view, "clientHeight", { configurable: true, value: 800 });
+  try {
+    await user.click(role("button", { name: "More" }));
+    expect(role("menu").closest<HTMLElement>(".amo-pop")!.style.top).toBe("70px"); // 50 + 20
+  } finally {
+    delete (view as { clientWidth?: number }).clientWidth;
+    delete (view as { clientHeight?: number }).clientHeight;
+  }
 });
