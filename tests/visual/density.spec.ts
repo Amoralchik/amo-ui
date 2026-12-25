@@ -10,7 +10,7 @@ const height = (page: Page, density: string, selector: string) => page
 
 const SIZES = {
   ".amo-btn--xs": [28, 24], ".amo-btn--sm": [36, 32], ".amo-btn:not([class*='amo-btn--'])": [48, 36], ".amo-btn--lg": [60, 40],
-  ".amo-icon-btn": [48, 36], ".amo-input": [48, 36], ".amo-select > select": [48, 36],
+  ".amo-icon-btn": [48, 36], ".amo-icon-btn.amo-btn--xs": [28, 24], ".amo-input": [48, 36], ".amo-select > select": [48, 36],
 } as const;
 
 test("controls have the documented heights", async ({ page }) => {

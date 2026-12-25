@@ -259,7 +259,7 @@ function Hero() {
       railProps={{ className: "d-hero-rail" }}
       rail={
         <>
-          <KeyValue className="d-meta" stack items={[["FIG.", "00 / FOUNDATIONS"], ["REV.", "2026.12"], ["BUILD", "0.6.0"], ["DEPS", "0"]]} />
+          <KeyValue className="d-meta" stack items={[["FIG.", "00 / FOUNDATIONS"], ["REV.", "2026.12"], ["BUILD", "0.7.0"], ["DEPS", "0"]]} />
           <div className="d-rail-words" aria-hidden="true">
             <VerticalText>AMO.SYS</VerticalText>
             <VerticalText className="amo-accent-text">UI KIT</VerticalText>

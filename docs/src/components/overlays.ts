@@ -251,9 +251,45 @@ const [open, setOpen] = useState(false);
         "On the panel, `data-side` says where it ended up, and `--amo-available-height`, `--amo-anchor-width` and `--amo-transform-origin` are there for your CSS: `className` with `transform-origin: var(--amo-transform-origin)` grows it from the trigger.",
         "`onOpenChange(open, details)` says why: `details.reason` is `\"trigger\"`, `\"outside\"` or `\"escape\"`. Call `details.cancel()` to keep it as it is, also when you don't control `open`.",
         "`matchWidth` makes the panel at least as wide as its trigger. `offset` is the gap to the trigger, 6px by default.",
-        "For a list of actions, use [DropdownMenu](#/components/dropdown-menu).",
+        "For a list of actions, use [DropdownMenu](#/components/dropdown-menu). For a list to search, put a [SearchList](#/components/search-list) in it.",
       ],
       api: ["Popover", "OpenChangeDetails"],
+    },
+    {
+      slug: "search-list",
+      name: "SearchList",
+      lede: "A search field over a list, inside a Popover. For picking from hundreds of options, from a server, or as an action such as \"Add member\".",
+      example: { demo: "overlays/SearchListDemo" },
+      usage: `import { Button, Popover, SearchList } from "amo-ui";
+
+<Popover flush label="Add member" trigger={<Button>Add member</Button>} open={open} onOpenChange={setOpen}>
+  <SearchList
+    label="Search members"
+    options={members.map((m) => ({ value: m.id, label: m.name }))}
+    onPick={(id) => { add(id); setOpen(false); }}
+  />
+</Popover>`,
+      parts: `Popover — with flush and label
+  trigger — a Button
+  SearchList
+    options
+      group — a heading and its options
+      separator
+    empty — text, or an error with a button`,
+      variations: [
+        { title: "Results from a server", demo: "overlays/SearchListServerDemo", note: "Load on `onQueryChange`, set `loading` meanwhile, and turn off the built-in matching with `filter={false}`. Keep each `value` stable: the highlight stays on its option when more arrive." },
+        { title: "Free text as a choice", demo: "overlays/SearchListFreeDemo", note: "Filter yourself, and add an option made from the query." },
+      ],
+      notes: [
+        "Which one: [SelectMenu](#/components/select-menu) for a short list in a form. [Combobox](#/components/combobox) for a form field with a long list, where the field itself takes the typing. [SearchList](#/components/search-list) in a Popover behind a button, for a long list that is loaded or grouped, or where a pick runs an action.",
+        "Up and Down move, Enter picks, Esc closes the Popover. Enter never submits a form around it.",
+        "A pick doesn't close the Popover by itself: do it in `onPick`, or leave it open to pick several. When it closes, focus goes back to the button.",
+        "With `value`, that option has the ✓ and the highlight starts on it. Without it, a pick is an action.",
+        "The search text starts empty each time the Popover opens. If you control `query`, clear it yourself.",
+        "`empty` can hold a button, such as \"Retry\" after an error. It is outside the list, so Tab reaches it.",
+        "It is as wide as the Popover. Set the width there: `<Popover style={{ width: 360 }}>`.",
+      ],
+      api: ["SearchList", "ListOption", "ListGroup", "ListSeparator"],
     },
     {
       slug: "dropdown-menu",

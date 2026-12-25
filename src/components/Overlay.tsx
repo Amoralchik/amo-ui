@@ -1,14 +1,14 @@
 import {
-  useCallback, useEffect, useId, useMemo, useRef, useState,
+  useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState,
   type ComponentPropsWithRef, type CSSProperties, type KeyboardEvent, type MouseEvent as ReactMouseEvent,
-  type ReactElement, type ReactNode,
+  type PointerEvent, type ReactElement, type ReactNode,
 } from "react";
 import { cx, inlineKey, isRtl } from "../utils";
 import { FOCUSABLE, rectOf, useLayer, withTrigger } from "../layer";
 import type { Align, AnchorRect, Side } from "../position";
 import { useLink } from "../link";
 import { Button } from "./Button";
-import { Dialog, DialogHead, DialogHeading } from "./Feedback";
+import { Dialog, DialogHead, DialogHeading, Spinner } from "./Feedback";
 import { useFieldProps } from "./Form";
 import { useWords } from "./Provider";
 import { askOpen, useDialogClose, type OpenChangeHandler, type OpenChangeReason } from "../open-change";
@@ -478,7 +478,7 @@ export function ContextMenu({ items, label: labelProp, disabled, className, chil
 }
 
 /* ============================================================
-   Listbox: shared by Select and Combobox
+   Listbox: shared by SelectMenu, Combobox and SearchList
    ============================================================ */
 export interface ListOption<T extends string = string> {
   /** What onValueChange gives back. */
@@ -492,7 +492,7 @@ export interface ListOption<T extends string = string> {
   /** Can't be used. */
   disabled?: boolean;
 }
-/** Options under a heading, in a SelectMenu. The heading can't be picked; the keyboard skips it. */
+/** Options under a heading, in a SelectMenu or SearchList. The heading can't be picked; the keyboard skips it. */
 export interface ListGroup<T extends string = string> {
   /** Marks it as a group. */
   type: "group";
@@ -501,12 +501,12 @@ export interface ListGroup<T extends string = string> {
   /** The options in it. */
   options: readonly ListOption<T>[];
 }
-/** A line between options, in a SelectMenu. */
+/** A line between options, in a SelectMenu or SearchList. */
 export interface ListSeparator {
   /** Marks it as a line. */
   type: "separator";
 }
-/** What a SelectMenu lists: options, groups of options and lines between them. */
+/** What a SelectMenu or SearchList lists: options, groups of options and lines between them. */
 export type ListEntry<T extends string = string> = ListOption<T> | ListGroup<T> | ListSeparator;
 const isOption = <T extends string>(e: ListEntry<T>): e is ListOption<T> => !("type" in e);
 /** The options alone, in order: what the keyboard, typeahead and the value see. */
@@ -514,6 +514,28 @@ const optionsOf = <T extends string>(entries: readonly ListEntry<T>[]): ListOpti
   entries.flatMap((e) => (isOption(e) ? [e] : e.type === "group" ? e.options : []));
 
 const optionText = (o: ListOption<string>) => (o.textValue ?? (typeof o.label === "string" ? o.label : String(o.value))).toLowerCase();
+
+/** Which options match, for Combobox and SearchList. Undefined: all of them. */
+function matcher<T extends string>(query: string, filter?: (option: ListOption<T>, query: string) => boolean) {
+  const q = query.trim().toLowerCase();
+  if (!q) return undefined;
+  return (o: ListOption<T>) => (filter ? filter(o, query) : optionText(o).includes(q));
+}
+
+/** The entries with a match, without empty groups and without separators that have nothing on one side. */
+function filterEntries<T extends string>(list: readonly ListEntry<T>[], match?: (option: ListOption<T>) => boolean): ListEntry<T>[] {
+  const out: ListEntry<T>[] = [];
+  let line: ListSeparator | undefined;
+  for (const e of list) {
+    if (!isOption(e) && e.type === "separator") { line = e; continue; }
+    const kept = isOption(e) ? (!match || match(e) ? e : undefined) : { ...e, options: match ? e.options.filter(match) : e.options };
+    if (!kept || (!isOption(kept) && !kept.options.length)) continue;
+    if (line && out.length) out.push(line);
+    line = undefined;
+    out.push(kept);
+  }
+  return out;
+}
 
 function nextEnabled<T extends string>(options: readonly ListOption<T>[], from: number, step: 1 | -1): number {
   const n = options.length;
@@ -535,20 +557,23 @@ interface ListboxProps<T extends string> {
   label?: string;
   labelledBy?: string;
   empty?: ReactNode;
+  /** Set by SearchList: the list scrolls by itself, a new query scrolls to the highlight, and the empty text is outside. */
+  search?: { query: string; busy?: boolean; moved: (e: PointerEvent) => boolean };
 }
-function Listbox<T extends string>({ id, options, value, active, setActive, onPick, label, labelledBy, empty }: ListboxProps<T>) {
+function Listbox<T extends string>({ id, options, value, active, setActive, onPick, label, labelledBy, empty, search }: ListboxProps<T>) {
   const { labels: t } = useWords();
   const ref = useRef<HTMLUListElement>(null);
   useEffect(() => {
     // Scroll only the panel, never the page (scrollIntoView would move the document too).
     const opt = ref.current?.querySelector<HTMLElement>(`[data-index="${active}"]`);
-    const box = ref.current?.parentElement;
+    const box = search ? ref.current : ref.current?.parentElement;
     if (!opt || !box) return;
     const top = opt.offsetTop;
     const bottom = top + opt.offsetHeight;
-    if (top < box.scrollTop) box.scrollTop = top;
+    if (top < box.scrollTop) box.scrollTop = active === 0 ? 0 : top; // the first one brings its heading along
     else if (bottom > box.scrollTop + box.clientHeight) box.scrollTop = bottom - box.clientHeight;
-  }, [active]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, search?.query]);
   return (
     <ul
       ref={ref}
@@ -556,14 +581,16 @@ function Listbox<T extends string>({ id, options, value, active, setActive, onPi
       role="listbox"
       aria-label={label}
       aria-labelledby={labelledBy}
-      className="amo-listbox"
+      aria-busy={search?.busy || undefined}
+      tabIndex={search && -1} // a list that scrolls would be a tab stop
+      className={cx("amo-listbox", search && "amo-search-list__list")}
       // Keep focus on the trigger or input: clicking an option must not blur it.
       onMouseDown={(e) => e.preventDefault()}
     >
-      {optionsOf(options).length === 0 && <li className="amo-listbox__empty" role="presentation">{empty ?? t.selectMenu.empty}</li>}
+      {!search && optionsOf(options).length === 0 && <li className="amo-listbox__empty" role="presentation">{empty ?? t.selectMenu.empty}</li>}
       {entries(options, (o, i) => (
         <li
-          key={o.value}
+          key={`o${o.value}`}
           id={`${id}-${i}`}
           role="option"
           data-index={i}
@@ -571,7 +598,7 @@ function Listbox<T extends string>({ id, options, value, active, setActive, onPi
           aria-disabled={o.disabled || undefined}
           data-active={i === active || undefined}
           className="amo-listbox__option"
-          onPointerMove={() => { if (!o.disabled && i !== active) setActive(i); }}
+          onPointerMove={(e) => { if ((!search || search.moved(e)) && !o.disabled && i !== active) setActive(i); }}
           onClick={() => { if (!o.disabled) onPick(o.value); }}
         >
           <span className="amo-listbox__check" aria-hidden="true">{o.value === value ? "✓" : ""}</span>
@@ -784,9 +811,8 @@ export function Combobox<T extends string = string>(props: ComboboxProps<T>) {
   useEffect(() => { if (!typing) setQuery(labelFor(value)); }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const shown = useMemo(() => {
-    if (!typing || !query.trim()) return options;
-    const q = query.trim().toLowerCase();
-    return options.filter((o) => (filter ? filter(o, query) : optionText(o).includes(q)));
+    const match = typing ? matcher(query, filter) : undefined;
+    return match ? options.filter(match) : options;
   }, [options, query, typing, filter]);
 
   const pick = (v: T) => {
@@ -859,6 +885,155 @@ export function Combobox<T extends string = string>(props: ComboboxProps<T>) {
           <Listbox id={listId} options={shown} value={value} active={active} setActive={setActive} onPick={pick} empty={empty} label={props["aria-label"]} />
         </div>
       )}
+    </div>
+  );
+}
+
+/* ============================================================
+   SearchList: a search field over a listbox, for a Popover
+   ============================================================ */
+export interface SearchListProps<T extends string = string> extends Omit<ComponentPropsWithRef<"div">, "children"> {
+  /** Names the search field and the list for screen readers: "Search members". */
+  label: string;
+  /**
+   * The choices, also in groups (`{ type: "group", label, options }`) and with lines between them
+   * (`{ type: "separator" }`), as in SelectMenu. A group without a match is left out.
+   */
+  options: readonly ListEntry<T>[];
+  /** The current choice. It gets the ✓, and the highlight starts on it. Leave it out when a pick is an action. */
+  value?: T;
+  /** Called with the option that was clicked or picked with Enter. Close the Popover here. */
+  onPick: (value: T) => void;
+  /** Controlled search text. */
+  query?: string;
+  /** Called with the new search text, for example to load results. */
+  onQueryChange?: (query: string) => void;
+  /**
+   * Custom matching. Default: the option text contains the query, case-insensitive. `false` shows `options`
+   * as they are, when you or your server filter them.
+   */
+  filter?: ((option: ListOption<T>, query: string) => boolean) | false;
+  /** More options are on their way: shows a busy row under the ones that are there. */
+  loading?: boolean;
+  /** Shown when there are no options. It may hold a button, such as "Retry" after an error. */
+  empty?: ReactNode;
+  /** Shown while the search field is empty. */
+  placeholder?: string;
+}
+/**
+ * A search field over a list, to put in a `<Popover flush>` behind a button. It can load its options, and a
+ * pick can set a value or run an action.
+ * ```tsx
+ * <Popover flush label="Add member" trigger={<Button>Add member</Button>} open={open} onOpenChange={setOpen}>
+ *   <SearchList label="Search members" options={members} onPick={(id) => { add(id); setOpen(false); }} />
+ * </Popover>
+ * ```
+ */
+export function SearchList<T extends string = string>({
+  label, options, value, onPick, query: queryProp, onQueryChange, filter, loading, empty, placeholder, className, ...rest
+}: SearchListProps<T>) {
+  const { combobox: t, dataState } = useWords().labels;
+  const inputRef = useRef<HTMLInputElement>(null);
+  const listId = useId();
+  const [typed, setTyped] = useState("");
+  const query = queryProp ?? typed;
+  const search = query.trim();
+
+  const shown = useMemo(() => filterEntries(options, filter === false ? undefined : matcher(query, filter)), [options, query, filter]);
+  const flat = useMemo(() => optionsOf(shown), [shown]);
+
+  // The highlight is an option, not a place in the list: results that load later must not slip another one under Enter.
+  const [held, setHeld] = useState<{ search: string; value: T } | null>(null);
+  const heldAt = held?.search === search ? flat.findIndex((o) => o.value === held.value) : -1;
+  const chosenAt = search ? -1 : flat.findIndex((o) => o.value === value && !o.disabled);
+  const active = heldAt >= 0 ? heldAt : chosenAt >= 0 ? chosenAt : flat.findIndex((o) => !o.disabled);
+  const setActive = (i: number) => { if (flat[i]) setHeld({ search, value: flat[i].value }); };
+  useLayoutEffect(() => {
+    if (heldAt < 0 && active >= 0) setActive(active);
+  });
+  // Rows that move under a resting pointer also send events. Only a pointer that moves picks a row.
+  const pointer = useRef("");
+  const moved = (e: PointerEvent) => {
+    const before = pointer.current;
+    pointer.current = `${e.clientX} ${e.clientY}`;
+    return before !== "" && before !== pointer.current;
+  };
+
+  // A pick usually closes the panel around it, which would drop focus: give it back to what had it before.
+  const gaveBack = useRef(false);
+  useLayoutEffect(() => {
+    const input = inputRef.current!;
+    const root = input.parentElement!;
+    const before = document.activeElement;
+    if (gaveBack.current) input.focus({ preventScroll: true }); // StrictMode runs effects twice
+    return () => {
+      if (!root.contains(document.activeElement)) return;
+      gaveBack.current = true;
+      if (before instanceof HTMLElement && before !== document.body) before.focus({ preventScroll: true });
+    };
+  }, []);
+  // A Retry button in `empty` goes away once it is pressed. Focus then belongs in the field, not on the page.
+  const inStatus = useRef(false);
+  const statusRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!inStatus.current || statusRef.current?.contains(document.activeElement)) return;
+    inStatus.current = false;
+    inputRef.current?.focus({ preventScroll: true });
+  });
+
+  const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    // Enter and the arrows belong to the input method. Safari ends composition before the Enter that did it: 229.
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+    if (e.key === "ArrowDown") { e.preventDefault(); setActive(nextEnabled(flat, active, 1)); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setActive(nextEnabled(flat, active, -1)); }
+    else if (e.key === "Enter") {
+      e.preventDefault(); // never submits a form around it
+      const o = flat[active];
+      if (o && !o.disabled && !e.repeat) onPick(o.value); // a repeat is the Enter that opened the popover, still held
+    }
+  };
+
+  return (
+    <div className={cx("amo-search-list", className)} {...rest}>
+      <input
+        ref={inputRef}
+        type="text"
+        role="combobox"
+        aria-label={label}
+        aria-autocomplete="list"
+        aria-expanded={flat.length > 0}
+        aria-controls={listId}
+        aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
+        autoComplete="off"
+        spellCheck={false}
+        data-autofocus=""
+        className="amo-search-list__input"
+        placeholder={placeholder ?? t.placeholder}
+        value={query}
+        onChange={(e) => { setTyped(e.target.value); onQueryChange?.(e.target.value); }}
+        onKeyDown={onKeyDown}
+      />
+      <Listbox
+        id={listId}
+        options={shown}
+        value={value}
+        active={active}
+        setActive={setActive}
+        onPick={onPick}
+        label={label}
+        search={{ query: search, busy: loading, moved }}
+      />
+      <div
+        ref={statusRef}
+        role="status"
+        className="amo-search-list__status"
+        onFocus={() => { inStatus.current = true; }}
+        onBlur={() => { inStatus.current = false; }}
+      >
+        {loading
+          ? <div className="amo-search-list__busy"><Spinner size="sm" label={null} />{dataState.loading}</div>
+          : flat.length === 0 && empty !== null && <div className="amo-search-list__empty">{empty === undefined ? t.empty : empty}</div>}
+      </div>
     </div>
   );
 }

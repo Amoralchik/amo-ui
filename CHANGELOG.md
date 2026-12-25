@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.7.0 — 2026-12-25
+
+A searchable list for the pickers that sit behind a button.
+
+### New
+
+- **`SearchList`: a search field over a list, for a `<Popover flush>` behind a button.** For time zones, a model catalog or "Add member", where `Combobox` doesn't fit. It takes groups and separators like `SelectMenu`, filters by itself or leaves that to you (`filter={false}`), shows `loading` without moving the highlight, and `empty` can hold a "Retry" button. The docs say when to use `SelectMenu`, `Combobox` or `SearchList`.
+
+### Fixed
+
+- An `xs` `IconButton` is square: 28px, or 24px at compact density. It was as tall as the default size.
+- The highlighted option of `SelectMenu` and `Combobox` is visible in forced colors. Moving to the first option also scrolls its group heading into view.
+- A popover, menu or list stays on its side of the trigger while its own content changes size. One that opened above for lack of room jumped below as soon as a search made it short enough. Scrolling the page or resizing the window still picks the side again.
+
 ## 0.6.0 — 2026-12-25
 
 What a dashboard's forms and overlays still asked for: your own dialog heads, a checkbox inside your label, grouped selects and a quiet button.

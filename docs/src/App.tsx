@@ -111,7 +111,7 @@ export function App() {
       <header className="d-top">
         <a className="d-brand" href="#/" aria-label="AMO/UI home">
           <span className="d-brand-mark" aria-hidden="true"><QuarterMark size={26} /></span>
-          <span className="d-brand-name">AMO/UI<br /><span className="amo-micro amo-muted">SYSTEM V.0.6</span></span>
+          <span className="d-brand-name">AMO/UI<br /><span className="amo-micro amo-muted">SYSTEM V.0.7</span></span>
         </a>
         <nav className="d-nav amo-label" aria-label="Pages">
           {PAGES.map((p) => (

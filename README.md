@@ -3,13 +3,13 @@
 A technical-editorial **React UI library**. Huge type. Tiny metadata. One loud accent.
 It's written in TypeScript with zero runtime dependencies (React is a peer). It supports light and dark and ships three accents.
 
-> Status: **0.6.0**. Until 1.0, a minor version may change props or class names; the [changelog](CHANGELOG.md) says which.
+> Status: **0.7.0**. Until 1.0, a minor version may change props or class names; the [changelog](CHANGELOG.md) says which.
 
 ## Install & use
 
 ```sh
 # peer: react >= 19
-npm i https://github.com/Amoralchik/amo-ui/releases/download/v0.6.0/amo-ui-0.6.0.tgz
+npm i https://github.com/Amoralchik/amo-ui/releases/download/v0.7.0/amo-ui-0.7.0.tgz
 ```
 
 It isn't on the npm registry yet, so install the file attached to the [release](https://github.com/Amoralchik/amo-ui/releases).
@@ -244,7 +244,7 @@ Run the docs with `npm run dev`: every component has a page with an example, its
 | **Forms** | `Form` `Field` `Fieldset` `Input` `InputGroup` `InputAddon` `Textarea` `Select` `Checkbox` `Radio` `Switch` `Range` `Segmented` `ColorPicker` `ColorEditor` `Swatch` `SaveBar` `UnsavedChanges` + `useDirtySection()` `useDraft()` `useUnsavedGuard()` |
 | **Containers** | `Card` `SpecCard` `Panel` `Stat` `Terminal` `TerminalComment` `TerminalGlyph` `CodeBlock` `Barcode` |
 | **Navigation** | `TopBar` `Tabs` `Breadcrumb` `Pagination` `CommandPalette` + `useCommandPalette()` `useRecentCommands()` `SiteFooter` |
-| **Overlays** | `Popover` `HoverCard` `DropdownMenu` `ContextMenu` `SelectMenu` `Combobox` `Sheet` `Drawer` `AlertDialog` + `place()` |
+| **Overlays** | `Popover` `HoverCard` `DropdownMenu` `ContextMenu` `SelectMenu` `Combobox` `SearchList` `Sheet` `Drawer` `AlertDialog` + `place()` |
 | **Display** | `Accordion` `Collapsible` `Avatar` `AvatarGroup` `Badge` `Skeleton` `Empty` `DataState` `Item` `ItemGroup` `AspectRatio` `ScrollArea` `Toggle` `ToggleGroup` |
 | **Shell** | `AppShell` `Sidebar` `SidebarTrigger` `useSidebar` `useChords` `PageHeader` `ResizableGroup` `ResizablePanel` `NavigationMenu` `Menubar` |
 | **Data table** | `DataTable` (search, filters, columns menu, selection, paging, CSV, cards on phones, server mode) `toCSV` `readTableParams` `writeTableParams` |

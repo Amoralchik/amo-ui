@@ -12,7 +12,7 @@ import {
   Heading, Heatmap, Histogram, Hl, HoverCard, IconButton, IndexList, IndexRow, Input, InputAddon, InputGroup, InputOTP, Item, ItemGroup,
   Kbd, KeyValue, LineChart, Link, Mark, Marquee, Menubar, Message, MessageScroller, MessageText, Meta, NavigationMenu, PageHeader, Pagination,
   Panel, Popover, Progress, QuarterMark, Questionnaire, Radio, RailLayout, Range, RangePicker, ResizableGroup, ResizablePanel, ScrollArea,
-  SaveBar, Section, SectionHead, SectionTitle, Segmented, SegmentedBar, Select, SelectMenu, Sheet, Sidebar, SidebarTrigger, SiteFooter, Skeleton, Sparkline,
+  SaveBar, SearchList, Section, SectionHead, SectionTitle, Segmented, SegmentedBar, Select, SelectMenu, Sheet, Sidebar, SidebarTrigger, SiteFooter, Skeleton, Sparkline,
   SpecCard, Spinner, SpinnerText, Split, Stack, Stat, Status, Steps, Stripes, Suggestions, Surface, Swatch, Switch, Table, Tabs, Tag, Terminal,
   TerminalComment, TerminalGlyph, Text, Textarea, Theme, ThemeProvider, ToastProvider, Toggle, ToggleGroup, Tooltip, TopBar, Topo, Ground, Trace, Truncate, UnsavedChanges, VerticalText,
   en, useAmo, useDirtySection, useToast, type AmoLabels, type RenderLink,
@@ -193,6 +193,7 @@ const Overlays = () => (
     <Popover trigger={<Button>Відкрити</Button>} label="Вікно">а</Popover><HoverCard trigger={<Link href="/a">Профіль</Link>}>а</HoverCard>
     <DropdownMenu trigger={<Button>Меню дій</Button>} items={[{ label: "Дія" }]} /><ContextMenu items={[{ label: "Дія" }]}><p>Область</p></ContextMenu>
     <SelectMenu aria-label="Порожній вибір" options={[]} /><Combobox aria-label="Місто" options={[]} />
+    <SearchList label="Пошук учасників" options={[]} onPick={nothing} /><SearchList label="Пошук ролей" options={[]} onPick={nothing} loading />
   </>
 );
 const Shell = () => (
